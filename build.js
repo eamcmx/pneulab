@@ -1,0 +1,30 @@
+// Bundles the simulator and the course into self-contained files in dist/
+//   PneuLab.html            the simulator (standalone, with document skeleton)
+//   PneuLab-Academy.html    the course, with the simulator embedded as its workbench
+//   *.artifact.html         the same pages without a skeleton, for publishing as claude.ai artifacts
+// Usage: node build.js
+const fs = require('fs'), path = require('path');
+const src = path.join(__dirname, 'src'), tut = path.join(__dirname, 'tutorial'), out = path.join(__dirname, 'dist');
+const read = (dir, f) => fs.readFileSync(path.join(dir, f), 'utf8');
+const scripts = list => '<script>\n' + list.map(([d, f]) => `// ---- ${f}\n` + read(d, f)).join('\n') + '\n</script>';
+const skeleton = html => '<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">\n' +
+  html.replace(/(<\/style>\s*)/, '$1</head>\n<body>\n') + '\n</body>\n</html>\n';
+const ENGINE = ['core.js', 'valves.js', 'sim.js', 'render.js'].map(f => [src, f]);
+
+// simulator
+let sim = read(src, 'index.html').replace(/<!--SCRIPTS-->[\s\S]*<!--\/SCRIPTS-->/, () =>
+  scripts([...ENGINE, [src, 'ui.js'], [src, 'examples.js'], [src, 'cascade.js'], [src, 'main.js']]));
+fs.mkdirSync(out, { recursive: true });
+fs.writeFileSync(path.join(out, 'PneuLab.artifact.html'), sim);
+const simDoc = skeleton(sim);
+fs.writeFileSync(path.join(out, 'PneuLab.html'), simDoc);
+
+// course: the workbench is the simulator page, loaded into an iframe from this string
+const embedded = simDoc.replace('<script>', '<script>window.PL_EMBED = 1;</script>\n<script>');
+const embedJs = `PL.PNEULAB_HTML = ${JSON.stringify(embedded).replace(/<\//g, '<\\/').replace(/<!--/g, '<\\!--')};`;
+let course = read(tut, 'tut.html').replace('<!--SCRIPTS-->', () =>
+  scripts([...ENGINE, [src, 'examples.js'], [src, 'cascade.js'], [tut, 'player.js'], [tut, 'widgets.js'], [tut, 'cascadew.js'], [tut, 'bench.js'],
+    [tut, 'lessons1.js'], [tut, 'lessons2.js'], [tut, 'lessons3.js']]) + '\n<script>\n' + embedJs + '\n</script>\n' + scripts([[tut, 'tutmain.js']]));
+fs.writeFileSync(path.join(out, 'PneuLab-Academy.artifact.html'), course);
+fs.writeFileSync(path.join(out, 'PneuLab-Academy.html'), skeleton(course));
+for (const f of ['PneuLab.html', 'PneuLab-Academy.html']) console.log('built', f, fs.statSync(path.join(out, f)).size, 'bytes');

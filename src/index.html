@@ -1,0 +1,265 @@
+<title>PneuLab Pneumatics Simulator</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="Draw and simulate ISO 1219 pneumatic circuits for teaching.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+/* Layout: lab workbench. Parts drawer | drawing sheet | inspector, with a strip-chart recorder underneath. */
+:root{
+  --bg:#e9edeb; --sheet:#fbfcfb; --panel:#f7f9f8; --raise:#ffffff;
+  --ink:#1a2428; --muted:#5b696d; --line:#cfd7d5; --grid:#e4e9e7; --grid2:#d2dad8;
+  --p-hi:#123f97; --p-lo:#86b0e6; --p-vent:#9fb3c4;
+  --sel:#d8691a; --warn:#c23d1d; --ok:#2c7a4b; --chip:#e1e8e6;
+  --font-ui:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --font-disp:"Barlow Semi Condensed","Arial Narrow","Segoe UI",sans-serif;
+  --font-mono:"IBM Plex Mono",ui-monospace,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#101619; --sheet:#151d21; --panel:#121a1d; --raise:#1b252a;
+  --ink:#d4dfe2; --muted:#8b9a9f; --line:#2a363b; --grid:#1c262a; --grid2:#2c3a40;
+  --p-hi:#6fb1ff; --p-lo:#2b4e7a; --p-vent:#4a5d6a;
+  --sel:#f08a3c; --warn:#ff6a45; --ok:#5cc28a; --chip:#1f2a2f; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#101619; --sheet:#151d21; --panel:#121a1d; --raise:#1b252a;
+  --ink:#d4dfe2; --muted:#8b9a9f; --line:#2a363b; --grid:#1c262a; --grid2:#2c3a40;
+  --p-hi:#6fb1ff; --p-lo:#2b4e7a; --p-vent:#4a5d6a;
+  --sel:#f08a3c; --warn:#ff6a45; --ok:#5cc28a; --chip:#1f2a2f; color-scheme:dark}
+html,body{height:100%}
+body{background:var(--bg);color:var(--ink);font:14px/1.45 var(--font-ui);overflow:hidden}
+button,select,input,textarea{font:inherit;color:inherit}
+.app{display:grid;grid-template-rows:auto 1fr auto;height:100%;padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px)}
+
+/* top bar */
+.top{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;padding:8px max(16px,env(safe-area-inset-right,0px)) 8px max(16px,env(safe-area-inset-left,0px));border-bottom:1px solid var(--line);background:var(--panel)}
+.brand{display:flex;align-items:baseline;gap:8px;margin-right:6px}
+.brand b{font:700 21px/1 var(--font-disp);letter-spacing:.02em}
+.brand span{font:500 12px/1 var(--font-disp);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.grp{display:flex;align-items:center;gap:4px}
+.sep{width:1px;height:22px;background:var(--line)}
+.btn{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--raise);border-radius:6px;padding:5px 10px;cursor:pointer;white-space:nowrap}
+.btn:hover{border-color:var(--muted)}
+.btn:focus-visible,.lib-item:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--sel);outline-offset:1px}
+.btn[disabled]{opacity:.45;cursor:default}
+.btn svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:1.8}
+.btn.on{background:var(--ink);color:var(--sheet);border-color:var(--ink)}
+.btn.go{background:var(--ok);color:#fff;border-color:var(--ok)}
+.btn.icon{padding:5px 7px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:7px;overflow:hidden}
+.seg .btn{border:0;border-radius:0}
+.seg .btn+.btn{border-left:1px solid var(--line)}
+select.sm{border:1px solid var(--line);background:var(--raise);border-radius:6px;padding:5px 6px}
+.spacer{flex:1}
+
+/* work area */
+.work{display:grid;grid-template-columns:200px minmax(0,1fr) 272px;min-height:0}
+.pane{background:var(--panel);min-height:0;overflow:auto}
+#lib{border-right:1px solid var(--line);padding:10px 10px 20px}
+#side{border-left:1px solid var(--line);display:flex;flex-direction:column}
+.cat{font:600 12px/1 var(--font-disp);letter-spacing:.09em;text-transform:uppercase;color:var(--muted);margin:14px 2px 6px}
+.cat:first-of-type{margin-top:4px}
+.lib-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.lib-item{display:flex;flex-direction:column;align-items:center;gap:2px;border:1px solid var(--line);background:var(--raise);border-radius:6px;padding:4px 3px 5px;cursor:grab;touch-action:none;user-select:none}
+.lib-item:hover{border-color:var(--p-hi)}
+.lib-item svg{width:100%;height:46px}
+.lib-item span{font-size:11px;line-height:1.15;text-align:center;color:var(--muted)}
+#search{width:100%;border:1px solid var(--line);background:var(--raise);border-radius:6px;padding:5px 8px}
+
+#stage{position:relative;min-width:0;min-height:0;background:var(--sheet);overflow:hidden}
+#cv{position:absolute;inset:0;width:100%;height:100%;touch-action:none;user-select:none;-webkit-user-select:none}
+#cv.sim{cursor:default}
+.hud{position:absolute;left:10px;bottom:10px;display:flex;gap:6px;flex-wrap:wrap;pointer-events:none}
+.pill{font:500 12px/1 var(--font-mono);background:var(--raise);border:1px solid var(--line);border-radius:20px;padding:5px 9px}
+.pill.warn{color:var(--warn);border-color:var(--warn)}
+.pill.run{color:var(--ok);border-color:var(--ok)}
+.zoomer{position:absolute;right:10px;bottom:10px;display:flex;gap:4px}
+.hint{position:absolute;left:50%;top:10px;transform:translateX(-50%);font-size:12px;color:var(--muted);background:var(--raise);border:1px solid var(--line);border-radius:6px;padding:4px 10px;pointer-events:none;max-width:90%;text-align:center}
+
+/* inspector */
+.tabs{display:flex;border-bottom:1px solid var(--line)}
+.tabs button{flex:1;border:0;background:none;padding:9px 6px;font:600 13px/1 var(--font-disp);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);cursor:pointer;border-bottom:2px solid transparent}
+.tabs button.on{color:var(--ink);border-bottom-color:var(--sel)}
+.tabbody{padding:12px 14px 24px;overflow:auto;min-height:0;flex:1}
+.ttl{font:700 17px/1.2 var(--font-disp);margin:0 0 2px}
+.sub{color:var(--muted);font-size:12px;margin:0 0 12px}
+.field{display:grid;gap:3px;margin-bottom:10px}
+.field label{font-size:12px;color:var(--muted)}
+.field .row{display:flex;gap:6px;align-items:center}
+.field input[type=number],.field input[type=text],.field select{width:100%;border:1px solid var(--line);background:var(--raise);border-radius:5px;padding:5px 7px}
+.field input[type=range]{flex:1;accent-color:var(--p-hi)}
+.unit{font:12px var(--font-mono);color:var(--muted);min-width:44px;text-align:right}
+.read{font:500 13px/1.6 var(--font-mono);background:var(--chip);border-radius:6px;padding:8px 10px;margin:4px 0 12px}
+.read div{display:flex;justify-content:space-between;gap:10px}
+.note{font-size:13px;color:var(--ink);background:var(--chip);border-radius:6px;padding:10px 12px;margin:0 0 12px}
+.note p{margin:0 0 6px}.note p:last-child{margin:0}
+.ex{display:block;width:100%;text-align:left;border:1px solid var(--line);background:var(--raise);border-radius:6px;padding:8px 10px;margin-bottom:6px;cursor:pointer}
+.ex:hover{border-color:var(--p-hi)}
+.ex b{display:block;font:600 14px/1.25 var(--font-disp);letter-spacing:.01em}
+.ex small{color:var(--muted);font-size:12px}
+.ex .n{font:500 11px var(--font-mono);color:var(--muted);float:right}
+.keys{font-size:12px;color:var(--muted);line-height:1.7}
+kbd{font:11px var(--font-mono);border:1px solid var(--line);border-bottom-width:2px;border-radius:4px;padding:0 4px;background:var(--raise)}
+
+/* strip chart */
+#chartbar{border-top:1px solid var(--line);background:var(--panel);padding:6px max(16px,env(safe-area-inset-right,0px)) 8px max(16px,env(safe-area-inset-left,0px))}
+#chartbar header{display:flex;align-items:center;gap:10px;font:600 12px/1 var(--font-disp);letter-spacing:.09em;text-transform:uppercase;color:var(--muted)}
+#chartwrap{height:150px;margin-top:6px;position:relative}
+#chart{width:100%;height:100%;display:block}
+#chartbar.closed #chartwrap{display:none}
+
+/* svg symbols */
+.k{stroke:var(--ink);stroke-width:1.5;fill:none;stroke-linejoin:round;stroke-linecap:round}
+.kt{stroke:var(--ink);stroke-width:1;fill:none}
+.kf{fill:var(--ink);stroke:none}
+.kb{stroke:var(--ink);stroke-width:1.5;fill:var(--sheet)}
+.dash{stroke:var(--ink);stroke-width:1.2;fill:none;stroke-dasharray:4 3}
+.fillair{stroke:none}
+.tube{fill:none;stroke:var(--ink);stroke-width:1.6;stroke-linejoin:round}
+.tube.ctl{stroke-dasharray:6 4}
+.tube.sel{stroke:var(--sel);stroke-width:2.6}
+.tubehit{fill:none;stroke:transparent;stroke-width:12;cursor:pointer}
+.sim .tubehit{cursor:default}
+.lbl{font:500 11px var(--font-mono);fill:var(--ink)}
+.name{font:600 12px var(--font-disp);fill:var(--ink);letter-spacing:.02em}
+.pnum{font:9.5px var(--font-mono);fill:var(--muted)}
+.val{font:500 10.5px var(--font-mono);fill:var(--p-hi)}
+.txt{font:500 14px var(--font-ui);fill:var(--ink)}
+.port{fill:var(--sheet);stroke:var(--ink);stroke-width:1.1}
+.port:hover,.port.hot{fill:var(--sel);stroke:var(--sel)}
+.dot{fill:var(--ink)}
+.hit{fill:transparent;stroke:none;cursor:move}
+.sim .hit{cursor:pointer}
+.selbox{fill:none;stroke:var(--sel);stroke-width:1.2;stroke-dasharray:5 3}
+.leak{fill:none;stroke:var(--warn);stroke-width:2;animation:leak 1s ease-in-out infinite}
+@keyframes leak{50%{stroke-opacity:.2}}
+.ghost{opacity:.55;pointer-events:none}
+.gridbg{fill:url(#gridp)}
+.rubber{stroke:var(--sel);stroke-width:1.6;stroke-dasharray:5 4;fill:none}
+.cam{stroke:var(--sel);stroke-width:1.4;fill:none}
+.camt{font:600 10px var(--font-disp);fill:var(--sel)}
+@media (prefers-reduced-motion: reduce){.leak{animation:none}}
+
+/* modal */
+.modal{position:fixed;inset:0;background:rgb(10 16 18 / .45);display:grid;place-items:center;padding:16px;z-index:20}
+.modal[hidden]{display:none!important}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;max-width:640px;width:100%;padding:16px;display:grid;gap:10px}
+.card textarea{width:100%;height:220px;border:1px solid var(--line);background:var(--raise);border-radius:6px;padding:8px;font:12px/1.4 var(--font-mono);resize:vertical}
+.card .row{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--sheet);padding:8px 14px;border-radius:6px;font-size:13px;z-index:30}
+
+/* narrow screens: drawer becomes a strip, inspector drops below */
+@media (max-width: 860px){
+  body{overflow:auto}
+  .app{height:auto;min-height:100%}
+  .work{grid-template-columns:1fr;grid-template-rows:auto 62vh auto}
+  #lib{border-right:0;border-bottom:1px solid var(--line);padding:8px max(16px,env(safe-area-inset-left,0px));overflow-x:auto;overflow-y:hidden;white-space:nowrap}
+  #lib .cat{display:none}
+  #lib .lib-grid{display:inline-flex;gap:6px;margin-right:6px}
+  #lib .lib-item{width:76px}
+  #search{display:none}
+  #side{border-left:0;border-top:1px solid var(--line)}
+  .tabbody{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+  .brand span{display:none}
+}
+</style>
+
+<div class="app">
+  <header class="top">
+    <div class="brand"><b>PneuLab</b><span>Pneumatics trainer</span></div>
+    <div class="seg" role="group" aria-label="Mode">
+      <button class="btn on" id="mEdit" title="Edit the circuit (E)">Edit</button>
+      <button class="btn" id="mSim" title="Simulate the circuit (Space)">Simulate</button>
+    </div>
+    <div class="grp">
+      <button class="btn icon" id="bPlay" title="Start / resume simulation (Space)"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button>
+      <button class="btn icon" id="bPause" title="Pause"><svg viewBox="0 0 16 16"><path d="M5 3v10M11 3v10"/></svg></button>
+      <button class="btn icon" id="bStop" title="Stop and reset to the initial state"><svg viewBox="0 0 16 16"><rect x="3.5" y="3.5" width="9" height="9"/></svg></button>
+      <select class="sm" id="speed" title="Simulation speed">
+        <option value="1">1× real time</option>
+        <option value="0.5">0.5×</option>
+        <option value="0.25">0.25×</option>
+        <option value="0.1">0.1× slow motion</option>
+      </select>
+    </div>
+    <div class="sep"></div>
+    <div class="grp">
+      <button class="btn icon" id="bUndo" title="Undo (Ctrl+Z)"><svg viewBox="0 0 16 16"><path d="M5 3 2 6l3 3M2.5 6H10a4 4 0 0 1 0 8H7"/></svg></button>
+      <button class="btn icon" id="bRedo" title="Redo (Ctrl+Y)"><svg viewBox="0 0 16 16"><path d="m11 3 3 3-3 3M13.5 6H6a4 4 0 0 0 0 8h3"/></svg></button>
+      <button class="btn icon" id="bRot" title="Rotate selection 90° (R)"><svg viewBox="0 0 16 16"><path d="M13 8a5 5 0 1 1-1.5-3.6M13 2v3h-3"/></svg></button>
+      <button class="btn icon" id="bFlip" title="Mirror selection (F)"><svg viewBox="0 0 16 16"><path d="M8 1.5v13M6 4 2 12h4zM10 4l4 8h-4z"/></svg></button>
+      <button class="btn icon" id="bDel" title="Delete selection (Del)"><svg viewBox="0 0 16 16"><path d="M3 4.5h10M6.5 4.5V3h3v1.5M4.5 4.5l.7 9h5.6l.7-9"/></svg></button>
+    </div>
+    <div class="spacer"></div>
+    <div class="grp">
+      <button class="btn" id="bNew" title="Start an empty sheet">New</button>
+      <button class="btn" id="bOpen" title="Open a .pneu.json circuit file">Open</button>
+      <button class="btn" id="bSave" title="Save the circuit as a file">Save</button>
+      <button class="btn" id="bCode" title="Copy or paste the circuit as text">Share code</button>
+      <input type="file" id="file" accept=".json,.pneu,.txt,application/json" hidden>
+    </div>
+  </header>
+
+  <main class="work">
+    <aside class="pane" id="lib" aria-label="Component library">
+      <input id="search" type="search" placeholder="Find a component" aria-label="Find a component">
+      <div id="libList"></div>
+    </aside>
+    <section id="stage">
+      <svg id="cv" xmlns="http://www.w3.org/2000/svg" aria-label="Circuit drawing sheet">
+        <defs>
+          <pattern id="gridp" width="10" height="10" patternUnits="userSpaceOnUse">
+            <circle cx="0" cy="0" r=".7" fill="var(--grid2)"/>
+          </pattern>
+        </defs>
+        <g id="view">
+          <rect class="gridbg" x="-5000" y="-5000" width="10000" height="10000"/>
+          <g id="lyTubes"></g><g id="lyComps"></g><g id="lyOver"></g>
+        </g>
+      </svg>
+      <div class="hint" id="hint"></div>
+      <div class="hud" id="hud"></div>
+      <div class="zoomer">
+        <button class="btn icon" id="zIn" title="Zoom in">+</button>
+        <button class="btn icon" id="zOut" title="Zoom out">−</button>
+        <button class="btn" id="zFit" title="Fit the circuit in view">Fit</button>
+      </div>
+    </section>
+    <aside class="pane" id="side">
+      <div class="tabs" role="tablist">
+        <button id="tProps" class="on" role="tab">Inspector</button>
+        <button id="tEx" role="tab">Exercises</button>
+        <button id="tHelp" role="tab">Help</button>
+      </div>
+      <div class="tabbody" id="sideBody"></div>
+    </aside>
+  </main>
+
+  <section id="chartbar">
+    <header><span>State diagram · displacement over time</span><span class="spacer"></span>
+      <button class="btn" id="bChart" style="text-transform:none;letter-spacing:0;font:12px var(--font-ui)">Hide</button></header>
+    <div id="chartwrap"><canvas id="chart"></canvas></div>
+  </section>
+</div>
+
+<div class="modal" id="modal" hidden>
+  <div class="card" role="dialog" aria-labelledby="mTitle">
+    <div class="ttl" id="mTitle">Share code</div>
+    <p class="sub" style="margin:0">Copy this text to hand the circuit to a student, or paste a code you received and press Load.</p>
+    <textarea id="mText" spellcheck="false" aria-label="Circuit code"></textarea>
+    <div class="row">
+      <button class="btn" id="mCopy">Copy</button>
+      <button class="btn" id="mLoad">Load pasted code</button>
+      <button class="btn" id="mClose">Close</button>
+    </div>
+  </div>
+</div>
+
+<!--SCRIPTS-->
+<script src="core.js"></script>
+<script src="valves.js"></script>
+<script src="sim.js"></script>
+<script src="render.js"></script>
+<script src="ui.js"></script>
+<script src="examples.js"></script>
+<script src="main.js"></script>
+<!--/SCRIPTS-->

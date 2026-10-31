@@ -1,0 +1,2184 @@
+<title>PneuLab Pneumatics Simulator</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="Draw and simulate ISO 1219 pneumatic circuits for teaching.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+/* Layout: lab workbench. Parts drawer | drawing sheet | inspector, with a strip-chart recorder underneath. */
+:root{
+  --bg:#e9edeb; --sheet:#fbfcfb; --panel:#f7f9f8; --raise:#ffffff;
+  --ink:#1a2428; --muted:#5b696d; --line:#cfd7d5; --grid:#e4e9e7; --grid2:#d2dad8;
+  --p-hi:#123f97; --p-lo:#86b0e6; --p-vent:#9fb3c4;
+  --sel:#d8691a; --warn:#c23d1d; --ok:#2c7a4b; --chip:#e1e8e6;
+  --font-ui:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --font-disp:"Barlow Semi Condensed","Arial Narrow","Segoe UI",sans-serif;
+  --font-mono:"IBM Plex Mono",ui-monospace,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#101619; --sheet:#151d21; --panel:#121a1d; --raise:#1b252a;
+  --ink:#d4dfe2; --muted:#8b9a9f; --line:#2a363b; --grid:#1c262a; --grid2:#2c3a40;
+  --p-hi:#6fb1ff; --p-lo:#2b4e7a; --p-vent:#4a5d6a;
+  --sel:#f08a3c; --warn:#ff6a45; --ok:#5cc28a; --chip:#1f2a2f; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#101619; --sheet:#151d21; --panel:#121a1d; --raise:#1b252a;
+  --ink:#d4dfe2; --muted:#8b9a9f; --line:#2a363b; --grid:#1c262a; --grid2:#2c3a40;
+  --p-hi:#6fb1ff; --p-lo:#2b4e7a; --p-vent:#4a5d6a;
+  --sel:#f08a3c; --warn:#ff6a45; --ok:#5cc28a; --chip:#1f2a2f; color-scheme:dark}
+html,body{height:100%}
+body{background:var(--bg);color:var(--ink);font:14px/1.45 var(--font-ui);overflow:hidden}
+button,select,input,textarea{font:inherit;color:inherit}
+.app{display:grid;grid-template-rows:auto 1fr auto;height:100%;padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px)}
+
+/* top bar */
+.top{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;padding:8px max(16px,env(safe-area-inset-right,0px)) 8px max(16px,env(safe-area-inset-left,0px));border-bottom:1px solid var(--line);background:var(--panel)}
+.brand{display:flex;align-items:baseline;gap:8px;margin-right:6px}
+.brand b{font:700 21px/1 var(--font-disp);letter-spacing:.02em}
+.brand span{font:500 12px/1 var(--font-disp);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.grp{display:flex;align-items:center;gap:4px}
+.sep{width:1px;height:22px;background:var(--line)}
+.btn{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--raise);border-radius:6px;padding:5px 10px;cursor:pointer;white-space:nowrap}
+.btn:hover{border-color:var(--muted)}
+.btn:focus-visible,.lib-item:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--sel);outline-offset:1px}
+.btn[disabled]{opacity:.45;cursor:default}
+.btn svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:1.8}
+.btn.on{background:var(--ink);color:var(--sheet);border-color:var(--ink)}
+.btn.go{background:var(--ok);color:#fff;border-color:var(--ok)}
+.btn.icon{padding:5px 7px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:7px;overflow:hidden}
+.seg .btn{border:0;border-radius:0}
+.seg .btn+.btn{border-left:1px solid var(--line)}
+select.sm{border:1px solid var(--line);background:var(--raise);border-radius:6px;padding:5px 6px}
+.spacer{flex:1}
+
+/* work area */
+.work{display:grid;grid-template-columns:200px minmax(0,1fr) 272px;min-height:0}
+.pane{background:var(--panel);min-height:0;overflow:auto}
+#lib{border-right:1px solid var(--line);padding:10px 10px 20px}
+#side{border-left:1px solid var(--line);display:flex;flex-direction:column}
+.cat{font:600 12px/1 var(--font-disp);letter-spacing:.09em;text-transform:uppercase;color:var(--muted);margin:14px 2px 6px}
+.cat:first-of-type{margin-top:4px}
+.lib-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.lib-item{display:flex;flex-direction:column;align-items:center;gap:2px;border:1px solid var(--line);background:var(--raise);border-radius:6px;padding:4px 3px 5px;cursor:grab;touch-action:none;user-select:none}
+.lib-item:hover{border-color:var(--p-hi)}
+.lib-item svg{width:100%;height:46px}
+.lib-item span{font-size:11px;line-height:1.15;text-align:center;color:var(--muted)}
+#search{width:100%;border:1px solid var(--line);background:var(--raise);border-radius:6px;padding:5px 8px}
+
+#stage{position:relative;min-width:0;min-height:0;background:var(--sheet);overflow:hidden}
+#cv{position:absolute;inset:0;width:100%;height:100%;touch-action:none;user-select:none;-webkit-user-select:none}
+#cv.sim{cursor:default}
+.hud{position:absolute;left:10px;bottom:10px;display:flex;gap:6px;flex-wrap:wrap;pointer-events:none}
+.pill{font:500 12px/1 var(--font-mono);background:var(--raise);border:1px solid var(--line);border-radius:20px;padding:5px 9px}
+.pill.warn{color:var(--warn);border-color:var(--warn)}
+.pill.run{color:var(--ok);border-color:var(--ok)}
+.zoomer{position:absolute;right:10px;bottom:10px;display:flex;gap:4px}
+.hint{position:absolute;left:50%;top:10px;transform:translateX(-50%);font-size:12px;color:var(--muted);background:var(--raise);border:1px solid var(--line);border-radius:6px;padding:4px 10px;pointer-events:none;max-width:90%;text-align:center}
+
+/* inspector */
+.tabs{display:flex;border-bottom:1px solid var(--line)}
+.tabs button{flex:1;border:0;background:none;padding:9px 6px;font:600 13px/1 var(--font-disp);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);cursor:pointer;border-bottom:2px solid transparent}
+.tabs button.on{color:var(--ink);border-bottom-color:var(--sel)}
+.tabbody{padding:12px 14px 24px;overflow:auto;min-height:0;flex:1}
+.ttl{font:700 17px/1.2 var(--font-disp);margin:0 0 2px}
+.sub{color:var(--muted);font-size:12px;margin:0 0 12px}
+.field{display:grid;gap:3px;margin-bottom:10px}
+.field label{font-size:12px;color:var(--muted)}
+.field .row{display:flex;gap:6px;align-items:center}
+.field input[type=number],.field input[type=text],.field select{width:100%;border:1px solid var(--line);background:var(--raise);border-radius:5px;padding:5px 7px}
+.field input[type=range]{flex:1;accent-color:var(--p-hi)}
+.unit{font:12px var(--font-mono);color:var(--muted);min-width:44px;text-align:right}
+.read{font:500 13px/1.6 var(--font-mono);background:var(--chip);border-radius:6px;padding:8px 10px;margin:4px 0 12px}
+.read div{display:flex;justify-content:space-between;gap:10px}
+.note{font-size:13px;color:var(--ink);background:var(--chip);border-radius:6px;padding:10px 12px;margin:0 0 12px}
+.note p{margin:0 0 6px}.note p:last-child{margin:0}
+.ex{display:block;width:100%;text-align:left;border:1px solid var(--line);background:var(--raise);border-radius:6px;padding:8px 10px;margin-bottom:6px;cursor:pointer}
+.ex:hover{border-color:var(--p-hi)}
+.ex b{display:block;font:600 14px/1.25 var(--font-disp);letter-spacing:.01em}
+.ex small{color:var(--muted);font-size:12px}
+.ex .n{font:500 11px var(--font-mono);color:var(--muted);float:right}
+.keys{font-size:12px;color:var(--muted);line-height:1.7}
+kbd{font:11px var(--font-mono);border:1px solid var(--line);border-bottom-width:2px;border-radius:4px;padding:0 4px;background:var(--raise)}
+
+/* strip chart */
+#chartbar{border-top:1px solid var(--line);background:var(--panel);padding:6px max(16px,env(safe-area-inset-right,0px)) 8px max(16px,env(safe-area-inset-left,0px))}
+#chartbar header{display:flex;align-items:center;gap:10px;font:600 12px/1 var(--font-disp);letter-spacing:.09em;text-transform:uppercase;color:var(--muted)}
+#chartwrap{height:150px;margin-top:6px;position:relative}
+#chart{width:100%;height:100%;display:block}
+#chartbar.closed #chartwrap{display:none}
+
+/* svg symbols */
+.k{stroke:var(--ink);stroke-width:1.5;fill:none;stroke-linejoin:round;stroke-linecap:round}
+.kt{stroke:var(--ink);stroke-width:1;fill:none}
+.kf{fill:var(--ink);stroke:none}
+.kb{stroke:var(--ink);stroke-width:1.5;fill:var(--sheet)}
+.dash{stroke:var(--ink);stroke-width:1.2;fill:none;stroke-dasharray:4 3}
+.fillair{stroke:none}
+.tube{fill:none;stroke:var(--ink);stroke-width:1.6;stroke-linejoin:round}
+.tube.ctl{stroke-dasharray:6 4}
+.tube.sel{stroke:var(--sel);stroke-width:2.6}
+.tubehit{fill:none;stroke:transparent;stroke-width:12;cursor:pointer}
+.sim .tubehit{cursor:default}
+.lbl{font:500 11px var(--font-mono);fill:var(--ink)}
+.name{font:600 12px var(--font-disp);fill:var(--ink);letter-spacing:.02em}
+.pnum{font:9.5px var(--font-mono);fill:var(--muted)}
+.val{font:500 10.5px var(--font-mono);fill:var(--p-hi)}
+.txt{font:500 14px var(--font-ui);fill:var(--ink)}
+.port{fill:var(--sheet);stroke:var(--ink);stroke-width:1.1}
+.port:hover,.port.hot{fill:var(--sel);stroke:var(--sel)}
+.dot{fill:var(--ink)}
+.hit{fill:transparent;stroke:none;cursor:move}
+.sim .hit{cursor:pointer}
+.selbox{fill:none;stroke:var(--sel);stroke-width:1.2;stroke-dasharray:5 3}
+.leak{fill:none;stroke:var(--warn);stroke-width:2;animation:leak 1s ease-in-out infinite}
+@keyframes leak{50%{stroke-opacity:.2}}
+.ghost{opacity:.55;pointer-events:none}
+.gridbg{fill:url(#gridp)}
+.rubber{stroke:var(--sel);stroke-width:1.6;stroke-dasharray:5 4;fill:none}
+.cam{stroke:var(--sel);stroke-width:1.4;fill:none}
+.camt{font:600 10px var(--font-disp);fill:var(--sel)}
+@media (prefers-reduced-motion: reduce){.leak{animation:none}}
+
+/* modal */
+.modal{position:fixed;inset:0;background:rgb(10 16 18 / .45);display:grid;place-items:center;padding:16px;z-index:20}
+.modal[hidden]{display:none!important}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;max-width:640px;width:100%;padding:16px;display:grid;gap:10px}
+.card textarea{width:100%;height:220px;border:1px solid var(--line);background:var(--raise);border-radius:6px;padding:8px;font:12px/1.4 var(--font-mono);resize:vertical}
+.card .row{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--sheet);padding:8px 14px;border-radius:6px;font-size:13px;z-index:30}
+
+/* narrow screens: drawer becomes a strip, inspector drops below */
+@media (max-width: 860px){
+  body{overflow:auto}
+  .app{height:auto;min-height:100%}
+  .work{grid-template-columns:1fr;grid-template-rows:auto 62vh auto}
+  #lib{border-right:0;border-bottom:1px solid var(--line);padding:8px max(16px,env(safe-area-inset-left,0px));overflow-x:auto;overflow-y:hidden;white-space:nowrap}
+  #lib .cat{display:none}
+  #lib .lib-grid{display:inline-flex;gap:6px;margin-right:6px}
+  #lib .lib-item{width:76px}
+  #search{display:none}
+  #side{border-left:0;border-top:1px solid var(--line)}
+  .tabbody{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+  .brand span{display:none}
+}
+</style>
+
+<div class="app">
+  <header class="top">
+    <div class="brand"><b>PneuLab</b><span>Pneumatics trainer</span></div>
+    <div class="seg" role="group" aria-label="Mode">
+      <button class="btn on" id="mEdit" title="Edit the circuit (E)">Edit</button>
+      <button class="btn" id="mSim" title="Simulate the circuit (Space)">Simulate</button>
+    </div>
+    <div class="grp">
+      <button class="btn icon" id="bPlay" title="Start / resume simulation (Space)"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button>
+      <button class="btn icon" id="bPause" title="Pause"><svg viewBox="0 0 16 16"><path d="M5 3v10M11 3v10"/></svg></button>
+      <button class="btn icon" id="bStop" title="Stop and reset to the initial state"><svg viewBox="0 0 16 16"><rect x="3.5" y="3.5" width="9" height="9"/></svg></button>
+      <select class="sm" id="speed" title="Simulation speed">
+        <option value="1">1× real time</option>
+        <option value="0.5">0.5×</option>
+        <option value="0.25">0.25×</option>
+        <option value="0.1">0.1× slow motion</option>
+      </select>
+    </div>
+    <div class="sep"></div>
+    <div class="grp">
+      <button class="btn icon" id="bUndo" title="Undo (Ctrl+Z)"><svg viewBox="0 0 16 16"><path d="M5 3 2 6l3 3M2.5 6H10a4 4 0 0 1 0 8H7"/></svg></button>
+      <button class="btn icon" id="bRedo" title="Redo (Ctrl+Y)"><svg viewBox="0 0 16 16"><path d="m11 3 3 3-3 3M13.5 6H6a4 4 0 0 0 0 8h3"/></svg></button>
+      <button class="btn icon" id="bRot" title="Rotate selection 90° (R)"><svg viewBox="0 0 16 16"><path d="M13 8a5 5 0 1 1-1.5-3.6M13 2v3h-3"/></svg></button>
+      <button class="btn icon" id="bFlip" title="Mirror selection (F)"><svg viewBox="0 0 16 16"><path d="M8 1.5v13M6 4 2 12h4zM10 4l4 8h-4z"/></svg></button>
+      <button class="btn icon" id="bDel" title="Delete selection (Del)"><svg viewBox="0 0 16 16"><path d="M3 4.5h10M6.5 4.5V3h3v1.5M4.5 4.5l.7 9h5.6l.7-9"/></svg></button>
+    </div>
+    <div class="spacer"></div>
+    <div class="grp">
+      <button class="btn" id="bNew" title="Start an empty sheet">New</button>
+      <button class="btn" id="bOpen" title="Open a .pneu.json circuit file">Open</button>
+      <button class="btn" id="bSave" title="Save the circuit as a file">Save</button>
+      <button class="btn" id="bCode" title="Copy or paste the circuit as text">Share code</button>
+      <input type="file" id="file" accept=".json,.pneu,.txt,application/json" hidden>
+    </div>
+  </header>
+
+  <main class="work">
+    <aside class="pane" id="lib" aria-label="Component library">
+      <input id="search" type="search" placeholder="Find a component" aria-label="Find a component">
+      <div id="libList"></div>
+    </aside>
+    <section id="stage">
+      <svg id="cv" xmlns="http://www.w3.org/2000/svg" aria-label="Circuit drawing sheet">
+        <defs>
+          <pattern id="gridp" width="10" height="10" patternUnits="userSpaceOnUse">
+            <circle cx="0" cy="0" r=".7" fill="var(--grid2)"/>
+          </pattern>
+        </defs>
+        <g id="view">
+          <rect class="gridbg" x="-5000" y="-5000" width="10000" height="10000"/>
+          <g id="lyTubes"></g><g id="lyComps"></g><g id="lyOver"></g>
+        </g>
+      </svg>
+      <div class="hint" id="hint"></div>
+      <div class="hud" id="hud"></div>
+      <div class="zoomer">
+        <button class="btn icon" id="zIn" title="Zoom in">+</button>
+        <button class="btn icon" id="zOut" title="Zoom out">−</button>
+        <button class="btn" id="zFit" title="Fit the circuit in view">Fit</button>
+      </div>
+    </section>
+    <aside class="pane" id="side">
+      <div class="tabs" role="tablist">
+        <button id="tProps" class="on" role="tab">Inspector</button>
+        <button id="tEx" role="tab">Exercises</button>
+        <button id="tHelp" role="tab">Help</button>
+      </div>
+      <div class="tabbody" id="sideBody"></div>
+    </aside>
+  </main>
+
+  <section id="chartbar">
+    <header><span>State diagram · displacement over time</span><span class="spacer"></span>
+      <button class="btn" id="bChart" style="text-transform:none;letter-spacing:0;font:12px var(--font-ui)">Hide</button></header>
+    <div id="chartwrap"><canvas id="chart"></canvas></div>
+  </section>
+</div>
+
+<div class="modal" id="modal" hidden>
+  <div class="card" role="dialog" aria-labelledby="mTitle">
+    <div class="ttl" id="mTitle">Share code</div>
+    <p class="sub" style="margin:0">Copy this text to hand the circuit to a student, or paste a code you received and press Load.</p>
+    <textarea id="mText" spellcheck="false" aria-label="Circuit code"></textarea>
+    <div class="row">
+      <button class="btn" id="mCopy">Copy</button>
+      <button class="btn" id="mLoad">Load pasted code</button>
+      <button class="btn" id="mClose">Close</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ---- core.js
+'use strict';
+/* PneuLab core: drawing helpers, component registry and the simple (non-valve) components.
+   Units used everywhere: pressure in bar (gauge), volume in litres, flow in normal litres per
+   second, conductance g in NL/(s·bar), lengths in mm on the parameter side and m in the physics. */
+const PL = (typeof window !== 'undefined' ? window : globalThis).PL = { DEFS: {}, LIB: [] };
+PL.G = 10;          // drawing grid
+PL.VS = 40;         // size of one valve switching box
+PL.gOpen = 2.5;     // conductance of an open (unconnected) port to atmosphere
+PL.qn2g = qn => qn / 150;   // nominal flow [L/min] → linearised conductance
+
+const fx = n => Math.round(n * 100) / 100;
+const S_ = PL.S = {
+  line: (x1, y1, x2, y2, c = 'k', st = '') => `<line class="${c}" x1="${fx(x1)}" y1="${fx(y1)}" x2="${fx(x2)}" y2="${fx(y2)}"${st ? ` style="${st}"` : ''}/>`,
+  rect: (x, y, w, h, c = 'k', st = '') => `<rect class="${c}" x="${fx(x)}" y="${fx(y)}" width="${fx(w)}" height="${fx(h)}"${st ? ` style="${st}"` : ''}/>`,
+  circ: (cx, cy, r, c = 'k', st = '') => `<circle class="${c}" cx="${fx(cx)}" cy="${fx(cy)}" r="${fx(r)}"${st ? ` style="${st}"` : ''}/>`,
+  path: (d, c = 'k', st = '') => `<path class="${c}" d="${d}"${st ? ` style="${st}"` : ''}/>`,
+  poly: (pts, c = 'k', st = '') => `<polygon class="${c}" points="${pts.map(p => fx(p[0]) + ',' + fx(p[1])).join(' ')}"${st ? ` style="${st}"` : ''}/>`,
+  pl: (pts, c = 'k', st = '') => `<polyline class="${c}" points="${pts.map(p => fx(p[0]) + ',' + fx(p[1])).join(' ')}"${st ? ` style="${st}"` : ''}/>`,
+  // line with a filled arrow head at (x2,y2)
+  arrow(x1, y1, x2, y2, st = '', head = 7) {
+    const dx = x2 - x1, dy = y2 - y1, L = Math.hypot(dx, dy) || 1, ux = dx / L, uy = dy / L;
+    const bx = x2 - ux * head, by = y2 - uy * head, w = head * 0.42;
+    const fill = st ? st.replace('stroke', 'fill') : '';
+    return S_.line(x1, y1, bx, by, 'k', st) + S_.poly([[x2, y2], [bx - uy * w, by + ux * w], [bx + uy * w, by - ux * w]], 'kf', fill);
+  },
+  // hollow triangle with its tip at (x,y) pointing along (dx,dy)
+  tri(x, y, dx, dy, size = 9, c = 'kb') {
+    const bx = x - dx * size, by = y - dy * size, w = size * 0.6;
+    return S_.poly([[x, y], [bx - dy * w, by + dx * w], [bx + dy * w, by - dx * w]], c);
+  },
+  // throttle constriction (two arcs) on a vertical line at x between y1<y2
+  throttle(x, yc, adj) {
+    let s = S_.path(`M${x - 7},${yc - 9} Q${x - 1},${yc} ${x - 7},${yc + 9}`) + S_.path(`M${x + 7},${yc - 9} Q${x + 1},${yc} ${x + 7},${yc + 9}`);
+    if (adj) s += S_.arrow(x - 10, yc + 10, x + 11, yc - 11, '', 6);
+    return s;
+  },
+  // ball check: free flow upwards (towards -y)
+  check(x, yc, spring) {
+    let s = S_.pl([[x - 8, yc - 7], [x, yc + 5], [x + 8, yc - 7]]) + S_.circ(x, yc - 3, 4.5);
+    if (spring) s += S_.pl([[x - 4, yc - 9], [x + 4, yc - 11], [x - 4, yc - 13], [x + 4, yc - 15]], 'kt');
+    return s;
+  },
+  spring(x0, yc, d, len = 20, amp = 6) {
+    const p = [[x0, yc]];
+    for (let i = 1; i <= 5; i++) p.push([x0 + d * (i * len / 5.5), yc + (i % 2 ? -amp : amp)]);
+    p.push([x0 + d * len, yc]);
+    return S_.pl(p);
+  },
+};
+
+const clamp = PL.clamp = (v, a, b) => v < a ? a : v > b ? b : v;
+// Pressure colour used for live lines and chambers (vented → pale, full pressure → deep blue)
+PL.pcol = p => {
+  if (p == null) return null;
+  if (p < 0.15) return 'var(--p-vent)';
+  return `color-mix(in oklab, var(--p-hi) ${Math.round(clamp(p / 6, 0.12, 1) * 100)}%, var(--p-lo))`;
+};
+PL.pst = p => { const c = PL.pcol(p); return c ? `stroke:${c}` : ''; };
+PL.fmtP = p => (p == null ? '–' : (Math.abs(p) < 0.005 ? '0.00' : p.toFixed(2))) + ' bar';
+
+/* registry ------------------------------------------------------------------------------- */
+PL.def = (type, d) => { d.type = type; PL.DEFS[type] = d; return d; };
+// a library entry places `type` with preset parameters
+PL.lib = (cat, label, type, preset = {}, key) => PL.LIB.push({ cat, label, type, preset, key: key || label });
+
+PL.newComp = (type, x, y, preset = {}) => {
+  const d = PL.DEFS[type];
+  return { id: '', type, x, y, rot: 0, flip: false, p: Object.assign({}, JSON.parse(JSON.stringify(d.dflt || {})), preset) };
+};
+
+// transform of a component's local point into sheet coordinates
+PL.xf = (c, x, y) => {
+  if (c.flip) x = -x;
+  switch (((c.rot % 360) + 360) % 360) {
+    case 90: [x, y] = [-y, x]; break;
+    case 180: [x, y] = [-x, -y]; break;
+    case 270: [x, y] = [y, -x]; break;
+  }
+  return [c.x + x, c.y + y];
+};
+PL.xd = (c, d) => { if (!d) return null; const a = PL.xf({ x: 0, y: 0, rot: c.rot, flip: c.flip }, d[0], d[1]); return [Math.round(a[0]), Math.round(a[1])]; };
+PL.inv = (c, X, Y) => {
+  let x = X - c.x, y = Y - c.y;
+  switch (((c.rot % 360) + 360) % 360) {
+    case 90: [x, y] = [y, -x]; break;
+    case 180: [x, y] = [-x, -y]; break;
+    case 270: [x, y] = [-y, x]; break;
+  }
+  if (c.flip) x = -x;
+  return [x, y];
+};
+PL.ports = c => PL.DEFS[c.type].ports(c);
+PL.portWorld = (c, pid) => {
+  const p = PL.ports(c).find(q => q.id === pid);
+  if (!p) return null;
+  const [x, y] = PL.xf(c, p.x, p.y);
+  return { x, y, d: PL.xd(c, p.d), def: p };
+};
+
+/* ---------------------------------------------------------------------------------------- */
+/* Supply elements                                                                           */
+PL.def('supply', {
+  name: 'Compressed air supply', cat: 'Supply',
+  info: 'Delivers compressed air at the set operating pressure. Its internal flow limit stands for the compressor and main line.',
+  params: [
+    { k: 'p', label: 'Operating pressure', type: 'num', min: 0, max: 10, step: 0.5, unit: 'bar', live: true },
+    { k: 'qn', label: 'Max. flow', type: 'num', min: 50, max: 5000, step: 50, unit: 'L/min', live: true },
+  ],
+  dflt: { p: 6, qn: 1000 },
+  ports: () => [{ id: '1', x: 0, y: -20, d: [0, -1] }],
+  box: () => [-14, -20, 14, 14],
+  draw(c, x) {
+    return {
+      svg: S_.circ(0, 0, 12) + S_.tri(0, -6, 0, -1, 9, 'kb') + S_.line(0, -12, 0, -20),
+      labels: [{ x: 16, y: 4, t: x.sim ? PL.fmtP(x.P('1')) : c.p.p + ' bar', cls: x.sim ? 'val' : 'lbl' }],
+    };
+  },
+  init(c, S) { S.cs(c).fx = S.fixed(c.p.p); },
+  edges(c, S, E) { const s = S.cs(c); S.setFixed(s.fx, c.p.p); E.add(S.n(c, '1'), s.fx, PL.qn2g(c.p.qn)); },
+});
+
+PL.def('service', {
+  name: 'Service unit (filter + regulator)', cat: 'Supply',
+  info: 'Filter, water separator and pressure regulator in one. The outlet is held at the set pressure as long as the inlet pressure is higher.',
+  params: [
+    { k: 'p', label: 'Regulated pressure', type: 'num', min: 0, max: 10, step: 0.5, unit: 'bar', live: true },
+    { k: 'qn', label: 'Nominal flow', type: 'num', min: 50, max: 5000, step: 50, unit: 'L/min', live: true },
+  ],
+  dflt: { p: 6, qn: 750 },
+  ports: () => [{ id: '1', x: -30, y: 0, d: [-1, 0] }, { id: '2', x: 30, y: 0, d: [1, 0] }],
+  box: () => [-30, -18, 30, 22],
+  draw(c, x) {
+    let s = S_.line(-30, 0, -18, 0) + S_.line(18, 0, 30, 0) + S_.rect(-18, -14, 36, 28);
+    s += S_.circ(0, 0, 8) + S_.arrow(-5, 5, 6, -6, '', 5) + S_.line(-12, 14, -12, 20) + S_.tri(-12, 22, 0, 1, 4, 'kf');
+    return { svg: s, labels: [{ x: 0, y: 30, t: x.sim ? PL.fmtP(x.P('2')) : c.p.p + ' bar', a: 'middle', cls: x.sim ? 'val' : 'lbl' }] };
+  },
+  init(c, S) { S.cs(c).fx = S.fixed(0); },
+  edges(c, S, E) {
+    const s = S.cs(c), n1 = S.n(c, '1'), n2 = S.n(c, '2'), pin = S.p[n1];
+    S.setFixed(s.fx, Math.max(0, Math.min(c.p.p, pin - 0.05)));
+    if (pin > 0.05) E.add(n2, s.fx, PL.qn2g(c.p.qn));
+    // the regulator draws its air from the inlet line
+    E.add(n1, S.ATM, 0.0);
+  },
+});
+
+PL.def('reservoir', {
+  name: 'Air reservoir', cat: 'Supply',
+  info: 'A storage volume. Combined with a throttle it slows down pressure changes, which is how pneumatic time delays work.',
+  params: [{ k: 'v', label: 'Volume', type: 'num', min: 0.01, max: 20, step: 0.05, unit: 'L' }],
+  dflt: { v: 0.4 },
+  ports: () => [{ id: '1', x: 0, y: -30, d: [0, -1] }],
+  box: () => [-13, -30, 13, 22],
+  draw(c) { return { svg: S_.line(0, -30, 0, -20) + S_.rect(-12, -20, 24, 40, 'k') .replace('/>', ' rx="12"/>'), labels: [{ x: 16, y: 4, t: c.p.v + ' L', cls: 'lbl' }] }; },
+  init(c, S) { S.addVol(S.n(c, '1'), c.p.v); },
+});
+
+PL.def('gauge', {
+  name: 'Pressure gauge', cat: 'Instruments',
+  info: 'Shows the pressure in the line it is connected to.',
+  params: [], dflt: {},
+  ports: () => [{ id: '1', x: 0, y: 20, d: [0, 1] }],
+  box: () => [-14, -14, 14, 20],
+  draw(c, x) {
+    const p = x.sim ? x.P('1') : 0, a = (-135 + clamp(p / 10, 0, 1) * 270) * Math.PI / 180;
+    let s = S_.circ(0, 0, 12, 'kb') + S_.line(0, 12, 0, 20);
+    s += x.sim ? S_.arrow(0, 0, Math.sin(a) * 10, -Math.cos(a) * 10, PL.pst(p), 4) : S_.arrow(-6, 6, 7, -7, '', 5);
+    return { svg: s, labels: [{ x: 16, y: 4, t: x.sim ? PL.fmtP(p) : '', cls: 'val' }] };
+  },
+});
+
+PL.def('junction', {
+  name: 'T-junction', cat: 'Lines',
+  info: 'Joins several lines into one pressure point. Dropping a new line onto an existing line creates one automatically.',
+  params: [], dflt: {},
+  ports: () => [{ id: '1', x: 0, y: 0, d: null }],
+  box: () => [-5, -5, 5, 5],
+  draw() { return { svg: S_.circ(0, 0, 3, 'kf') }; },
+});
+
+PL.def('text', {
+  name: 'Text label', cat: 'Lines',
+  info: 'A free text note on the drawing, for task numbers or instructions.',
+  params: [{ k: 't', label: 'Text', type: 'text' }, { k: 'size', label: 'Size', type: 'num', min: 9, max: 40, step: 1, unit: 'px' }],
+  dflt: { t: 'Text', size: 14 },
+  ports: () => [],
+  box: c => [-4, -c.p.size, Math.max(20, String(c.p.t).length * c.p.size * 0.56), 6],
+  draw(c) { return { svg: '', labels: [{ x: 0, y: 0, t: c.p.t, cls: 'txt', size: c.p.size }] }; },
+});
+
+/* ---------------------------------------------------------------------------------------- */
+/* Shut-off and flow control valves                                                          */
+PL.def('check', {
+  name: 'Check valve', cat: 'Flow & logic',
+  info: 'Lets air pass from 1 to 2 only. Flow from 2 back to 1 pushes the ball onto its seat and is blocked.',
+  params: [{ k: 'qn', label: 'Nominal flow', type: 'num', min: 10, max: 2000, step: 10, unit: 'L/min', live: true }],
+  dflt: { qn: 108 },
+  ports: () => [{ id: '1', x: 0, y: 20, d: [0, 1], lbl: '1' }, { id: '2', x: 0, y: -20, d: [0, -1], lbl: '2' }],
+  box: () => [-10, -20, 10, 20],
+  draw(c, x) {
+    return { svg: S_.line(0, 20, 0, 5, 'k', x.sim ? PL.pst(x.P('1')) : '') + S_.line(0, -8, 0, -20, 'k', x.sim ? PL.pst(x.P('2')) : '') + S_.check(0, 2) };
+  },
+  edges(c, S, E) { E.one(S.n(c, '1'), S.n(c, '2'), PL.qn2g(c.p.qn), 0.05); },
+});
+
+PL.def('throttle', {
+  name: 'Throttle valve', cat: 'Flow & logic',
+  info: 'An adjustable restriction. It limits flow in both directions. Change the opening during simulation to see the effect.',
+  params: [
+    { k: 'open', label: 'Opening', type: 'range', min: 0, max: 100, step: 1, unit: '%', live: true },
+    { k: 'qn', label: 'Nominal flow at 100 %', type: 'num', min: 10, max: 2000, step: 10, unit: 'L/min', live: true },
+  ],
+  dflt: { open: 50, qn: 100 },
+  ports: () => [{ id: '1', x: 0, y: 20, d: [0, 1], lbl: '1' }, { id: '2', x: 0, y: -20, d: [0, -1], lbl: '2' }],
+  box: () => [-12, -20, 12, 20],
+  draw(c, x) {
+    return {
+      svg: S_.line(0, 20, 0, 9, 'k', x.sim ? PL.pst(x.P('1')) : '') + S_.line(0, -9, 0, -20, 'k', x.sim ? PL.pst(x.P('2')) : '') + S_.throttle(0, 0, true),
+      labels: [{ x: 14, y: 4, t: c.p.open + '%', cls: 'lbl' }],
+    };
+  },
+  edges(c, S, E) { E.add(S.n(c, '1'), S.n(c, '2'), PL.qn2g(c.p.qn) * clamp(c.p.open, 0, 100) / 100); },
+});
+
+PL.def('fcv', {
+  name: 'One-way flow control valve', cat: 'Flow & logic',
+  info: 'Throttle and check valve in parallel. Air flows freely from 1 to 2 and is throttled from 2 to 1. Fit it between valve (1) and cylinder (2) to throttle the exhaust air (meter-out), or flip it for meter-in.',
+  params: [
+    { k: 'open', label: 'Opening', type: 'range', min: 0, max: 100, step: 1, unit: '%', live: true },
+    { k: 'qn', label: 'Nominal flow at 100 %', type: 'num', min: 10, max: 2000, step: 10, unit: 'L/min', live: true },
+  ],
+  dflt: { open: 30, qn: 100 },
+  ports: () => [{ id: '1', x: 0, y: 30, d: [0, 1], lbl: '1' }, { id: '2', x: 0, y: -30, d: [0, -1], lbl: '2' }],
+  box: () => [-22, -30, 24, 30],
+  draw(c, x) {
+    const a = x.sim ? PL.pst(x.P('1')) : '', b = x.sim ? PL.pst(x.P('2')) : '';
+    let s = S_.line(0, 30, 0, 16, 'k', a) + S_.line(-10, 16, 10, 16, 'k', a) + S_.line(0, -30, 0, -16, 'k', b) + S_.line(-10, -16, 10, -16, 'k', b);
+    s += S_.line(-10, 16, -10, 9) + S_.line(-10, -9, -10, -16) + S_.throttle(-10, 0, true);
+    s += S_.line(10, 16, 10, 7) + S_.line(10, -4, 10, -16) + S_.check(10, 2);
+    s += S_.rect(-21, -22, 42, 44, 'dash');
+    return { svg: s, labels: [{ x: 25, y: 4, t: c.p.open + '%', cls: 'lbl' }] };
+  },
+  edges(c, S, E) {
+    const n1 = S.n(c, '1'), n2 = S.n(c, '2');
+    E.add(n1, n2, PL.qn2g(c.p.qn) * clamp(c.p.open, 0, 100) / 100);
+    E.one(n1, n2, PL.qn2g(160), 0.05);
+  },
+});
+
+// shuttle (OR) and dual-pressure (AND) share a body; ports x and y are both labelled "1"
+const logicPorts = () => [{ id: 'x', x: -30, y: 0, d: [-1, 0], lbl: '1' }, { id: 'y', x: 30, y: 0, d: [1, 0], lbl: '1' }, { id: '2', x: 0, y: -20, d: [0, -1], lbl: '2' }];
+function logicEdges(pickHigh) {
+  return function (c, S, E) {
+    const s = S.cs(c), nx = S.n(c, 'x'), ny = S.n(c, 'y'), n2 = S.n(c, '2');
+    const px = S.p[nx], py = S.p[ny];
+    if (s.side == null) s.side = 'x';
+    // switch the ball only on a clear pressure difference (avoids chatter)
+    if (pickHigh ? py > px + 0.05 : py < px - 0.05) s.side = 'y';
+    else if (pickHigh ? px > py + 0.05 : px < py - 0.05) s.side = 'x';
+    E.add(n2, s.side === 'x' ? nx : ny, PL.qn2g(c.p.qn));
+  };
+}
+function logicDraw(and) {
+  return function (c, x) {
+    const s = x.st && x.st.side;
+    // ball position: OR valve ball sits on the side that is NOT selected; AND ball on the selected (low) side
+    const ballX = and ? (s === 'y' ? 8 : -8) : (s === 'y' ? -8 : 8);
+    let g = S_.line(-30, 0, -20, 0, 'k', x.sim ? PL.pst(x.P('x')) : '') + S_.line(20, 0, 30, 0, 'k', x.sim ? PL.pst(x.P('y')) : '');
+    g += S_.line(0, -10, 0, -20, 'k', x.sim ? PL.pst(x.P('2')) : '') + S_.rect(-20, -10, 40, 20);
+    if (and) {
+      g += S_.rect(-14, -5, 9, 10, 'kb') + S_.rect(5, -5, 9, 10, 'kb') + S_.line(-5, 0, 5, 0);
+      g += S_.line(-16, -6, -16, 6) + S_.line(16, -6, 16, 6);
+      if (x.sim) g += S_.circ(ballX > 0 ? 9.5 : -9.5, 0, 2, 'kf');
+    } else {
+      g += S_.pl([[-17, -7], [-12, 0], [-17, 7]]) + S_.pl([[17, -7], [12, 0], [17, 7]]);
+      g += S_.circ(x.sim ? ballX : 0, 0, 4.5, 'kb');
+    }
+    return { svg: g };
+  };
+}
+PL.def('or', {
+  name: 'Shuttle valve (OR)', cat: 'Flow & logic',
+  info: 'Output 2 receives air if input 1 (left) OR input 1 (right) is pressurised. The ball closes the input that is not in use, so air cannot escape through it.',
+  params: [{ k: 'qn', label: 'Nominal flow', type: 'num', min: 10, max: 2000, step: 10, unit: 'L/min' }],
+  dflt: { qn: 500 }, ports: logicPorts, box: () => [-30, -20, 30, 12],
+  draw: logicDraw(false), edges: logicEdges(true),
+});
+PL.def('and', {
+  name: 'Dual-pressure valve (AND)', cat: 'Flow & logic',
+  info: 'Output 2 receives air only if BOTH inputs are pressurised. The lower of the two pressures passes through.',
+  params: [{ k: 'qn', label: 'Nominal flow', type: 'num', min: 10, max: 2000, step: 10, unit: 'L/min' }],
+  dflt: { qn: 550 }, ports: logicPorts, box: () => [-30, -20, 30, 12],
+  draw: logicDraw(true), edges: logicEdges(false),
+});
+
+PL.def('qev', {
+  name: 'Quick exhaust valve', cat: 'Flow & logic',
+  info: 'Air passes from 1 to 2. When pressure at 1 drops, the air from 2 escapes directly through the large exhaust 3, close to the cylinder. Used to make a cylinder return faster.',
+  params: [{ k: 'qn', label: 'Nominal flow', type: 'num', min: 10, max: 2000, step: 10, unit: 'L/min' }],
+  dflt: { qn: 550 },
+  ports: () => [{ id: '1', x: -30, y: 0, d: [-1, 0], lbl: '1' }, { id: '2', x: 0, y: -20, d: [0, -1], lbl: '2' }, { id: '3', x: 30, y: 0, d: [1, 0], lbl: '3', exh: true }],
+  box: () => [-30, -20, 30, 12],
+  draw(c, x) {
+    const ex = x.st && x.st.ex;
+    let g = S_.line(-30, 0, -20, 0, 'k', x.sim ? PL.pst(x.P('1')) : '') + S_.line(0, -10, 0, -20, 'k', x.sim ? PL.pst(x.P('2')) : '') + S_.line(20, 0, 30, 0);
+    g += S_.rect(-20, -10, 40, 20) + S_.pl([[-17, -7], [-12, 0], [-17, 7]]) + S_.pl([[17, -7], [12, 0], [17, 7]]);
+    g += S_.circ(ex ? -8 : 8, 0, 4.5, 'kb');
+    return { svg: g };
+  },
+  edges(c, S, E) {
+    const s = S.cs(c), n1 = S.n(c, '1'), n2 = S.n(c, '2'), n3 = S.n(c, '3');
+    if (S.p[n2] > S.p[n1] + 0.1) s.ex = true; else if (S.p[n1] > S.p[n2] + 0.02) s.ex = false;
+    if (s.ex) E.add(n2, n3, PL.qn2g(c.p.qn) * 2); else E.one(n1, n2, PL.qn2g(c.p.qn), 0.02);
+  },
+});
+
+/* library entries for the simple parts (valves and cylinders register theirs in valves.js) */
+PL.lib('Supply', 'Air supply', 'supply');
+PL.lib('Supply', 'Service unit', 'service');
+PL.lib('Supply', 'Reservoir', 'reservoir');
+PL.lib('Flow & logic', 'Check valve', 'check');
+PL.lib('Flow & logic', 'Throttle', 'throttle');
+PL.lib('Flow & logic', 'One-way flow control', 'fcv');
+PL.lib('Flow & logic', 'Shuttle valve (OR)', 'or');
+PL.lib('Flow & logic', 'Dual-pressure (AND)', 'and');
+PL.lib('Flow & logic', 'Quick exhaust', 'qev');
+PL.lib('Instruments', 'Pressure gauge', 'gauge');
+PL.lib('Lines', 'T-junction', 'junction');
+PL.lib('Lines', 'Text label', 'text');
+
+// ---- valves.js
+'use strict';
+/* Directional control valves, the pneumatic timer and cylinders. */
+(function () {
+  const S_ = PL.S, VS = PL.VS, clamp = PL.clamp;
+
+  // Port layout per valve type: id → [x offset in the box, 1 = bottom / 0 = top].
+  // B lists the switching boxes from left (position a, operated by the left actuator) to right.
+  const P3 = { '1': [-10, 1], '2': [-10, 0], '3': [10, 1] };
+  const P5 = { '4': [-10, 0], '2': [10, 0], '5': [-10, 1], '1': [0, 1], '3': [10, 1] };
+  const P2 = { '1': [0, 1], '2': [0, 0] };
+  const WAYS = PL.WAYS = {
+    '22nc': { label: '2/2 normally closed', P: P2, B: [[['1', '2']], []] },
+    '22no': { label: '2/2 normally open', P: P2, B: [[], [['1', '2']]] },
+    '32nc': { label: '3/2 normally closed', P: P3, B: [[['1', '2']], [['2', '3']]] },
+    '32no': { label: '3/2 normally open', P: P3, B: [[['2', '3']], [['1', '2']]] },
+    '52': { label: '5/2', P: P5, B: [[['1', '4'], ['2', '3']], [['1', '2'], ['4', '5']]] },
+    '53c': { label: '5/3 mid-position closed', P: P5, B: [[['1', '4'], ['2', '3']], [], [['1', '2'], ['4', '5']]] },
+    '53e': { label: '5/3 mid-position exhausted', P: P5, B: [[['1', '4'], ['2', '3']], [['4', '5'], ['2', '3']], [['1', '2'], ['4', '5']]] },
+  };
+  const EXH = { '3': 1, '5': 1 };
+  const ACT = { push: 'Pushbutton', lever: 'Lever with detent', roller: 'Roller lever', idler: 'Idle-return roller', pilot: 'Air pilot', spring: 'Spring return', none: 'None' };
+  const ACT_OPTS = Object.entries(ACT);
+
+  const nBox = c => WAYS[c.p.ways].B.length;
+  const manual = t => t !== 'spring' && t !== 'none';
+  PL.normalPos = c => {
+    const n = nBox(c);
+    if (n === 3) return 1;
+    if (c.p.R === 'spring') return 1;
+    if (c.p.L === 'spring') return 0;
+    return c.p.init === 'L' ? 0 : 1;
+  };
+  // pilot port numbering follows ISO 5599: 1 + the port that 1 is connected to in that position (0 = closed)
+  const pilotId = PL.pilotId = (ways, side) => {
+    const W = WAYS[ways], box = side === 'L' ? W.B[0] : W.B[W.B.length - 1];
+    const con = box.find(p => p[0] === '1' || p[1] === '1');
+    return '1' + (con ? (con[0] === '1' ? con[1] : con[0]) : '0');
+  };
+  const ext = n => 20 + (n - 1) * VS + 30;      // x of the pilot ports
+  const actY = n => (n === 3 ? -10 : 0);        // 3-position valves stack actuator over centring spring
+
+  function valvePorts(c) {
+    const W = WAYS[c.p.ways], n = W.B.length, out = [];
+    for (const id in W.P) { const [x, bot] = W.P[id]; out.push({ id, x, y: bot ? 30 : -30, d: [0, bot ? 1 : -1], lbl: id, exh: !!EXH[id] }); }
+    const e = ext(n), y = actY(n);
+    if (c.p.L === 'pilot') { const id = pilotId(c.p.ways, 'L'); out.push({ id, x: -e, y, d: [-1, 0], lbl: id, pilot: true }); }
+    if (c.p.R === 'pilot') { const id = pilotId(c.p.ways, 'R'); out.push({ id, x: e, y, d: [1, 0], lbl: id, pilot: true }); }
+    return out;
+  }
+
+  function drawAct(t, x0, d, y) {
+    switch (t) {
+      case 'spring': return S_.spring(x0, y, d, 20, 5);
+      case 'push': { const a = x0 + d * 13; return S_.line(x0, y, a, y) + S_.line(a, y - 6, a, y + 6) + S_.path(`M${a},${y - 6} A6 6 0 0 ${d > 0 ? 1 : 0} ${a},${y + 6}`); }
+      case 'lever': { const a = x0 + d * 12; return S_.line(x0, y, a, y) + S_.line(a, y, a + d * 7, y - 12) + S_.circ(a, y, 1.6, 'kf') + S_.pl([[x0 + d * 3, y + 6], [x0 + d * 5.5, y + 2], [x0 + d * 8, y + 6]], 'kt'); }
+      case 'roller': return S_.line(x0, y, x0 + d * 13, y) + S_.circ(x0 + d * 18, y, 5);
+      case 'idler': return S_.line(x0, y, x0 + d * 9, y) + S_.line(x0 + d * 9, y, x0 + d * 13, y - 5) + S_.circ(x0 + d * 13, y - 5, 1.4, 'kf') + S_.circ(x0 + d * 18, y - 5, 4.5) + S_.line(x0 + d * 6, y + 3, x0 + d * 12, y + 3, 'kt');
+      case 'pilot': return S_.tri(x0 + d * 2, y, -d, 0, 9, 'kb');
+      default: return '';
+    }
+  }
+
+  // shared drawing for valves and the timer
+  function drawValve(c, x, extra = '') {
+    const W = WAYS[c.p.ways], n = W.B.length;
+    const pos = x.st ? x.st.pos : PL.normalPos(c);
+    const cur = x.st && x.st.shown != null ? x.st.shown : pos;
+    const x0 = -20 - cur * VS;
+    let s = '';
+    for (const id in W.P) { const [px, bot] = W.P[id]; s += S_.line(px, bot ? 20 : -20, px, bot ? 30 : -30, 'k', x.sim ? PL.pst(x.P(id)) : ''); }
+    for (let i = 0; i < n; i++) {
+      const bx = x0 + i * VS, used = {}, live = x.sim && i === pos;
+      s += S_.rect(bx, -20, VS, VS, 'kb');
+      for (const [a, b] of W.B[i]) {
+        used[a] = used[b] = 1;
+        const [ax, ab] = W.P[a], [bxp, bb] = W.P[b];
+        s += S_.arrow(bx + 20 + ax, ab ? 18 : -18, bx + 20 + bxp, bb ? 18 : -18, live ? PL.pst(Math.max(x.P(a), x.P(b))) : '', 7);
+      }
+      for (const id in W.P) if (!used[id]) {
+        const [px, bot] = W.P[id], X = bx + 20 + px, y = bot ? 20 : -20, yi = bot ? 12 : -12;
+        s += S_.line(X, y, X, yi) + S_.line(X - 5, yi, X + 5, yi);
+      }
+    }
+    const L = x0, R = x0 + n * VS, y = actY(n), e = ext(n);
+    if (n === 3) s += S_.spring(L, 10, -1, 18, 4) + S_.spring(R, 10, 1, 18, 4);
+    s += drawAct(c.p.L, L, -1, y) + drawAct(c.p.R, R, 1, y);
+    if (c.p.L === 'pilot') s += S_.line(-e, y, L - 11, y, 'dash', x.sim ? PL.pst(x.P(pilotId(c.p.ways, 'L'))) : '');
+    if (c.p.R === 'pilot') s += S_.line(R + 11, y, e, y, 'dash', x.sim ? PL.pst(x.P(pilotId(c.p.ways, 'R'))) : '');
+    const xn = -20 - PL.normalPos(c) * VS;
+    return { svg: s + extra, labels: c.p.name ? [{ x: xn, y: -25, t: c.p.name, cls: 'name' }] : [] };
+  }
+
+  function valveEdges(c, S, E) {
+    const W = WAYS[c.p.ways], g = PL.qn2g(c.p.qn);
+    for (const [a, b] of W.B[S.cs(c).pos]) E.add(S.n(c, a), S.n(c, b), g);
+  }
+
+  function sideActive(c, S, s, side) {
+    const t = c.p[side];
+    if (s.man[side] || s.latch[side]) return manual(t) || nBox(c) === 3;
+    if (t === 'pilot') {
+      const p = S.p[S.n(c, pilotId(c.p.ways, side))];
+      s.pil[side] = s.pil[side] ? p > c.p.thr * 0.7 : p > c.p.thr;
+      return s.pil[side];
+    }
+    if (t === 'roller' || t === 'idler') return S.cam(c.p.cyl, c.p.at, t === 'idler' ? c.p.dir : null);
+    return false;
+  }
+  function decide(c, s, La, Ra) {
+    if (nBox(c) === 3) return La && !Ra ? 0 : Ra && !La ? 2 : 1;
+    const Ls = c.p.L === 'spring', Rs = c.p.R === 'spring';
+    if (Rs && !Ls) return La ? 0 : 1;
+    if (Ls && !Rs) return Ra ? 1 : 0;
+    if (Ls && Rs) return 1;
+    if (La && !Ra) return 0;
+    if (Ra && !La) return 1;
+    return s.pos;      // impulse valve: keeps its last position
+  }
+
+  const hasRoller = c => ['roller', 'idler'].includes(c.p.L) || ['roller', 'idler'].includes(c.p.R);
+  const bistable = c => nBox(c) === 2 && c.p.L !== 'spring' && c.p.R !== 'spring';
+
+  PL.def('valve', {
+    name: 'Directional control valve', cat: 'Directional valves',
+    info(c) {
+      const W = WAYS[c.p.ways], n = W.B.length;
+      const conn = i => W.B[i].length ? W.B[i].map(p => p.join('→')).join(', ') : 'all ports closed';
+      let t = `${W.label} way valve. Left box (a): ${conn(0)}. Right box (b): ${conn(n - 1)}.`;
+      if (n === 3) t += ` Centre position: ${conn(1)}.`;
+      t += ` Left: ${ACT[c.p.L].toLowerCase()}; right: ${ACT[c.p.R].toLowerCase()}.`;
+      if (bistable(c)) t += ' With no spring it is a memory (impulse) valve: it stays where the last signal put it.';
+      if (hasRoller(c)) t += ` It is switched by the cam on cylinder ${c.p.cyl || '?'} at ${c.p.at}% of the stroke.`;
+      return t + ' During simulation, click it to operate it by hand; Shift-click keeps it operated.';
+    },
+    params: [
+      { k: 'name', label: 'Label', type: 'text' },
+      { k: 'ways', label: 'Valve type', type: 'sel', opts: Object.entries(WAYS).map(([k, w]) => [k, w.label]), struct: true },
+      { k: 'L', label: 'Left actuation (box a)', type: 'sel', opts: ACT_OPTS, struct: true },
+      { k: 'R', label: 'Right actuation (box b)', type: 'sel', opts: ACT_OPTS, struct: true },
+      { k: 'init', label: 'Starting position', type: 'sel', opts: [['R', 'b (right box)'], ['L', 'a (left box)']], show: bistable, struct: true },
+      { k: 'cyl', label: 'Operated by cylinder', type: 'cyl', show: hasRoller, live: true },
+      { k: 'at', label: 'Cam position', type: 'num', min: 0, max: 100, step: 1, unit: '% stroke', show: hasRoller, live: true },
+      { k: 'dir', label: 'Idle roller reacts while', type: 'sel', opts: [['+', 'extending'], ['-', 'retracting']], show: c => c.p.L === 'idler' || c.p.R === 'idler', live: true },
+      { k: 'thr', label: 'Pilot switching pressure', type: 'num', min: 0.2, max: 8, step: 0.1, unit: 'bar', show: c => c.p.L === 'pilot' || c.p.R === 'pilot', live: true },
+      { k: 'qn', label: 'Nominal flow', type: 'num', min: 10, max: 3000, step: 10, unit: 'L/min', live: true },
+    ],
+    dflt: { name: '', ways: '32nc', L: 'push', R: 'spring', init: 'R', cyl: '1A1', at: 100, dir: '+', thr: 1.5, qn: 60 },
+    ports: valvePorts,
+    box: c => { const e = ext(nBox(c)) - 4; return [-e, -32, e, 32]; },
+    draw: (c, x) => drawValve(c, x),
+    init(c, S) { const s = S.cs(c); s.pos = s.shown = PL.normalPos(c); s.man = { L: false, R: false }; s.latch = { L: false, R: false }; s.pil = { L: false, R: false }; },
+    step(c, S) { const s = S.cs(c); s.pos = decide(c, s, sideActive(c, S, s, 'L'), sideActive(c, S, s, 'R')); },
+    edges: valveEdges,
+    // manual operation in simulation; lx = local x of the pointer
+    press(c, s, lx, down, shift) {
+      if (!down) { s.man.L = s.man.R = false; return; }
+      const n = nBox(c), Lm = manual(c.p.L), Rm = manual(c.p.R);
+      const mid = -20 - s.shown * VS + n * VS / 2;
+      const side = Lm && !Rm ? 'L' : Rm && !Lm ? 'R' : lx < mid ? 'L' : 'R';
+      if (c.p[side] === 'lever' || shift) {
+        s.latch[side] = !s.latch[side];
+        if (s.latch[side]) s.latch[side === 'L' ? 'R' : 'L'] = false;
+      } else s.man[side] = true;
+    },
+  });
+
+  /* pneumatic timer (time delay valve) -------------------------------------------------- */
+  PL.def('timer', {
+    name: 'Time delay valve', cat: 'Directional valves',
+    info: c => `A pilot signal at ${c.p.ways === '32nc' ? '12' : '10'} starts the timer. After the set delay the 3/2 valve switches${c.p.ways === '32nc' ? ' and air flows from 1 to 2' : ' and closes 1'}. It resets as soon as the signal is removed. Inside, a throttle slowly fills a small reservoir until its pressure is high enough to switch the valve.`,
+    params: [
+      { k: 'name', label: 'Label', type: 'text' },
+      { k: 'ways', label: 'Type', type: 'sel', opts: [['32nc', 'Normally closed'], ['32no', 'Normally open']], struct: true },
+      { k: 't', label: 'Delay time', type: 'num', min: 0.1, max: 100, step: 0.1, unit: 's', live: true },
+      { k: 'qn', label: 'Nominal flow', type: 'num', min: 10, max: 2000, step: 10, unit: 'L/min', live: true },
+    ],
+    dflt: { name: '', ways: '32nc', L: 'pilot', R: 'spring', t: 3, qn: 50, thr: 1.6 },
+    ports: valvePorts,
+    box: () => [-96, -36, 86, 32],
+    draw(c, x) {
+      const el = x.st ? x.st.el : 0, f = clamp(el / Math.max(0.1, c.p.t), 0, 1);
+      let k = S_.rect(-88, -32, 170, 64, 'dash') + S_.circ(-78, -18, 6) + S_.line(-78, -18, -78, -22) + S_.line(-78, -18, -75, -16);
+      if (x.sim && f > 0) {
+        const a = f * 2 * Math.PI, ex = -78 + 9 * Math.sin(a), ey = -18 - 9 * Math.cos(a);
+        k += f >= 1 ? S_.circ(-78, -18, 9, 'k', 'stroke:var(--sel)') : S_.path(`M-78,-27 A9 9 0 ${a > Math.PI ? 1 : 0} 1 ${ex.toFixed(2)},${ey.toFixed(2)}`, 'k', 'stroke:var(--sel)');
+      }
+      const r = drawValve(c, x, k);
+      r.labels.push({ x: -66, y: -16, t: x.sim ? `${Math.min(el, c.p.t).toFixed(1)}/${c.p.t} s` : `t = ${c.p.t} s`, cls: x.sim ? 'val' : 'lbl' });
+      return r;
+    },
+    init(c, S) { const s = S.cs(c); s.pos = s.shown = 1; s.el = 0; s.man = { L: false, R: false }; s.latch = { L: false, R: false }; },
+    step(c, S, dt) {
+      const s = S.cs(c), p = S.p[S.n(c, pilotId(c.p.ways, 'L'))];
+      if (p > c.p.thr || s.man.L || s.latch.L) s.el += dt; else if (p < c.p.thr * 0.75) s.el = 0;
+      s.pos = s.el >= c.p.t ? 0 : 1;
+    },
+    edges: valveEdges,
+    press(c, s, lx, down, shift) { if (!down) { s.man.L = false; return; } if (shift) s.latch.L = !s.latch.L; else s.man.L = true; },
+  });
+
+  /* cylinders ------------------------------------------------------------------------- */
+  const PX0 = -54, PTRAVEL = 100, ROD = 120;   // drawing: piston travel and rod length in px
+  PL.def('cyl', {
+    name: 'Cylinder', cat: 'Actuators',
+    info: c => c.p.kind === 'single'
+      ? 'Single-acting cylinder: air at port A pushes the piston out, the built-in spring pushes it back when A is vented.'
+      : 'Double-acting cylinder: air at A (cap end) extends the piston, air at B (rod end) retracts it. The rod side has a smaller area, so the return force is lower.',
+    params: [
+      { k: 'name', label: 'Label', type: 'text' },
+      { k: 'kind', label: 'Type', type: 'sel', opts: [['double', 'Double-acting'], ['single', 'Single-acting, spring return']], struct: true },
+      { k: 'bore', label: 'Piston diameter', type: 'num', min: 8, max: 200, step: 1, unit: 'mm', struct: true },
+      { k: 'rod', label: 'Rod diameter', type: 'num', min: 3, max: 100, step: 1, unit: 'mm', struct: true },
+      { k: 'stroke', label: 'Stroke', type: 'num', min: 10, max: 1000, step: 10, unit: 'mm', struct: true },
+      { k: 'load', label: 'Load force (against extension)', type: 'num', min: -2000, max: 5000, step: 10, unit: 'N', live: true },
+      { k: 'x0', label: 'Starting position', type: 'num', min: 0, max: 100, step: 5, unit: '% stroke', struct: true },
+    ],
+    dflt: { name: '1A1', kind: 'double', bore: 32, rod: 12, stroke: 100, load: 0, x0: 0 },
+    ports: c => c.p.kind === 'single'
+      ? [{ id: 'A', x: -50, y: 30, d: [0, 1], lbl: 'A' }]
+      : [{ id: 'A', x: -50, y: 30, d: [0, 1], lbl: 'A' }, { id: 'B', x: 50, y: 30, d: [0, 1], lbl: 'B' }],
+    box: () => [-62, -34, 172, 32],
+    draw(c, x) {
+      const s = x.st, frac = s ? s.x / s.L : clamp(c.p.x0 / 100, 0, 1);
+      const xp = PX0 + PTRAVEL * frac;
+      let g = '';
+      if (x.sim) {
+        g += S_.rect(-59, -13, xp - 3 + 59, 26, 'fillair', `fill:${PL.pcol(x.P('A'))};opacity:.45`);
+        if (c.p.kind === 'double') g += S_.rect(xp + 3, -13, 59 - xp - 3, 26, 'fillair', `fill:${PL.pcol(x.P('B'))};opacity:.45`);
+      }
+      g += S_.rect(-60, -14, 120, 28) + S_.line(-50, 14, -50, 30, 'k', x.sim ? PL.pst(x.P('A')) : '');
+      if (c.p.kind === 'double') g += S_.line(50, 14, 50, 30, 'k', x.sim ? PL.pst(x.P('B')) : '');
+      else g += S_.spring(xp + 3, 0, 1, 57 - xp, 9);
+      g += S_.rect(xp + 3, -3, ROD, 6, 'kb') + S_.rect(xp - 3, -13, 6, 26, 'kf');
+      g += S_.line(xp + 3 + ROD, -7, xp + 3 + ROD, 7);
+      // cams of the roller valves that reference this cylinder (a distance rule, as on a real machine)
+      const labels = [{ x: -60, y: -21, t: c.p.name, cls: 'name' }];
+      if (x.circ && c.p.name) {
+        const cams = x.circ.comps.filter(v => v.type === 'valve' && hasRoller(v) && v.p.cyl === c.p.name);
+        if (cams.length) g += S_.line(PX0 + 3 + ROD, -24, PX0 + 3 + ROD + PTRAVEL, -24, 'kt');
+        for (const v of cams) {
+          const cx = PX0 + 3 + ROD + PTRAVEL * clamp(v.p.at / 100, 0, 1);
+          g += S_.line(cx, -28, cx, -20, 'cam');
+          labels.push({ x: cx, y: -31, t: v.p.name || '?', a: 'middle', cls: 'camt' });
+        }
+      }
+      if (x.sim) labels.push({ x: 0, y: 46, t: `${(s.x * 1000).toFixed(0)} mm`, a: 'middle', cls: 'val' });
+      return { svg: g, labels };
+    },
+    init(c, S) {
+      const s = S.cs(c), D = c.p.bore / 1000, d = Math.min(c.p.rod, c.p.bore - 1) / 1000;
+      s.AA = Math.PI / 4 * D * D;
+      s.AB = c.p.kind === 'double' ? Math.PI / 4 * (D * D - d * d) : 0;
+      s.L = c.p.stroke / 1000; s.x = s.L * clamp(c.p.x0 / 100, 0, 1); s.v = 0;
+      s.m = 0.5 + 2000 * s.AA;                 // moving mass [kg]
+      s.visc = 100 + 2e5 * s.AA;               // viscous friction [N·s/m]
+      s.nA = S.n(c, 'A'); s.nB = c.p.kind === 'double' ? S.n(c, 'B') : -1;
+      if (c.p.name) S.cyls[c.p.name] = s;
+    },
+    // chamber volumes and the air displaced by the moving piston
+    dyn(c, S) {
+      const s = S.cs(c);
+      S.vdyn[s.nA] += s.AA * s.x * 1000 + 0.002;
+      S.qm[s.nA] += (S.p[s.nA] + 1) * s.AA * s.v * 1000;
+      if (s.nB >= 0) { S.vdyn[s.nB] += s.AB * (s.L - s.x) * 1000 + 0.002; S.qm[s.nB] -= (S.p[s.nB] + 1) * s.AB * s.v * 1000; }
+    },
+    after(c, S, dt) {
+      const s = S.cs(c), pA = S.p[s.nA], pB = s.nB >= 0 ? S.p[s.nB] : 0;
+      const Fmax = s.AA * 6e5, Fp = (pA * s.AA - pB * s.AB) * 1e5;
+      const Fs = c.p.kind === 'single' ? Fmax * (0.08 + 0.14 * s.x / s.L) : 0;
+      const F = Fp - Fs - (+c.p.load || 0), Fc = 3 + 0.015 * Fmax;
+      let v = s.v, a = 0;
+      if (v !== 0 || Math.abs(F) > Fc) a = (F - (v !== 0 ? Math.sign(v) : Math.sign(F)) * Fc - s.visc * v) / s.m;
+      let vn = v + a * dt;
+      if (v !== 0 && Math.sign(vn) !== Math.sign(v)) vn = 0;
+      s.x += vn * dt;
+      if (s.x <= 0) { s.x = 0; if (vn < 0) vn = 0; }
+      if (s.x >= s.L) { s.x = s.L; if (vn > 0) vn = 0; }
+      s.v = vn;
+    },
+  });
+
+  /* library ---------------------------------------------------------------------------- */
+  const V = (label, p) => PL.lib('Directional valves', label, 'valve', p);
+  PL.lib('Actuators', 'Single-acting cylinder', 'cyl', { kind: 'single', bore: 25, rod: 8, stroke: 50 });
+  PL.lib('Actuators', 'Double-acting cylinder', 'cyl', { kind: 'double' });
+  V('3/2 pushbutton, NC', { ways: '32nc', L: 'push', R: 'spring' });
+  V('3/2 pushbutton, NO', { ways: '32no', L: 'push', R: 'spring' });
+  V('3/2 lever with detent', { ways: '32nc', L: 'lever', R: 'spring' });
+  V('3/2 roller lever', { ways: '32nc', L: 'roller', R: 'spring' });
+  V('3/2 idle-return roller', { ways: '32nc', L: 'idler', R: 'spring', at: 95 });
+  V('3/2 air-piloted, NC', { ways: '32nc', L: 'pilot', R: 'spring' });
+  V('3/2 air-piloted, NO', { ways: '32no', L: 'pilot', R: 'spring' });
+  V('5/2 pushbutton', { ways: '52', L: 'push', R: 'spring' });
+  V('5/2 lever with detent', { ways: '52', L: 'lever', R: 'spring' });
+  V('5/2 air-piloted', { ways: '52', L: 'pilot', R: 'spring' });
+  V('5/2 impulse (memory)', { ways: '52', L: 'pilot', R: 'pilot' });
+  V('5/3 air-piloted, closed centre', { ways: '53c', L: 'pilot', R: 'pilot' });
+  V('5/3 lever, exhausted centre', { ways: '53e', L: 'lever', R: 'lever' });
+  V('2/2 pushbutton, NC', { ways: '22nc', L: 'push', R: 'spring' });
+  PL.lib('Directional valves', 'Time delay, NC', 'timer', { ways: '32nc' });
+  PL.lib('Directional valves', 'Time delay, NO', 'timer', { ways: '32no' });
+})();
+
+// ---- sim.js
+'use strict';
+/* PneuLab simulation engine.
+   The circuit is reduced to a lumped pneumatic network:
+   - every set of ports joined by lines is one node ("net") with a volume,
+   - atmosphere and pressure sources are fixed-pressure nodes,
+   - component internals add conductances between nodes (valves, throttles, check valves...),
+   - cylinders add chamber volume and the air displaced by the moving piston.
+   Each time step solves V·dp/dt = Σ g·Δp − (p+1)·dV/dt implicitly (Gauss-Seidel),
+   then moves the pistons with the new pressures. */
+(function () {
+  const DT = 0.0005;          // physics step [s]
+  const ITER = 8;
+
+  class Sim {
+    constructor(circ) {
+      this.circ = circ;
+      this.t = 0;
+      this.state = {};
+      this.cyls = {};
+      this.build();
+    }
+    key(cid, pid) { return cid + ':' + pid; }
+
+    build() {
+      const C = this.circ, parent = {}, find = k => { while (parent[k] !== k) { parent[k] = parent[parent[k]]; k = parent[k]; } return k; };
+      const union = (a, b) => { a = find(a); b = find(b); if (a !== b) parent[a] = b; };
+      const portsOf = {};
+      for (const c of C.comps) {
+        portsOf[c.id] = PL.ports(c);
+        for (const p of portsOf[c.id]) parent[this.key(c.id, p.id)] = this.key(c.id, p.id);
+      }
+      const tubeCount = {};
+      for (const t of C.tubes) {
+        const a = this.key(t.a.c, t.a.p), b = this.key(t.b.c, t.b.p);
+        if (parent[a] === undefined || parent[b] === undefined) continue;
+        union(a, b);
+        tubeCount[a] = (tubeCount[a] || 0) + 1; tubeCount[b] = (tubeCount[b] || 0) + 1;
+      }
+      const idx = {}; let n = 0;
+      this.netOf = {};
+      const nPorts = [], nTubes = [];
+      for (const k in parent) {
+        const r = find(k);
+        if (idx[r] === undefined) { idx[r] = n++; nPorts.push(0); nTubes.push(0); }
+        this.netOf[k] = idx[r];
+        nPorts[idx[r]]++; nTubes[idx[r]] += tubeCount[k] || 0;
+      }
+      this.N = n;
+      this.vbase = new Float64Array(n);
+      this.open = new Uint8Array(n);
+      for (let i = 0; i < n; i++) {
+        this.vbase[i] = 0.001 * nPorts[i] + 0.0015 * nTubes[i];   // ports and tubing [L]
+        this.open[i] = nPorts[i] === 1 && nTubes[i] === 0 ? 1 : 0;   // nothing attached: open to air
+      }
+      this.junctionOnly = new Uint8Array(n);
+      this.fixedVals = [0];      // node N = atmosphere
+      this.ATM = n;
+      this.p = new Float64Array(n + 64);
+      this.vdyn = new Float64Array(n);
+      this.qm = new Float64Array(n);
+      this.portsOf = portsOf;
+      for (const c of C.comps) { const d = PL.DEFS[c.type]; if (d.init) d.init(c, this); }
+      this.syncFixed();
+    }
+    // --- API used by component models ----------------------------------------------------
+    cs(c) { return this.state[c.id] || (this.state[c.id] = {}); }
+    n(c, pid) { const v = this.netOf[this.key(c.id, pid)]; return v === undefined ? this.ATM : v; }
+    fixed(p) { this.fixedVals.push(p); this.syncFixed(); return this.N + this.fixedVals.length - 1; }
+    setFixed(i, p) { this.fixedVals[i - this.N] = p; this.p[i] = p; }
+    syncFixed() { for (let i = 0; i < this.fixedVals.length; i++) this.p[this.N + i] = this.fixedVals[i]; }
+    addVol(net, v) { if (net < this.N) this.vbase[net] += v; }
+    cam(name, at, dir) {
+      const s = this.cyls[name];
+      if (!s) return false;
+      const pos = s.x / s.L * 100, tol = Math.max(0.5, 200 / (s.L * 1000));   // ±2 mm
+      if (Math.abs(pos - at) > tol) return false;
+      if (dir === '+') return s.v > 1e-4;
+      if (dir === '-') return s.v < -1e-4;
+      return true;
+    }
+    pressureAt(cid, pid) { const v = this.netOf[this.key(cid, pid)]; return v === undefined ? 0 : this.p[v]; }
+    isOpen(cid, pid) { const v = this.netOf[this.key(cid, pid)]; return v !== undefined && this.open[v] === 1; }
+
+    // --- one physics step -----------------------------------------------------------------
+    step(dt = DT) {
+      const C = this.circ, N = this.N, p = this.p;
+      const comps = C.comps;
+      for (const c of comps) { const d = PL.DEFS[c.type]; if (d.step) d.step(c, this, dt); }
+      this.vdyn.fill(0); this.qm.fill(0);
+      for (const c of comps) { const d = PL.DEFS[c.type]; if (d.dyn) d.dyn(c, this); }
+      // collect conductances
+      const ea = [], eb = [], eg = [], eo = [], ec = [];
+      const E = {
+        add(a, b, g) { if (g > 0 && a !== b) { ea.push(a); eb.push(b); eg.push(g); eo.push(0); ec.push(0); } },
+        one(a, b, g, crack = 0.02) { if (g > 0 && a !== b) { ea.push(a); eb.push(b); eg.push(g); eo.push(1); ec.push(crack); } },
+      };
+      for (let i = 0; i < N; i++) if (this.open[i]) E.add(i, this.ATM, PL.gOpen);
+      for (const c of comps) { const d = PL.DEFS[c.type]; if (d.edges) d.edges(c, this, E); }
+      // adjacency
+      const adj = this.adj || (this.adj = []);
+      for (let i = 0; i < N; i++) (adj[i] || (adj[i] = [])).length = 0;
+      for (let k = 0; k < ea.length; k++) { if (ea[k] < N) adj[ea[k]].push(k); if (eb[k] < N) adj[eb[k]].push(k); }
+      // implicit pressure update
+      const p0 = this.p0 || (this.p0 = new Float64Array(p.length));
+      p0.set(p);
+      const cap = new Float64Array(N);
+      for (let i = 0; i < N; i++) cap[i] = (this.vbase[i] + this.vdyn[i]) / dt;
+      for (let it = 0; it < ITER; it++) {
+        for (let i = 0; i < N; i++) {
+          let num = cap[i] * p0[i] - this.qm[i], den = cap[i];
+          const L = adj[i];
+          for (let j = 0; j < L.length; j++) {
+            const k = L[j], o = ea[k] === i ? eb[k] : ea[k];
+            if (eo[k]) {      // check valve: conducts only from ea to eb
+              const from = ea[k], to = eb[k];
+              if (!(p[from] > p[to] + ec[k])) continue;
+            }
+            num += eg[k] * p[o]; den += eg[k];
+          }
+          let v = num / den;
+          if (v < -0.95) v = -0.95;
+          p[i] = v;
+        }
+      }
+      for (const c of comps) { const d = PL.DEFS[c.type]; if (d.after) d.after(c, this, dt); }
+      this.t += dt;
+    }
+    // advance by `span` seconds of simulated time
+    run(span) {
+      const n = Math.max(1, Math.round(span / DT));
+      for (let i = 0; i < n; i++) this.step(DT);
+    }
+  }
+  PL.Sim = Sim;
+  PL.DT = DT;
+})();
+
+// ---- render.js
+'use strict';
+/* Drawing of the sheet: line routing, components, labels, ports, and the state diagram. */
+(function () {
+  const S_ = PL.S;
+  const SNAP = PL.snap = v => Math.round(v / PL.G) * PL.G;
+
+  function autoDir(a, b) {
+    const dx = b.x - a.x, dy = b.y - a.y;
+    return Math.abs(dx) >= Math.abs(dy) ? [Math.sign(dx) || 1, 0] : [0, Math.sign(dy) || 1];
+  }
+  function simplify(p) {
+    let out = p.slice(), changed = true;
+    while (changed) {
+      changed = false;
+      for (let i = 1; i < out.length; i++) if (out[i][0] === out[i - 1][0] && out[i][1] === out[i - 1][1]) { out.splice(i, 1); changed = true; break; }
+      if (changed) continue;
+      for (let i = 1; i < out.length - 1; i++) {
+        const a = out[i - 1], b = out[i], c = out[i + 1];
+        if ((a[0] === b[0] && b[0] === c[0]) || (a[1] === b[1] && b[1] === c[1])) { out.splice(i, 1); changed = true; break; }
+      }
+    }
+    return out;
+  }
+  // orthogonal route between two ports; `mid` moves the middle segment of a Z-shaped route
+  PL.route = function (A, B, mid) {
+    const da = A.d || autoDir(A, B), db = B.d || autoDir(B, A);
+    const sa = A.d ? 10 : 0, sb = B.d ? 10 : 0;
+    const a1 = [A.x + da[0] * sa, A.y + da[1] * sa], b1 = [B.x + db[0] * sb, B.y + db[1] * sb];
+    const pts = [[A.x, A.y], a1];
+    const av = da[1] !== 0, bv = db[1] !== 0;
+    let kind = null;
+    if (av && bv) {
+      const m = mid != null ? mid : da[1] === db[1] ? (da[1] < 0 ? Math.min(a1[1], b1[1]) : Math.max(a1[1], b1[1])) : SNAP((a1[1] + b1[1]) / 2);
+      pts.push([a1[0], m], [b1[0], m]); kind = 'h';
+    } else if (!av && !bv) {
+      const m = mid != null ? mid : da[0] === db[0] ? (da[0] < 0 ? Math.min(a1[0], b1[0]) : Math.max(a1[0], b1[0])) : SNAP((a1[0] + b1[0]) / 2);
+      pts.push([m, a1[1]], [m, b1[1]]); kind = 'v';
+    } else if (av) pts.push([a1[0], b1[1]]);
+    else pts.push([b1[0], a1[1]]);
+    pts.push(b1, [B.x, B.y]);
+    return { pts: simplify(pts), kind };
+  };
+
+  const fakeCtx = { sim: false, P: () => null, open: () => false, st: null, circ: null };
+  PL.icon = function (type, preset) {
+    const d = PL.DEFS[type], c = PL.newComp(type, 0, 0, preset);
+    const r = d.draw(c, fakeCtx), b = d.box(c), pad = 6;
+    let lab = '';
+    for (const L of r.labels || []) if (L.cls === 'txt') lab += `<text x="${L.x}" y="${L.y}" class="txt">${esc(L.t)}</text>`;
+    let ex = '';
+    for (const p of d.ports(c)) if (p.exh) ex += S_.tri(p.x + p.d[0] * 8, p.y + p.d[1] * 8, p.d[0], p.d[1], 8, 'kb');
+    return `<svg viewBox="${b[0] - pad} ${b[1] - pad} ${b[2] - b[0] + 2 * pad} ${b[3] - b[1] + 2 * pad}" aria-hidden="true">${r.svg}${ex}${lab}</svg>`;
+  };
+  const esc = PL.esc = s => String(s).replace(/[&<>"]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]));
+
+  // world-space bounding box of a component
+  PL.compBox = c => {
+    const b = PL.DEFS[c.type].box(c), pts = [PL.xf(c, b[0], b[1]), PL.xf(c, b[2], b[1]), PL.xf(c, b[0], b[3]), PL.xf(c, b[2], b[3])];
+    return [Math.min(...pts.map(p => p[0])), Math.min(...pts.map(p => p[1])), Math.max(...pts.map(p => p[0])), Math.max(...pts.map(p => p[1]))];
+  };
+
+  PL.render = function (app) {
+    const C = app.circ, sim = app.sim, on = !!sim, byId = {};
+    for (const c of C.comps) byId[c.id] = c;
+    const tubesAt = {};
+    for (const t of C.tubes) for (const e of [t.a, t.b]) { const k = e.c + ':' + e.p; tubesAt[k] = (tubesAt[k] || 0) + 1; }
+    // lines
+    let th = '';
+    for (const t of C.tubes) {
+      const ca = byId[t.a.c], cb = byId[t.b.c];
+      if (!ca || !cb) continue;
+      const A = PL.portWorld(ca, t.a.p), B = PL.portWorld(cb, t.b.p);
+      if (!A || !B) continue;
+      const r = t._r = PL.route(A, B, t.mid);
+      const d = 'M' + r.pts.map(p => p[0] + ',' + p[1]).join('L');
+      const ctl = A.def.pilot || B.def.pilot || t.ctl;
+      const sel = app.sel && app.sel.kind === 'tube' && app.sel.id === t.id;
+      let st = '';
+      if (on && !sel) { const p = sim.pressureAt(t.a.c, t.a.p); st = ` style="stroke:${PL.pcol(p)};stroke-width:${p > 0.15 ? 2.6 : 1.6}"`; }
+      th += `<path class="tube${ctl ? ' ctl' : ''}${sel ? ' sel' : ''}" d="${d}"${st}/><path class="tubehit" data-tube="${t.id}" d="${d}"/>`;
+    }
+    // components
+    let ch = '', lh = '', ph = '';
+    for (const c of C.comps) {
+      const d = PL.DEFS[c.type];
+      const ctx = { sim: on, P: pid => (on ? sim.pressureAt(c.id, pid) : null), st: on ? sim.state[c.id] : null, circ: C };
+      const r = d.draw(c, ctx), b = d.box(c);
+      ch += `<g data-comp="${c.id}" transform="translate(${c.x},${c.y}) rotate(${c.rot}) scale(${c.flip ? -1 : 1},1)">` +
+        `<rect class="hit" x="${b[0]}" y="${b[1]}" width="${b[2] - b[0]}" height="${b[3] - b[1]}"/>${r.svg}</g>`;
+      const ux = PL.xd(c, [1, 0]);
+      for (const L of r.labels || []) {
+        if (L.t === '' || L.t == null) continue;
+        const [X, Y] = PL.xf(c, L.x, L.y);
+        let a = L.a || 'start';
+        if (ux[0] === -1 && a !== 'middle') a = a === 'start' ? 'end' : 'start';
+        if (ux[0] === 0 && L.cls !== 'txt') a = 'middle';
+        const sz = L.size ? ` style="font-size:${L.size}px"` : '';
+        lh += `<text x="${X}" y="${Y}" text-anchor="${a}" class="${L.cls || 'lbl'}"${sz}>${esc(L.t)}</text>`;
+      }
+      for (const p of d.ports(c)) {
+        const [X, Y] = PL.xf(c, p.x, p.y), dd = PL.xd(c, p.d), n = tubesAt[c.id + ':' + p.id] || 0;
+        if (p.lbl && c.type !== 'junction') {
+          if (dd[1] !== 0) lh += `<text x="${X + 3}" y="${Y - dd[1] * 6 + 3}" class="pnum">${p.lbl}</text>`;
+          else lh += `<text x="${X - dd[0] * 2}" y="${Y - 4}" text-anchor="${dd[0] > 0 ? 'start' : 'end'}" class="pnum">${p.lbl}</text>`;
+        }
+        if (!n && p.exh) ph += S_.tri(X + dd[0] * 8, Y + dd[1] * 8, dd[0], dd[1], 8, 'kb');
+        if (n >= 2 && c.type !== 'junction') ph += S_.circ(X, Y, 2.6, 'dot');
+        if (!on && !n && !p.exh) ph += `<circle class="port" cx="${X}" cy="${Y}" r="3"/>`;
+        if (on && !n && !p.exh && !p.pilot && c.type !== 'junction' && sim.pressureAt(c.id, p.id) > 0.2) ph += `<circle class="leak" cx="${X}" cy="${Y}" r="7"/>`;
+        if (!on) ph += `<circle class="port-hit" data-port="${c.id}|${p.id}" cx="${X}" cy="${Y}" r="7" fill="transparent"/>`;
+      }
+    }
+    // selection
+    let sh = '';
+    if (app.sel && app.sel.kind === 'comp' && byId[app.sel.id]) {
+      const bb = PL.compBox(byId[app.sel.id]);
+      sh = `<rect class="selbox" x="${bb[0] - 4}" y="${bb[1] - 4}" width="${bb[2] - bb[0] + 8}" height="${bb[3] - bb[1] + 8}"/>`;
+    }
+    app.el.tubes.innerHTML = th;
+    app.el.comps.innerHTML = ch + `<g pointer-events="none">${lh}</g>` + ph;
+    app.el.over.innerHTML = sh + (app.overlay || '');
+  };
+
+  /* state diagram ------------------------------------------------------------------------- */
+  PL.drawChart = function (cv, hist) {
+    const dpr = window.devicePixelRatio || 1, W = cv.clientWidth, H = cv.clientHeight;
+    if (!W || !H) return;
+    if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); }
+    const g = cv.getContext('2d'), cs = getComputedStyle(document.documentElement);
+    const col = n => cs.getPropertyValue(n).trim();
+    g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    g.clearRect(0, 0, W, H);
+    const ink = col('--ink'), muted = col('--muted'), line = col('--line'), hi = col('--p-hi'), sel = col('--sel');
+    g.font = '11px ' + col('--font-mono');
+    if (!hist || !hist.rows.length) {
+      g.fillStyle = muted; g.fillText('Start the simulation to record the cylinder movements and valve positions here.', 8, 20);
+      return;
+    }
+    const LG = 64, top = 4, bot = 16, n = hist.rows.length, rh = (H - top - bot) / n;
+    const tEnd = Math.max(hist.t[hist.t.length - 1] || 0, 10), tStart = tEnd - 10;
+    const X = t => LG + (t - tStart) / 10 * (W - LG - 8);
+    g.strokeStyle = line; g.lineWidth = 1; g.fillStyle = muted;
+    for (let s = Math.ceil(tStart); s <= tEnd; s++) {
+      const x = Math.round(X(s)) + 0.5;
+      g.beginPath(); g.moveTo(x, top); g.lineTo(x, H - bot); g.stroke();
+      g.fillText(s + ' s', x - 8, H - 3);
+    }
+    let i0 = 0;
+    while (i0 < hist.t.length && hist.t[i0] < tStart) i0++;
+    hist.rows.forEach((r, k) => {
+      const y0 = top + k * rh, yb = y0 + rh - 4, yt = y0 + 5;
+      g.strokeStyle = line; g.beginPath(); g.moveTo(LG, yb + 0.5); g.lineTo(W - 8, yb + 0.5); g.stroke();
+      g.fillStyle = ink; g.fillText(r.name, 6, y0 + rh / 2 + 4);
+      g.strokeStyle = r.kind === 'cyl' ? hi : sel; g.lineWidth = r.kind === 'cyl' ? 2 : 1.6;
+      g.beginPath();
+      for (let i = Math.max(0, i0 - 1); i < hist.t.length; i++) {
+        const x = Math.max(LG, X(hist.t[i])), y = yb - (yb - yt) * r.v[i];
+        if (i === Math.max(0, i0 - 1)) g.moveTo(x, y); else g.lineTo(x, y);
+      }
+      g.stroke(); g.lineWidth = 1;
+    });
+  };
+})();
+
+// ---- ui.js
+'use strict';
+/* Editor: sheet interaction, library, inspector, files. */
+(function () {
+  const $ = id => document.getElementById(id);
+  const esc = PL.esc, SNAP = PL.snap;
+  // embedded as the tutorial's workbench, the sheet is stored apart from the student's own drawing
+  const KEY = window.PL_EMBED ? 'pneulab.workbench' : 'pneulab.circuit';
+  const app = PL.app = {
+    circ: { v: 1, title: 'Untitled circuit', comps: [], tubes: [] },
+    sim: null, running: false, speed: 1, sel: null, drag: null, overlay: '',
+    view: { x: 0, y: 0, k: 1 }, undo: [], redo: [], hist: null, tab: 'props', dirty: true,
+  };
+
+  /* ---------- model helpers ---------- */
+  const comp = id => app.circ.comps.find(c => c.id === id);
+  const tube = id => app.circ.tubes.find(t => t.id === id);
+  const uid = p => { let n = 1; const used = new Set([...app.circ.comps.map(c => c.id), ...app.circ.tubes.map(t => t.id)]); while (used.has(p + n)) n++; return p + n; };
+  const strip = c => JSON.stringify({ v: 1, title: c.title, task: c.task, goal: c.goal, comps: c.comps, tubes: c.tubes.map(t => ({ id: t.id, a: t.a, b: t.b, mid: t.mid })) });
+  function snapshot() { app.undo.push(strip(app.circ)); if (app.undo.length > 80) app.undo.shift(); app.redo.length = 0; }
+  function commit() {
+    app.dirty = true;
+    try { localStorage.setItem(KEY, strip(app.circ)); } catch (e) { /* storage unavailable */ }
+    PL.ui.side();
+  }
+  PL.ui = { commit, snapshot };
+  function setCirc(json, keepView) {
+    const c = typeof json === 'string' ? JSON.parse(json) : json;
+    if (!c || !Array.isArray(c.comps) || !Array.isArray(c.tubes)) throw new Error('This is not a PneuLab circuit.');
+    for (const k of c.comps) {
+      if (!PL.DEFS[k.type]) throw new Error('Unknown component type: ' + k.type);
+      k.p = Object.assign({}, PL.DEFS[k.type].dflt, k.p); k.rot = k.rot || 0; k.flip = !!k.flip;
+    }
+    app.circ = { v: 1, title: c.title || 'Untitled circuit', task: c.task, goal: c.goal, comps: c.comps, tubes: c.tubes };
+    app.sel = null;
+    if (!keepView) requestAnimationFrame(fit);
+  }
+  function restore(from, to) { if (!from.length) return; to.push(strip(app.circ)); setCirc(from.pop(), true); commit(); }
+  const undo = () => { if (!app.sim) restore(app.undo, app.redo); };
+  const redo = () => { if (!app.sim) restore(app.redo, app.undo); };
+
+  function autoName(c) {
+    const names = new Set(app.circ.comps.map(k => k.p && k.p.name));
+    const pick = f => { for (let i = 1; i < 99; i++) if (!names.has(f(i))) return f(i); return ''; };
+    if (c.type === 'cyl') c.p.name = pick(i => i + 'A1');
+    else if (c.type === 'valve') {
+      const r = ['roller', 'idler'].includes(c.p.L), cyl = app.circ.comps.find(k => k.type === 'cyl');
+      if (r && cyl) c.p.cyl = cyl.p.name;
+      c.p.name = pick(i => '1' + (r || c.p.L === 'push' || c.p.L === 'lever' ? 'S' : 'V') + i);
+    } else if (c.type === 'timer') c.p.name = pick(i => '1V' + (i + 1));
+  }
+  function addComp(entry, x, y) {
+    snapshot();
+    const c = PL.newComp(entry.type, SNAP(x), SNAP(y), entry.preset);
+    c.id = uid('c');
+    if ('name' in c.p) autoName(c);
+    app.circ.comps.push(c);
+    app.sel = { kind: 'comp', id: c.id };
+    commit();
+    return c;
+  }
+  function delSel() {
+    if (!app.sel || app.sim) return;
+    snapshot();
+    if (app.sel.kind === 'comp') {
+      const id = app.sel.id;
+      app.circ.comps = app.circ.comps.filter(c => c.id !== id);
+      app.circ.tubes = app.circ.tubes.filter(t => t.a.c !== id && t.b.c !== id);
+    } else app.circ.tubes = app.circ.tubes.filter(t => t.id !== app.sel.id);
+    app.sel = null; commit();
+  }
+  function transformSel(fn) {
+    if (!app.sel || app.sel.kind !== 'comp' || app.sim) return;
+    snapshot(); fn(comp(app.sel.id)); commit();
+  }
+  const rotate = () => transformSel(c => { c.rot = (c.rot + 90) % 360; });
+  const flip = () => transformSel(c => { c.flip = !c.flip; });
+  function duplicate() {
+    if (!app.sel || app.sel.kind !== 'comp' || app.sim) return;
+    const src = comp(app.sel.id), c = JSON.parse(JSON.stringify(src));
+    snapshot(); c.id = uid('c'); c.x += 40; c.y += 40;
+    if ('name' in c.p) autoName(c);
+    app.circ.comps.push(c); app.sel = { kind: 'comp', id: c.id }; commit();
+  }
+  // drop tubes whose ports vanished after a structural change
+  function pruneTubes() {
+    const ok = e => { const c = comp(e.c); return c && PL.ports(c).some(p => p.id === e.p); };
+    app.circ.tubes = app.circ.tubes.filter(t => ok(t.a) && ok(t.b));
+  }
+
+  /* ---------- view ---------- */
+  const svg = $('cv');
+  app.el = { tubes: $('lyTubes'), comps: $('lyComps'), over: $('lyOver'), view: $('view') };
+  function applyView() { const v = app.view; app.el.view.setAttribute('transform', `translate(${v.x},${v.y}) scale(${v.k})`); }
+  function toWorld(e) { const r = svg.getBoundingClientRect(); return [(e.clientX - r.left - app.view.x) / app.view.k, (e.clientY - r.top - app.view.y) / app.view.k]; }
+  function zoomAt(f, sx, sy) {
+    const v = app.view, k = Math.min(4, Math.max(0.25, v.k * f));
+    v.x = sx - (sx - v.x) * k / v.k; v.y = sy - (sy - v.y) * k / v.k; v.k = k; applyView();
+  }
+  function fit() {
+    const r = svg.getBoundingClientRect();
+    if (!app.circ.comps.length || !r.width) { app.view = { x: r.width / 2, y: r.height / 2, k: 1 }; applyView(); return; }
+    let b = [1e9, 1e9, -1e9, -1e9];
+    for (const c of app.circ.comps) { const q = PL.compBox(c); b = [Math.min(b[0], q[0]), Math.min(b[1], q[1]), Math.max(b[2], q[2]), Math.max(b[3], q[3])]; }
+    // leave room for the hint at the top and the status pills at the bottom
+    const pad = 30, top = 48, bot = 48;
+    const k = Math.min(1.6, Math.max(0.3, Math.min((r.width - 2 * pad) / (b[2] - b[0]), (r.height - top - bot) / (b[3] - b[1]))));
+    app.view = { k, x: r.width / 2 - k * (b[0] + b[2]) / 2, y: top + (r.height - top - bot) / 2 - k * (b[1] + b[3]) / 2 };
+    applyView(); app.dirty = true;
+  }
+  PL.ui.fit = fit;
+
+  /* ---------- hit testing in world space ---------- */
+  function nearestPort(x, y, maxD, skip) {
+    let best = null, bd = maxD;
+    for (const c of app.circ.comps) for (const p of PL.ports(c)) {
+      if (skip && skip.c === c.id && skip.p === p.id) continue;
+      const [X, Y] = PL.xf(c, p.x, p.y), d = Math.hypot(X - x, Y - y);
+      if (d < bd) { bd = d; best = { c: c.id, p: p.id, x: X, y: Y }; }
+    }
+    return best;
+  }
+  function nearestSeg(x, y, maxD) {
+    let best = null, bd = maxD;
+    for (const t of app.circ.tubes) {
+      const pts = t._r && t._r.pts; if (!pts) continue;
+      for (let i = 0; i < pts.length - 1; i++) {
+        const [ax, ay] = pts[i], [bx, by] = pts[i + 1];
+        const L2 = (bx - ax) ** 2 + (by - ay) ** 2 || 1, u = Math.max(0, Math.min(1, ((x - ax) * (bx - ax) + (y - ay) * (by - ay)) / L2));
+        const px = ax + u * (bx - ax), py = ay + u * (by - ay), d = Math.hypot(px - x, py - y);
+        if (d < bd) { bd = d; best = { t, i, px, py, horiz: ay === by, n: pts.length }; }
+      }
+    }
+    return best;
+  }
+  function addTube(a, b) {
+    if (a.c === b.c && a.p === b.p) return false;
+    if (app.circ.tubes.some(t => (t.a.c === a.c && t.a.p === a.p && t.b.c === b.c && t.b.p === b.p) || (t.b.c === a.c && t.b.p === a.p && t.a.c === b.c && t.a.p === b.p))) return false;
+    app.circ.tubes.push({ id: uid('t'), a: { c: a.c, p: a.p }, b: { c: b.c, p: b.p } });
+    return true;
+  }
+  function junctionAt(x, y) {
+    const j = PL.newComp('junction', SNAP(x), SNAP(y)); j.id = uid('c'); app.circ.comps.push(j); return { c: j.id, p: '1' };
+  }
+
+  /* ---------- pointer handling on the sheet ---------- */
+  svg.addEventListener('pointerdown', e => {
+    if (e.button === 1 || e.button === 2) { startPan(e); return; }
+    const [wx, wy] = toWorld(e);
+    const portEl = e.target.closest('[data-port]'), compEl = e.target.closest('[data-comp]'), tubeEl = e.target.closest('[data-tube]');
+    svg.setPointerCapture(e.pointerId);
+    if (app.sim) {
+      if (compEl) {
+        const c = comp(compEl.dataset.comp), d = PL.DEFS[c.type];
+        app.sel = { kind: 'comp', id: c.id }; PL.ui.side();
+        if (d.press) { const [lx] = PL.inv(c, wx, wy); d.press(c, app.sim.cs(c), lx, true, e.shiftKey); app.drag = { kind: 'press', c }; return; }
+      }
+      startPan(e); return;
+    }
+    if (portEl) {
+      const [cid, pid] = portEl.dataset.port.split('|');
+      app.drag = { kind: 'wire', from: { c: cid, p: pid }, sx: wx, sy: wy };
+      return;
+    }
+    if (compEl) {
+      const c = comp(compEl.dataset.comp);
+      app.sel = { kind: 'comp', id: c.id }; PL.ui.side(); app.dirty = true;
+      app.drag = { kind: 'move', c, ox: c.x, oy: c.y, sx: wx, sy: wy, moved: false };
+      return;
+    }
+    if (tubeEl) {
+      const t = tube(tubeEl.dataset.tube);
+      app.sel = { kind: 'tube', id: t.id }; PL.ui.side(); app.dirty = true;
+      const s = nearestSeg(wx, wy, 10);
+      if (s && s.t === t && t._r.kind && s.i > 0 && s.i < s.n - 2 && s.horiz === (t._r.kind === 'h')) app.drag = { kind: 'seg', t, moved: false };
+      return;
+    }
+    if (app.sel) { app.sel = null; PL.ui.side(); app.dirty = true; }
+    startPan(e);
+  });
+  function startPan(e) { app.drag = { kind: 'pan', sx: e.clientX, sy: e.clientY, vx: app.view.x, vy: app.view.y }; try { svg.setPointerCapture(e.pointerId); } catch (_) { } }
+
+  svg.addEventListener('pointermove', e => {
+    const d = app.drag; if (!d) return;
+    const [wx, wy] = toWorld(e);
+    if (d.kind === 'pan') { app.view.x = d.vx + e.clientX - d.sx; app.view.y = d.vy + e.clientY - d.sy; applyView(); return; }
+    if (d.kind === 'move') {
+      const nx = SNAP(d.ox + wx - d.sx), ny = SNAP(d.oy + wy - d.sy);
+      if (nx !== d.c.x || ny !== d.c.y) {
+        if (!d.moved) { snapshot(); d.moved = true; }
+        d.c.x = nx; d.c.y = ny; app.dirty = true;
+      }
+      return;
+    }
+    if (d.kind === 'seg') {
+      const m = SNAP(d.t._r.kind === 'h' ? wy : wx);
+      if (m !== d.t.mid) { if (!d.moved) { snapshot(); d.moved = true; } d.t.mid = m; app.dirty = true; }
+      return;
+    }
+    if (d.kind === 'wire') {
+      const from = PL.portWorld(comp(d.from.c), d.from.p), hit = nearestPort(wx, wy, 12 / app.view.k, d.from);
+      const tx = hit ? hit.x : wx, ty = hit ? hit.y : wy;
+      app.overlay = `<path class="rubber" d="M${from.x},${from.y}L${tx},${ty}"/>` + (hit ? `<circle class="port hot" cx="${hit.x}" cy="${hit.y}" r="4"/>` : '');
+      app.dirty = true;
+    }
+  });
+
+  svg.addEventListener('pointerup', e => {
+    const d = app.drag; app.drag = null;
+    if (!d) return;
+    const [wx, wy] = toWorld(e);
+    if (d.kind === 'press') { const c = d.c; PL.DEFS[c.type].press(c, app.sim ? app.sim.cs(c) : {}, 0, false); return; }
+    if (d.kind === 'move' || d.kind === 'seg') { if (d.moved) commit(); return; }
+    if (d.kind === 'wire') {
+      app.overlay = ''; app.dirty = true;
+      const hit = nearestPort(wx, wy, 12 / app.view.k, d.from);
+      if (hit) { snapshot(); if (addTube(d.from, { c: hit.c, p: hit.p })) commit(); else app.undo.pop(); return; }
+      if (Math.hypot(wx - d.sx, wy - d.sy) < 15) return;
+      const s = nearestSeg(wx, wy, 8 / app.view.k);
+      snapshot();
+      if (s) {   // drop onto an existing line: split it with a T-junction
+        const j = junctionAt(s.px, s.py), t = s.t;
+        app.circ.tubes = app.circ.tubes.filter(q => q !== t);
+        addTube(t.a, j); addTube(j, t.b); addTube(d.from, j);
+      } else addTube(d.from, junctionAt(wx, wy));
+      commit();
+    }
+  });
+  svg.addEventListener('pointercancel', () => { app.drag = null; app.overlay = ''; app.dirty = true; });
+  svg.addEventListener('wheel', e => {
+    e.preventDefault();
+    const r = svg.getBoundingClientRect();
+    zoomAt(Math.exp(-e.deltaY * 0.0015), e.clientX - r.left, e.clientY - r.top);
+  }, { passive: false });
+  svg.addEventListener('contextmenu', e => e.preventDefault());
+
+  /* ---------- library ---------- */
+  function buildLib(filter = '') {
+    const f = filter.trim().toLowerCase(), cats = {};
+    PL.LIB.forEach((it, i) => { if (!f || it.label.toLowerCase().includes(f) || it.cat.toLowerCase().includes(f)) (cats[it.cat] = cats[it.cat] || []).push([it, i]); });
+    const order = ['Supply', 'Actuators', 'Directional valves', 'Flow & logic', 'Instruments', 'Lines'];
+    $('libList').innerHTML = order.filter(c => cats[c]).map(c => `<div class="cat">${c}</div><div class="lib-grid">` +
+      cats[c].map(([it, i]) => `<div class="lib-item" tabindex="0" role="button" data-lib="${i}" title="${esc(it.label)}">${PL.icon(it.type, it.preset)}<span>${esc(it.label)}</span></div>`).join('') + '</div>').join('') ||
+      '<p class="sub">No component matches.</p>';
+  }
+  $('search').addEventListener('input', e => buildLib(e.target.value));
+  const libList = $('libList');
+  libList.addEventListener('pointerdown', e => {
+    const el = e.target.closest('[data-lib]'); if (!el) return;
+    e.preventDefault();
+    app.libDrag = { entry: PL.LIB[+el.dataset.lib], sx: e.clientX, sy: e.clientY, moved: false };
+  });
+  window.addEventListener('pointermove', e => {
+    const L = app.libDrag; if (!L) return;
+    if (Math.hypot(e.clientX - L.sx, e.clientY - L.sy) > 6) L.moved = true;
+    const r = svg.getBoundingClientRect(), inside = e.clientX > r.left && e.clientX < r.right && e.clientY > r.top && e.clientY < r.bottom;
+    if (L.moved && inside && !app.sim) {
+      const [wx, wy] = toWorld(e), c = PL.newComp(L.entry.type, SNAP(wx), SNAP(wy), L.entry.preset);
+      const dr = PL.DEFS[c.type].draw(c, { sim: false, P: () => null, st: null, circ: null });
+      app.overlay = `<g class="ghost" transform="translate(${c.x},${c.y})">${dr.svg}</g>`;
+    } else app.overlay = '';
+    app.dirty = true;
+  });
+  window.addEventListener('pointerup', e => {
+    const L = app.libDrag; if (!L) return;
+    app.libDrag = null; app.overlay = ''; app.dirty = true;
+    if (app.sim) { toast('Switch to Edit mode to add components.'); return; }
+    const r = svg.getBoundingClientRect();
+    if (!L.moved) { const [wx, wy] = toWorld({ clientX: r.left + r.width / 2, clientY: r.top + r.height / 2 }); addComp(L.entry, wx, wy); return; }
+    if (e.clientX > r.left && e.clientX < r.right && e.clientY > r.top && e.clientY < r.bottom) { const [wx, wy] = toWorld(e); addComp(L.entry, wx, wy); }
+  });
+  libList.addEventListener('keydown', e => {
+    const el = e.target.closest('[data-lib]');
+    if (el && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); if (app.sim) return; const r = svg.getBoundingClientRect(); const [wx, wy] = toWorld({ clientX: r.left + r.width / 2, clientY: r.top + r.height / 2 }); addComp(PL.LIB[+el.dataset.lib], wx, wy); }
+  });
+
+  /* ---------- inspector ---------- */
+  const body = $('sideBody');
+  function field(c, prm) {
+    const v = c.p[prm.k], id = `f_${prm.k}`, dis = app.sim && !prm.live ? ' disabled' : '';
+    let inp;
+    if (prm.type === 'sel') inp = `<select id="${id}" data-k="${prm.k}"${dis}>${prm.opts.map(([k, l]) => `<option value="${esc(k)}"${k === v ? ' selected' : ''}>${esc(l)}</option>`).join('')}</select>`;
+    else if (prm.type === 'cyl') {
+      const names = app.circ.comps.filter(k => k.type === 'cyl').map(k => k.p.name);
+      if (v && !names.includes(v)) names.push(v);
+      inp = `<select id="${id}" data-k="${prm.k}"${dis}>${names.map(n => `<option${n === v ? ' selected' : ''}>${esc(n)}</option>`).join('')}</select>`;
+    } else if (prm.type === 'range') inp = `<div class="row"><input type="range" id="${id}" data-k="${prm.k}" min="${prm.min}" max="${prm.max}" step="${prm.step}" value="${v}"${dis}><span class="unit" id="${id}_v">${v} ${prm.unit}</span></div>`;
+    else if (prm.type === 'num') inp = `<div class="row"><input type="number" id="${id}" data-k="${prm.k}" min="${prm.min}" max="${prm.max}" step="${prm.step}" value="${v}"${dis}><span class="unit">${prm.unit}</span></div>`;
+    else inp = `<input type="text" id="${id}" data-k="${prm.k}" value="${esc(v)}"${dis}>`;
+    return `<div class="field"><label for="${id}">${esc(prm.label)}</label>${inp}</div>`;
+  }
+  function readouts(c) {
+    if (!app.sim) return '';
+    const S = app.sim, d = PL.DEFS[c.type], rows = [];
+    if (c.type === 'cyl') {
+      const s = S.cs(c);
+      rows.push(['Position', `${(s.x * 1000).toFixed(1)} mm`], ['Speed', `${(s.v).toFixed(3)} m/s`]);
+      const pA = S.pressureAt(c.id, 'A'), pB = c.p.kind === 'double' ? S.pressureAt(c.id, 'B') : 0;
+      rows.push(['Force from air', `${((pA * s.AA - pB * s.AB) * 1e5).toFixed(0)} N`]);
+    }
+    if (c.type === 'timer') rows.push(['Elapsed', `${Math.min(S.cs(c).el, c.p.t).toFixed(2)} s`]);
+    if (c.type === 'valve' || c.type === 'timer') rows.push(['Position', `${'abc'[S.cs(c).pos]}${S.cs(c).pos === PL.normalPos(c) ? ' (normal)' : ' (operated)'}`]);
+    for (const p of d.ports(c)) rows.push([`p at ${p.lbl || p.id}`, PL.fmtP(S.pressureAt(c.id, p.id))]);
+    return rows.map(([a, b]) => `<div><span>${esc(a)}</span><span>${esc(b)}</span></div>`).join('');
+  }
+  function overviewReadouts() {
+    if (!app.sim) return '';
+    const S = app.sim, rows = [['Time', `${S.t.toFixed(2)} s`]];
+    for (const c of app.circ.comps) if (c.type === 'cyl') rows.push([c.p.name, `${(S.cs(c).x * 1000).toFixed(0)} mm`]);
+    for (const c of app.circ.comps) if (c.type === 'gauge') rows.push(['Gauge ' + c.id, PL.fmtP(S.pressureAt(c.id, '1'))]);
+    return rows.map(([a, b]) => `<div><span>${esc(a)}</span><span>${esc(b)}</span></div>`).join('');
+  }
+  function sideProps() {
+    const sel = app.sel;
+    if (sel && sel.kind === 'comp' && comp(sel.id)) {
+      const c = comp(sel.id), d = PL.DEFS[c.type];
+      const info = typeof d.info === 'function' ? d.info(c) : d.info || '';
+      const prms = (d.params || []).filter(p => !p.show || p.show(c));
+      return `<h2 class="ttl">${esc(d.name)}${c.p.name ? ' · ' + esc(c.p.name) : ''}</h2><p class="sub">${esc(info)}</p>` +
+        (app.sim ? `<div class="read" id="liveRead">${readouts(c)}</div>` : '') +
+        prms.map(p => field(c, p)).join('') +
+        (app.sim ? '' : `<div class="row" style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn" data-act="rot">Rotate</button><button class="btn" data-act="flip">Mirror</button><button class="btn" data-act="dup">Duplicate</button><button class="btn" data-act="del">Delete</button></div>`);
+    }
+    if (sel && sel.kind === 'tube' && tube(sel.id)) {
+      const t = tube(sel.id), a = comp(t.a.c), b = comp(t.b.c);
+      const nm = (c, p) => `${c.p.name || PL.DEFS[c.type].name} port ${p}`;
+      return `<h2 class="ttl">Line</h2><p class="sub">From ${esc(nm(a, t.a.p))} to ${esc(nm(b, t.b.p))}. Lines that end at a pilot port are drawn dashed as control lines. Drag the middle segment to move it.</p>` +
+        (app.sim ? `<div class="read"><div><span>Pressure</span><span>${PL.fmtP(app.sim.pressureAt(t.a.c, t.a.p))}</span></div></div>` : `<button class="btn" data-act="del">Delete line</button>`);
+    }
+    const C = app.circ, task = C.task && C.task.length ? `<div class="note">${C.goal ? `<p><b>${esc(C.goal)}</b></p>` : ''}${C.task.map(s => `<p>${esc(s)}</p>`).join('')}</div>` : '';
+    return `<div class="field"><label for="f_title">Circuit title</label><input type="text" id="f_title" value="${esc(C.title)}"${app.sim ? ' disabled' : ''}></div>` + task +
+      (app.sim ? `<div class="read" id="liveRead">${overviewReadouts()}</div>` : '') +
+      `<p class="sub">${C.comps.length} components, ${C.tubes.length} lines. Select a component to see what it does and to change its settings.</p>` +
+      `<div class="field"><label for="f_task">Task notes for students (saved with the circuit)</label><textarea id="f_task" rows="4" style="width:100%;border:1px solid var(--line);background:var(--raise);border-radius:5px;padding:6px 8px"${app.sim ? ' disabled' : ''}>${esc((C.task || []).join('\n'))}</textarea></div>`;
+  }
+  function sideEx() {
+    let lvl = '';
+    const gen = PL.cascade ? `<div class="cat">Cascade generator</div><div class="field"><label for="f_seq">Sequence (cylinders A–D, all start retracted)</label>
+      <div class="row"><input type="text" id="f_seq" value="A+ B+ B- A-" spellcheck="false"><button class="btn" data-act="gen">Draw</button></div></div>` : '';
+    return '<p class="sub">Ready-made circuits with a short task. Loading one replaces the sheet; Undo brings your drawing back.</p>' + gen +
+      PL.EXAMPLES.map((x, i) => (x.level !== lvl ? `<div class="cat">${esc(lvl = x.level)}</div>` : '') +
+        `<button class="ex" data-ex="${i}"><span class="n">${String(i + 1).padStart(2, '0')}</span><b>${esc(x.title)}</b><small>${esc(x.goal)}</small></button>`).join('');
+  }
+  function sideHelp() {
+    return `<h2 class="ttl">Drawing</h2><div class="keys"><p>Drag a part from the library onto the sheet, or click it to drop it in the middle.</p>
+      <p>Drag from a port (small circle) to another port to draw a line. Release on an existing line to branch off with a T-junction, or on empty sheet to start a junction there.</p>
+      <p><kbd>R</kbd> rotate · <kbd>F</kbd> mirror · <kbd>Del</kbd> delete · <kbd>Ctrl</kbd>+<kbd>D</kbd> duplicate · <kbd>Ctrl</kbd>+<kbd>Z</kbd> undo · drag the empty sheet to pan · wheel to zoom.</p></div>
+      <h2 class="ttl" style="margin-top:14px">Simulating</h2><div class="keys"><p><kbd>Space</kbd> starts or pauses the simulation. Click a valve to operate it while you hold the button; Shift-click keeps it operated. Levers with detent stay where you put them.</p>
+      <p>Dark blue lines are under pressure; pale lines are vented. A pulsing red ring marks an open port where air escapes.</p>
+      <p>Roller valves are switched by the cylinder named in their settings, at the cam position (in % of the stroke). The orange marks above the piston rod show where they sit.</p></div>
+      <h2 class="ttl" style="margin-top:14px">The model</h2><div class="keys"><p>Every connected set of lines is one air volume. Valves, throttles and check valves connect these volumes with a flow conductance; cylinders add their chamber volume and the air pushed out by the moving piston. Pressures and piston motion are integrated every 0.5 ms. Values are realistic in trend, not calibrated to a specific product.</p></div>`;
+  }
+  PL.ui.side = function () {
+    const html = app.tab === 'props' ? sideProps() : app.tab === 'ex' ? sideEx() : sideHelp();
+    body.innerHTML = html;
+    for (const [id, t] of [['tProps', 'props'], ['tEx', 'ex'], ['tHelp', 'help']]) $(id).classList.toggle('on', app.tab === t);
+    app.dirty = true;
+  };
+  PL.ui.live = function () {
+    const el = $('liveRead'); if (!el || !app.sim) return;
+    const sel = app.sel && app.sel.kind === 'comp' && comp(app.sel.id);
+    el.innerHTML = sel ? readouts(sel) : overviewReadouts();
+  };
+  $('tProps').onclick = () => { app.tab = 'props'; PL.ui.side(); };
+  $('tEx').onclick = () => { app.tab = 'ex'; PL.ui.side(); };
+  $('tHelp').onclick = () => { app.tab = 'help'; PL.ui.side(); };
+
+  let pre = null;
+  body.addEventListener('focusin', () => { pre = strip(app.circ); });
+  body.addEventListener('input', e => {
+    const el = e.target;
+    if (el.id === 'f_title') { app.circ.title = el.value; return; }
+    if (el.id === 'f_task') { app.circ.task = el.value.split('\n').filter(s => s.trim()); return; }
+    if (!el.dataset.k || !app.sel || app.sel.kind !== 'comp') return;
+    const c = comp(app.sel.id), prm = PL.DEFS[c.type].params.find(p => p.k === el.dataset.k);
+    let v = el.value;
+    if (prm.type === 'num' || prm.type === 'range') { v = parseFloat(v); if (!isFinite(v)) return; v = Math.min(prm.max, Math.max(prm.min, v)); }
+    if (prm.type === 'range') { const u = $(el.id + '_v'); if (u) u.textContent = v + ' ' + prm.unit; }
+    if (c.type === 'cyl' && prm.k === 'name') for (const k of app.circ.comps) if (k.type === 'valve' && k.p.cyl === c.p.name) k.p.cyl = v;
+    c.p[prm.k] = v; app.dirty = true;
+  });
+  body.addEventListener('change', e => {
+    const el = e.target;
+    if (pre && pre !== strip(app.circ)) { app.undo.push(pre); app.redo.length = 0; }
+    pre = strip(app.circ);
+    if (el.dataset.k && app.sel) {
+      const c = comp(app.sel.id), prm = c && PL.DEFS[c.type].params.find(p => p.k === el.dataset.k);
+      if (prm && prm.struct) { pruneTubes(); commit(); return; }
+    }
+    try { localStorage.setItem(KEY, strip(app.circ)); } catch (_) { }
+    if (el.tagName === 'SELECT') PL.ui.side();
+  });
+  body.addEventListener('click', e => {
+    const b = e.target.closest('[data-act],[data-ex]'); if (!b) return;
+    if (b.dataset.ex != null) { loadExample(+b.dataset.ex); return; }
+    if (b.dataset.act === 'gen') { genCascade($('f_seq').value); return; }
+    ({ rot: rotate, flip, dup: duplicate, del: delSel })[b.dataset.act]();
+  });
+  function genCascade(seq) {
+    const p = PL.cascade.parse(seq);
+    if (p.error) { toast(p.error); return; }
+    stopSim(); snapshot();
+    const plan = PL.cascade.plan(p.moves), c = PL.cascade.build(p.moves);
+    c.goal = `Cascade with ${plan.n} group lines and ${plan.valves} memory valve${plan.valves === 1 ? '' : 's'}.`;
+    c.task = [`Groups: ${plan.groups.map((g, k) => PL.cascade.ROMAN[k] + ': ' + g.map(i => PL.cascade.str(p.moves[i])).join(' ')).join('   ')}.`,
+      'Start the simulation and press Start (0S1). The sequence runs once per press.'];
+    setCirc(c); app.tab = 'props'; commit();
+    toast('Cascade drawn. Press Simulate, then Start (0S1).');
+  }
+  // hooks used by the tutorial workbench
+  PL.ui.load = c => { stopSim(); app.undo.length = 0; app.redo.length = 0; setCirc(c); commit(); };
+  PL.ui.get = () => strip(app.circ);
+  if (window.PL_EMBED) {
+    // the tutorial talks to the workbench by messages, which work whatever the frame's origin is
+    window.addEventListener('message', e => {
+      if (e.source !== window.parent) return;
+      const d = e.data || {};
+      if (d.pl === 'load' && d.circ) PL.ui.load(typeof d.circ === 'string' ? JSON.parse(d.circ) : d.circ);
+      if (d.pl === 'get') window.parent.postMessage({ pl: 'circ', id: d.id, json: PL.ui.get() }, '*');
+      if (d.pl === 'theme') { if (d.theme) document.documentElement.setAttribute('data-theme', d.theme); else document.documentElement.removeAttribute('data-theme'); }
+      if (d.pl === 'stop') stopSim();
+    });
+  }
+  function loadExample(i) {
+    stopSim();
+    snapshot();
+    const x = PL.EXAMPLES[i], c = x.build();
+    c.task = x.task; c.goal = x.goal;
+    setCirc(c); app.tab = 'props'; commit();
+    toast(`Loaded: ${x.title}. Press Simulate to try it.`);
+  }
+  PL.ui.loadExample = loadExample;
+
+  /* ---------- simulation control ---------- */
+  function startSim() {
+    if (!app.sim) {
+      app.sim = new PL.Sim(app.circ);
+      // cylinders first, then power valves, hand valves and limit valves while there is room
+      const rank = c => c.type === 'timer' || c.p.L === 'pilot' ? 0 : ['push', 'lever'].includes(c.p.L) ? 1 : 2;
+      const cyls = app.circ.comps.filter(c => c.type === 'cyl').map(c => ({ name: c.p.name || 'cyl', kind: 'cyl', c, v: [] }));
+      const vs = app.circ.comps.filter(c => (c.type === 'valve' || c.type === 'timer') && c.p.name).sort((a, b) => rank(a) - rank(b)).map(c => ({ name: c.p.name, kind: 'valve', c, v: [] }));
+      const rows = cyls.concat(vs).slice(0, Math.max(cyls.length, 6));
+      app.hist = { t: [], rows, next: 0 };
+      $('chartwrap').style.height = Math.max(110, Math.min(230, rows.length * 26 + 22)) + 'px';
+      app.sel = null; app.drag = null;
+    }
+    app.running = true; syncButtons(); PL.ui.side();
+  }
+  function stopSim() { app.sim = null; app.running = false; syncButtons(); PL.ui.side(); }
+  PL.ui.startSim = startSim; PL.ui.stopSim = stopSim;
+  function syncButtons() {
+    $('mEdit').classList.toggle('on', !app.sim); $('mSim').classList.toggle('on', !!app.sim);
+    $('bPlay').classList.toggle('go', !!app.sim && app.running);
+    svg.classList.toggle('sim', !!app.sim);
+    for (const id of ['bUndo', 'bRedo', 'bRot', 'bFlip', 'bDel', 'bNew']) $(id).disabled = !!app.sim;
+    $('hint').textContent = app.sim ? 'Click a valve to operate it. Shift-click keeps it operated.' : 'Drag parts onto the sheet. Drag from port to port to draw a line.';
+    app.dirty = true;
+  }
+  PL.ui.syncButtons = syncButtons;
+  $('mEdit').onclick = stopSim;
+  $('mSim').onclick = startSim;
+  $('bPlay').onclick = startSim;
+  $('bPause').onclick = () => { if (app.sim) { app.running = false; syncButtons(); } };
+  $('bStop').onclick = stopSim;
+  $('speed').onchange = e => { app.speed = +e.target.value; };
+  $('bUndo').onclick = undo; $('bRedo').onclick = redo; $('bRot').onclick = rotate; $('bFlip').onclick = flip; $('bDel').onclick = delSel;
+  $('zIn').onclick = () => { const r = svg.getBoundingClientRect(); zoomAt(1.25, r.width / 2, r.height / 2); };
+  $('zOut').onclick = () => { const r = svg.getBoundingClientRect(); zoomAt(0.8, r.width / 2, r.height / 2); };
+  $('zFit').onclick = fit;
+  $('bChart').onclick = () => { const bar = $('chartbar'); bar.classList.toggle('closed'); $('bChart').textContent = bar.classList.contains('closed') ? 'Show' : 'Hide'; app.dirty = true; };
+
+  /* ---------- files ---------- */
+  let toastT;
+  function toast(msg) {
+    let t = document.querySelector('.toast');
+    if (!t) { t = document.createElement('div'); t.className = 'toast'; t.setAttribute('role', 'status'); document.body.appendChild(t); }
+    t.textContent = msg; t.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => { t.hidden = true; }, 3200);
+  }
+  PL.ui.toast = toast;
+  $('bNew').onclick = () => { snapshot(); setCirc({ title: 'Untitled circuit', comps: [], tubes: [] }); commit(); toast('New empty sheet. Undo brings the old one back.'); };
+  $('bSave').onclick = async () => {
+    const name = ((app.circ.title || 'circuit').replace(/[^\w\- ]+/g, '').trim().replace(/\s+/g, '_') || 'circuit') + '.pneu.json';
+    const data = JSON.stringify(JSON.parse(strip(app.circ)), null, 1);
+    // as the course workbench, the course page saves the file on our behalf
+    if (window.PL_EMBED) { window.parent.postMessage({ pl: 'save', name, data }, '*'); return; }
+    // inside the claude.ai viewer the host offers the file; as a standalone file the browser does
+    const dl = window.claude && window.claude.use ? await window.claude.use('downloads').catch(() => null) : null;
+    if (dl) {
+      try { await dl.save({ filename: name, data }); toast('Saved ' + name); }
+      catch (e) { if (e && e.code !== 'declined') toast('Could not save here. Use Share code to copy the circuit instead.'); }
+      return;
+    }
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([data], { type: 'application/json' }));
+    a.download = name; document.body.appendChild(a); a.click(); a.remove();
+    toast(`Saving ${name}. If no file appears, use Share code instead.`);
+  };
+  $('bOpen').onclick = () => $('file').click();
+  $('file').onchange = e => {
+    const f = e.target.files[0]; if (!f) return;
+    const r = new FileReader();
+    r.onload = () => { try { stopSim(); snapshot(); setCirc(r.result); commit(); toast('Opened ' + f.name); } catch (err) { app.undo.pop(); toast(err.message); } };
+    r.readAsText(f); e.target.value = '';
+  };
+  const modal = $('modal');
+  $('bCode').onclick = () => { $('mText').value = strip(app.circ); modal.hidden = false; $('mText').select(); };
+  $('mClose').onclick = () => { modal.hidden = true; };
+  modal.addEventListener('click', e => { if (e.target === modal) modal.hidden = true; });
+  $('mCopy').onclick = () => {
+    const ta = $('mText');
+    navigator.clipboard.writeText(ta.value).then(() => toast('Circuit code copied.'), () => { ta.select(); toast('Press Ctrl+C to copy the selected code.'); });
+  };
+  $('mLoad').onclick = () => {
+    try { stopSim(); snapshot(); setCirc($('mText').value); commit(); modal.hidden = true; toast('Circuit loaded.'); }
+    catch (err) { app.undo.pop(); toast('Could not read that code: ' + err.message); }
+  };
+
+  /* ---------- keyboard ---------- */
+  window.addEventListener('keydown', e => {
+    if (e.target.closest('input,textarea,select') || !modal.hidden) return;
+    const k = e.key.toLowerCase(), mod = e.ctrlKey || e.metaKey;
+    if (mod && k === 'z') { e.preventDefault(); e.shiftKey ? redo() : undo(); }
+    else if (mod && k === 'y') { e.preventDefault(); redo(); }
+    else if (mod && k === 'd') { e.preventDefault(); duplicate(); }
+    else if (k === 'delete' || k === 'backspace') { e.preventDefault(); delSel(); }
+    else if (k === 'r' && !mod) rotate();
+    else if (k === 'f' && !mod) flip();
+    else if (k === 'e' && !mod) stopSim();
+    else if (k === ' ') { e.preventDefault(); if (app.sim && app.running) { app.running = false; syncButtons(); } else startSim(); }
+    else if (k === 'escape') { app.sel = null; PL.ui.side(); }
+  });
+
+  PL.ui.init = function () {
+    buildLib();
+    let saved = null;
+    try { saved = localStorage.getItem(KEY); } catch (_) { }
+    let ok = false;
+    if (saved) { try { setCirc(saved); ok = app.circ.comps.length > 0; } catch (_) { ok = false; } }
+    if (!ok) { const x = PL.EXAMPLES[1], c = x.build(); c.task = x.task; c.goal = x.goal; setCirc(c); }
+    syncButtons(); PL.ui.side(); applyView();
+    requestAnimationFrame(fit);
+    window.addEventListener('resize', () => { app.dirty = true; });
+    if (window.PL_EMBED) window.parent.postMessage({ pl: 'ready' }, '*');
+  };
+})();
+
+// ---- examples.js
+'use strict';
+/* Built-in exercises. Every circuit is drawn on the 10 px grid; tubes join component ports. */
+(function () {
+  function builder() {
+    const comps = [], tubes = [];
+    let k = 0;
+    const add = (type, x, y, p = {}, o = {}) => {
+      const c = PL.newComp(type, x, y, p);
+      c.id = 'c' + (++k); c.rot = o.rot || 0; c.flip = !!o.flip;
+      comps.push(c); return c;
+    };
+    const tube = (a, pa, b, pb) => tubes.push({ id: 't' + (tubes.length + 1), a: { c: a.id, p: pa }, b: { c: b.id, p: pb } });
+    const J = (x, y) => add('junction', x, y);
+    const text = (x, y, t, size = 13) => add('text', x, y, { t, size });
+    return { add, tube, J, text, done: title => ({ v: 1, title, comps, tubes }) };
+  }
+  const push = (name, extra = {}) => Object.assign({ name, ways: '32nc', L: 'push', R: 'spring' }, extra);
+  const roller = (name, cyl, at) => ({ name, ways: '32nc', L: 'roller', R: 'spring', cyl, at });
+  const impulse = name => ({ name, ways: '52', L: 'pilot', R: 'pilot', init: 'R' });
+
+  const EX = PL.EXAMPLES = [];
+  const ex = (title, level, goal, task, build) => EX.push({ id: 'ex' + (EX.length + 1), title, level, goal, task, build });
+
+  ex('Direct control of a single-acting cylinder', 'Basics',
+    'A 3/2-way pushbutton valve switches air straight to the cylinder.',
+    ['Start the simulation and hold the pushbutton of 1S1. The cylinder extends; release it and the spring pushes the piston back.',
+      'Watch the line colours: dark blue lines carry pressure, pale lines are vented.',
+      'Try: lower the supply pressure to 1 bar. Why does the cylinder no longer extend fully against its spring?'],
+    () => {
+      const b = builder();
+      const cyl = b.add('cyl', 300, 100, { name: '1A1', kind: 'single', bore: 25, rod: 8, stroke: 50 });
+      const v = b.add('valve', 260, 220, push('1S1'));
+      const s = b.add('supply', 250, 300);
+      b.tube(v, '2', cyl, 'A'); b.tube(s, '1', v, '1');
+      return b.done('Direct control of a single-acting cylinder');
+    });
+
+  ex('Indirect control of a double-acting cylinder', 'Basics',
+    'A small signal valve pilots a larger 5/2-way valve that moves the cylinder.',
+    ['Hold 1S1. Its signal reaches pilot port 14 of 1V1, the 5/2-way valve switches and air flows 1 → 4 into the cap end.',
+      'Release 1S1. The spring returns 1V1, air flows 1 → 2 and the cylinder retracts while the cap end exhausts through 5.',
+      'Why use two valves? The signal valve can be small and placed at the operator, the power valve near the cylinder.'],
+    () => {
+      const b = builder();
+      const cyl = b.add('cyl', 300, 80, { name: '1A1' });
+      const v = b.add('valve', 300, 200, { name: '1V1', ways: '52', L: 'pilot', R: 'spring' });
+      const s1 = b.add('valve', 150, 300, push('1S1'));
+      const sup = b.add('supply', 300, 390), j = b.J(300, 350);
+      b.tube(v, '4', cyl, 'A'); b.tube(v, '2', cyl, 'B'); b.tube(s1, '2', v, '14');
+      b.tube(sup, '1', j, '1'); b.tube(j, '1', v, '1'); b.tube(j, '1', s1, '1');
+      return b.done('Indirect control of a double-acting cylinder');
+    });
+
+  function logicCircuit(type, title) {
+    const b = builder();
+    const cyl = b.add('cyl', 360, 20, { name: '1A1' });
+    const v = b.add('valve', 360, 140, { name: '1V1', ways: '52', L: 'pilot', R: 'spring' });
+    const lg = b.add(type, 180, 230, { qn: 500 });
+    const s1 = b.add('valve', 100, 320, push('1S1')), s2 = b.add('valve', 260, 320, push('1S2'));
+    const sup = b.add('supply', 360, 440), j1 = b.J(360, 380), j2 = b.J(250, 380);
+    b.tube(v, '4', cyl, 'A'); b.tube(v, '2', cyl, 'B'); b.tube(lg, '2', v, '14');
+    b.tube(s1, '2', lg, 'x'); b.tube(s2, '2', lg, 'y');
+    b.tube(sup, '1', j1, '1'); b.tube(j1, '1', v, '1'); b.tube(j1, '1', j2, '1'); b.tube(j2, '1', s2, '1'); b.tube(j2, '1', s1, '1');
+    return b.done(title);
+  }
+  ex('OR function: two control points', 'Logic',
+    'A shuttle valve lets either of two pushbuttons extend the cylinder.',
+    ['Press 1S1 or 1S2 (or both). Either signal switches 1V1.',
+      'Look at the ball in the shuttle valve: it closes the input that is not pressurised, so the signal cannot escape through the exhaust of the other pushbutton valve.',
+      'Try: replace the shuttle valve with a plain T-junction. What goes wrong?'],
+    () => logicCircuit('or', 'OR function: two control points'));
+
+  ex('AND function: two-hand operation', 'Logic',
+    'A dual-pressure valve only passes a signal when both pushbuttons are pressed.',
+    ['Press only 1S1: nothing happens. Shift-click 1S1 to keep it pressed, then press 1S2: the cylinder extends.',
+      'This is the idea behind a two-hand safety control: the operator needs both hands on the buttons, away from the moving part.',
+      'Real two-hand control blocks also check that both buttons are pressed within about 0.5 s. Discuss why.'],
+    () => logicCircuit('and', 'AND function: two-hand operation'));
+
+  ex('Speed control: meter-out throttling', 'Flow control',
+    'One-way flow control valves set the extend and retract speed by throttling the exhaust air.',
+    ['Switch the lever of 1V1 (it stays put thanks to the detent). Compare the speed with the opening of 1V2 and 1V3.',
+      'Watch the right-hand gauge (rod side) while extending: the throttled exhaust air builds a back pressure there. This air cushion keeps the motion smooth, even with a varying load.',
+      'Try: set an opening to 100 % and then to 5 %. Then flip a flow control valve (F key in Edit mode) so that it throttles the supply air instead (meter-in) and compare.'],
+    () => {
+      const b = builder();
+      const cyl = b.add('cyl', 300, 30, { name: '1A1', load: 50 });
+      const f1 = b.add('fcv', 250, 130, { open: 30 }), f2 = b.add('fcv', 350, 130, { open: 30 });
+      const ja = b.J(250, 80), jb = b.J(350, 80);
+      const ga = b.add('gauge', 180, 80, {}, { rot: 270 }), gb = b.add('gauge', 420, 80, {}, { rot: 90 });
+      const v = b.add('valve', 300, 240, { name: '1V1', ways: '52', L: 'lever', R: 'spring' });
+      const sup = b.add('supply', 300, 340);
+      b.tube(f1, '2', ja, '1'); b.tube(ja, '1', cyl, 'A'); b.tube(f2, '2', jb, '1'); b.tube(jb, '1', cyl, 'B');
+      b.tube(ja, '1', ga, '1'); b.tube(jb, '1', gb, '1');
+      b.tube(v, '4', f1, '1'); b.tube(v, '2', f2, '1'); b.tube(sup, '1', v, '1');
+      b.text(180, 160, '1V2'); b.text(380, 160, '1V3');
+      return b.done('Speed control: meter-out throttling');
+    });
+
+  ex('Quick exhaust valve', 'Flow control',
+    'Two identical cylinders, one with a quick exhaust valve. Compare how fast they return.',
+    ['Hold 1S1 until both cylinders are out, then release it. One button pilots both valves 1V1 and 2V1, so both cylinders get the same command.',
+      '1A1 returns much faster: its air escapes through the large exhaust port 3 right at the cylinder, instead of travelling back through the line and the small valve 1V1.',
+      'Look at the state diagram below the drawing to compare the two return strokes.'],
+    () => {
+      const b = builder();
+      const c1 = b.add('cyl', 260, 40, { name: '1A1', kind: 'single', bore: 50, rod: 16, stroke: 100 });
+      const c2 = b.add('cyl', 520, 40, { name: '2A1', kind: 'single', bore: 50, rod: 16, stroke: 100 });
+      const q = b.add('qev', 210, 110);
+      const v1 = b.add('valve', 110, 220, { name: '1V1', ways: '32nc', L: 'pilot', R: 'spring' });
+      const v2 = b.add('valve', 480, 220, { name: '2V1', ways: '32nc', L: 'pilot', R: 'spring' });
+      const s = b.add('valve', 300, 330, push('1S1'));
+      const sup = b.add('supply', 290, 450), js = b.J(290, 270), j0 = b.J(290, 400);
+      b.tube(q, '2', c1, 'A'); b.tube(v1, '2', q, '1'); b.tube(v2, '2', c2, 'A');
+      b.tube(s, '2', js, '1'); b.tube(js, '1', v1, '12'); b.tube(js, '1', v2, '12');
+      b.tube(sup, '1', j0, '1'); b.tube(j0, '1', s, '1'); b.tube(j0, '1', v1, '1'); b.tube(j0, '1', v2, '1');
+      return b.done('Quick exhaust valve');
+    });
+
+  ex('Automatic oscillation with limit valves', 'Sequences',
+    'Roller lever valves at both ends of the stroke make the cylinder move back and forth on its own.',
+    ['Turn on the start lever 1S3. 1S1 is pressed by the cam at the retracted end, so 14 of the impulse valve 1V1 gets air and the cylinder extends.',
+      'At the end of the stroke the cam presses 1S2, which signals 12 and the cylinder returns. This repeats until you turn 1S3 off.',
+      'The orange marks above the piston rod show where each roller valve sits. Change the cam position of 1S2 to 60 % and watch the stroke shorten.'],
+    () => {
+      const b = builder();
+      const cyl = b.add('cyl', 300, 40, { name: '1A1' });
+      const v = b.add('valve', 300, 170, impulse('1V1'));
+      const s1 = b.add('valve', 130, 290, roller('1S1', '1A1', 0));
+      const s2 = b.add('valve', 470, 290, roller('1S2', '1A1', 100));
+      const s3 = b.add('valve', 130, 410, { name: '1S3', ways: '32nc', L: 'lever', R: 'spring' });
+      const sup = b.add('supply', 300, 500), j = b.J(300, 460);
+      b.tube(v, '4', cyl, 'A'); b.tube(v, '2', cyl, 'B');
+      b.tube(s1, '2', v, '14'); b.tube(s2, '2', v, '12'); b.tube(s3, '2', s1, '1');
+      b.tube(sup, '1', j, '1'); b.tube(j, '1', v, '1'); b.tube(j, '1', s3, '1'); b.tube(j, '1', s2, '1');
+      return b.done('Automatic oscillation with limit valves');
+    });
+
+  ex('Time delay before return', 'Sequences',
+    'The cylinder extends, waits a set time at the end position, then returns.',
+    ['Press the start button 1S1. When the piston reaches 1S2, the time delay valve 1V2 starts counting.',
+      'After the delay (3 s), 1V2 opens and signals 12 of 1V1: the cylinder returns. Change the delay time of 1V2, even while the simulation runs.',
+      'A real pneumatic timer uses a throttle that slowly fills a small reservoir; the valve switches when the reservoir pressure is high enough.'],
+    () => {
+      const b = builder();
+      const cyl = b.add('cyl', 300, 40, { name: '1A1' });
+      const v = b.add('valve', 300, 170, impulse('1V1'));
+      const s1 = b.add('valve', 130, 300, push('1S1'));
+      const t = b.add('timer', 500, 300, { name: '1V2', t: 3 }, { flip: true });
+      const s2 = b.add('valve', 690, 410, roller('1S2', '1A1', 100));
+      const sup = b.add('supply', 300, 540);
+      const j0 = b.J(300, 480), j1 = b.J(120, 480), j2 = b.J(510, 480), j3 = b.J(680, 480);
+      b.tube(v, '4', cyl, 'A'); b.tube(v, '2', cyl, 'B');
+      b.tube(s1, '2', v, '14'); b.tube(t, '2', v, '12'); b.tube(s2, '2', t, '12');
+      b.tube(sup, '1', j0, '1'); b.tube(j0, '1', v, '1'); b.tube(j0, '1', j1, '1'); b.tube(j1, '1', s1, '1');
+      b.tube(j0, '1', j2, '1'); b.tube(j2, '1', t, '1'); b.tube(j2, '1', j3, '1'); b.tube(j3, '1', s2, '1');
+      return b.done('Time delay before return');
+    });
+
+  ex('Sequence A+ B+ A− B−', 'Sequences',
+    'Two cylinders work in a fixed order. Each movement is started by a limit valve that confirms the previous one.',
+    ['Press Start (1S3). Sequence: 1A1 extends (A+), then 2A1 extends (B+), then 1A1 retracts (A−), then 2A1 retracts (B−).',
+      'Signal path: Start AND 2S1 (B home) → A+. 1S2 (A out) → B+. 2S2 (B out) → A−. 1S1 (A home) → B−.',
+      'Open the state diagram and compare it with the sequence you would draw on paper. Then try to build A+ B+ B− A− and find out why it needs extra measures (signal overlap).'],
+    () => {
+      const b = builder();
+      const A = b.add('cyl', 200, 40, { name: '1A1' }), B = b.add('cyl', 560, 40, { name: '2A1' });
+      const v1 = b.add('valve', 200, 170, impulse('1V1')), v2 = b.add('valve', 560, 170, impulse('2V1'));
+      const b0 = b.add('valve', 80, 320, roller('2S1', '2A1', 0));
+      const st = b.add('valve', 80, 410, push('1S3'));
+      const b1 = b.add('valve', 300, 320, roller('2S2', '2A1', 100));
+      const a1 = b.add('valve', 470, 320, roller('1S2', '1A1', 100));
+      const a0 = b.add('valve', 680, 320, roller('1S1', '1A1', 0));
+      const sup = b.add('supply', 200, 540);
+      const j0 = b.J(200, 480), jl = b.J(70, 480), j2 = b.J(290, 480), j3 = b.J(460, 480), j4 = b.J(560, 480), j5 = b.J(670, 480);
+      b.tube(v1, '4', A, 'A'); b.tube(v1, '2', A, 'B'); b.tube(v2, '4', B, 'A'); b.tube(v2, '2', B, 'B');
+      b.tube(b0, '2', v1, '14'); b.tube(st, '2', b0, '1'); b.tube(b1, '2', v1, '12');
+      b.tube(a1, '2', v2, '14'); b.tube(a0, '2', v2, '12');
+      b.tube(sup, '1', j0, '1'); b.tube(j0, '1', v1, '1'); b.tube(j0, '1', jl, '1'); b.tube(jl, '1', st, '1');
+      b.tube(j0, '1', j2, '1'); b.tube(j2, '1', b1, '1'); b.tube(j2, '1', j3, '1'); b.tube(j3, '1', a1, '1');
+      b.tube(j3, '1', j4, '1'); b.tube(j4, '1', v2, '1'); b.tube(j4, '1', j5, '1'); b.tube(j5, '1', a0, '1');
+      return b.done('Sequence A+ B+ A− B−');
+    });
+})();
+
+// ---- cascade.js
+'use strict';
+/* Sequence tools: parsing, signal-overlap analysis, cascade grouping, and a circuit generator
+   that draws a complete cascade (or plain limit-valve) control for 1–4 cylinders. */
+(function () {
+  const C = PL.cascade = {};
+  const ROMAN = C.ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI'];
+
+  // "A+ B+ B- A-" → { moves:[{c:'A',d:'+'},…], cyls:['A','B'] } or { error }
+  C.parse = function (str) {
+    const s = String(str || '').toUpperCase().replace(/[−–—]/g, '-');
+    const moves = [];
+    const rest = s.replace(/([A-D])\s*([+-])/g, (m, c, d) => { moves.push({ c, d }); return ' '; });
+    if (rest.replace(/[\s,;/|]/g, '')) return { error: 'Write each step as a cylinder letter A to D followed by + or −, for example A+ B+ B− A−.' };
+    if (!moves.length) return { error: 'Type a sequence such as A+ B+ B− A−.' };
+    const cyls = [...new Set(moves.map(m => m.c))].sort();
+    for (const c of cyls) {
+      const ms = moves.filter(m => m.c === c).map(m => m.d).join('');
+      if (ms !== '+-') return { error: `Cylinder ${c} must extend once and retract once per cycle (${c}+ before ${c}−). All cylinders start retracted.` };
+    }
+    if (cyls.join('') !== 'ABCD'.slice(0, cyls.length)) return { error: 'Name the cylinders A, B, C, D in order without gaps.' };
+    return { moves, cyls };
+  };
+  C.str = m => m.c + (m.d === '+' ? '+' : '−');
+  const cylIdx = c => c.charCodeAt(0) - 65;
+  // the limit valve that confirms a movement has finished
+  C.sensor = m => ({ c: m.c, at: m.d === '+' ? 100 : 0, name: `${cylIdx(m.c) + 1}S${m.d === '+' ? 2 : 1}`, label: m.c.toLowerCase() + (m.d === '+' ? '1' : '0') });
+
+  // greedy grouping: start a new group whenever a cylinder letter would repeat
+  C.group = function (moves) {
+    const groups = [];
+    let cur = [], seen = new Set();
+    moves.forEach((m, i) => {
+      if (seen.has(m.c)) { groups.push(cur); cur = []; seen = new Set(); }
+      cur.push(i); seen.add(m.c);
+    });
+    groups.push(cur);
+    return groups;
+  };
+
+  // who triggers each movement in a cascade, and which sensor switches the groups
+  C.plan = function (moves) {
+    const groups = C.group(moves), gOf = [];
+    groups.forEach((g, k) => g.forEach(i => { gOf[i] = k; }));
+    const n = groups.length;
+    const steps = moves.map((m, i) => {
+      const g = gOf[i], first = groups[g][0] === i;
+      return { i, m, g, first, by: first ? { line: g } : { sensor: C.sensor(moves[i - 1]), line: g } };
+    });
+    const switches = groups.map((g, k) => ({ from: k, to: (k + 1) % n, sensor: C.sensor(moves[g[g.length - 1]]), start: k === n - 1 }));
+    return { groups, n, valves: n - 1, steps, switches, gOf };
+  };
+
+  // Plain limit-valve control: each movement is started by the sensor of the previous one.
+  // Returns the first step where the opposite pilot of the same power valve is still pressurised.
+  C.overlap = function (moves) {
+    const pos = {};
+    for (const m of moves) pos[m.c] = 0;
+    const trig = i => C.sensor(moves[(i - 1 + moves.length) % moves.length]);
+    const active = s => (s.at === 100 ? pos[s.c] === 1 : pos[s.c] === 0);
+    const out = [];
+    moves.forEach((m, i) => {
+      const j = moves.findIndex((q, k) => k !== i && q.c === m.c);
+      const s = trig(j);
+      if (active(s)) out.push({ step: i, move: m, blocker: s, opposite: moves[j] });
+      pos[m.c] = m.d === '+' ? 1 : 0;
+    });
+    return out;
+  };
+
+  /* ---- circuit generator ------------------------------------------------------------------
+     Layout (top to bottom): cylinders, power valves (each with its own supply symbol), two rows
+     of limit valves, the group lines, and the cascade block (memory valves in a staircase).
+     A limit valve always sits directly under the pilot port it drives, so every signal line is
+     a straight vertical run. */
+  C.build = function (moves, opt = {}) {
+    const naive = opt.mode === 'naive';
+    const P = C.plan(moves), cyls = [...new Set(moves.map(m => m.c))].sort();
+    const n = naive ? 1 : P.n, V = naive ? 0 : n - 1;
+    const comps = [], tubes = [];
+    let k = 0;
+    const add = (type, x, y, p = {}, rot = 0) => { const c = PL.newComp(type, x, y, p); c.id = 'c' + (++k); c.rot = rot; comps.push(c); return c; };
+    const tube = (a, pa, b, pb) => tubes.push({ id: 't' + (tubes.length + 1), a: { c: a.id, p: pa }, b: { c: b.id, p: pb } });
+    const roller = (s, rot) => add('valve', 0, 0, { name: s.name, ways: '32nc', L: 'roller', R: 'spring', cyl: s.c ? `${cylIdx(s.c) + 1}A1` : '', at: s.at }, rot);
+    const place = (c, x, y) => { c.x = x; c.y = y; return c; };
+
+    const yG = g => 510 + 40 * g;
+    const lineJ = cyls.length ? [] : [];
+    for (let g = 0; g < n; g++) lineJ.push([]);
+    const J = (g, x) => { const j = add('junction', x, yG(g)); lineJ[g].push(j); return j; };
+
+    // cascade block geometry
+    const xs = [], ys = [];
+    const y1 = yG(n - 1) + 170;
+    for (let i = 1; i <= V; i++) { xs[i] = (V - i) * 220; ys[i] = y1 + (i - 1) * 100; }
+    const x1 = V ? xs[1] : 0;
+    // the cascade block sits below the group lines, so it may share columns with the limit valves above;
+    // the offset keeps its risers clear of the main section's junctions
+    const X0 = naive ? 200 : x1 + 200;               // first cylinder column
+    const xc = c => X0 + cylIdx(c) * 320;
+
+    // cylinders and power valves
+    const cyl = {}, pv = {};
+    for (const c of cyls) {
+      const i = cylIdx(c) + 1, x = xc(c);
+      cyl[c] = add('cyl', x, 40, { name: `${i}A1` });
+      pv[c] = add('valve', x, 170, { name: `${i}V1`, ways: '52', L: 'pilot', R: 'pilot', init: 'R' });
+      const s = add('supply', x, 250);
+      tube(pv[c], '4', cyl[c], 'A'); tube(pv[c], '2', cyl[c], 'B'); tube(s, '1', pv[c], '1');
+    }
+    // one pilot slot per movement: extend (14) on the left, retract (12) on the right
+    P.steps.forEach(st => {
+      const { m, g } = st, x = xc(m.c), plus = m.d === '+';
+      const jx = plus ? x - 100 : x + 100, pin = plus ? '14' : '12', lg = naive ? 0 : g;
+      if (!naive && st.first) { tube(J(lg, jx), '1', pv[m.c], pin); return; }
+      const s = naive ? C.sensor(moves[(st.i - 1 + moves.length) % moves.length]) : st.by.sensor;
+      const lv = place(roller(s), plus ? x - 90 : x + 110, plus ? 330 : 420);
+      tube(lv, '2', pv[m.c], pin);
+      if (naive && st.i === 0) {       // start button in series with the last sensor
+        const sb = add('valve', x - 90, 420, { name: '0S1', ways: '32nc', L: 'push', R: 'spring' });
+        tube(sb, '2', lv, '1'); tube(J(0, jx), '1', sb, '1');
+      } else tube(J(lg, jx), '1', lv, '1');
+    });
+
+    if (naive) {
+      const s = add('supply', 40, yG(0) + 40);
+      lineJ[0].push(s);
+    } else {
+      // memory valves M1..MV: port 2 = "up" (feeds the valve above, or line I), port 4 = own group line
+      const M = [];
+      for (let i = 1; i <= V; i++) M[i] = add('valve', xs[i], ys[i], { name: `0V${i}`, ways: '52', L: 'pilot', R: 'pilot', init: i === V ? 'L' : 'R' });
+      for (let i = 1; i <= V; i++) {
+        tube(M[i], '4', J(i, xs[i] - 10), '1');
+        if (i === 1) tube(M[1], '2', J(0, xs[1] + 10), '1'); else tube(M[i], '2', M[i - 1], '1');
+        // the sensor that ends group i switches this valve to group i+1
+        const sw = P.switches[i - 1];
+        const lv = place(roller(sw.sensor, 180), xs[i] - 110, ys[i] - 100);
+        tube(J(i - 1, xs[i] - 100), '1', lv, '1'); tube(lv, '2', M[i], '14');
+      }
+      const main = add('supply', xs[V], ys[V] + 150);
+      tube(main, '1', M[V], '1');
+      // the last group's sensor in series with Start resets every memory valve → line I
+      const last = P.switches[n - 1];
+      const lvn = place(roller(last.sensor, 180), x1 + 260, y1 - 100);
+      const sb = add('valve', x1 + 260, y1 + 30, { name: '0S1', ways: '32nc', L: 'push', R: 'spring' }, 180);
+      tube(J(n - 1, x1 + 270), '1', lvn, '1'); tube(lvn, '2', sb, '1');
+      const yBus = ys[V] + 80;
+      let prev = sb, prevPort = '2';
+      for (let i = 1; i <= V; i++) {
+        const j = add('junction', xs[i] + 100, yBus);
+        tube(prev, prevPort, j, '1'); tube(j, '1', M[i], '12');
+        prev = j; prevPort = '1';
+      }
+      add('text', x1 + 360, y1 + 36, { t: 'Start', size: 13 });
+    }
+    // group lines: chain the junctions on each line from left to right, then label them
+    lineJ.forEach((js, g) => {
+      js.sort((a, b) => a.x - b.x);
+      for (let i = 1; i < js.length; i++) tube(js[i - 1], js[i].type === 'supply' ? '1' : '1', js[i], '1');
+      const x = Math.min(...js.map(j => j.x));
+      if (!naive) add('text', x - 70, yG(g) + 5, { t: 'Line ' + ROMAN[g], size: 13 });
+    });
+    return { v: 1, title: (naive ? 'Limit valves only: ' : 'Cascade: ') + moves.map(C.str).join(' '), comps, tubes };
+  };
+
+  // Headless test: press Start once and report the order in which movements happen.
+  C.verify = function (circ, maxT = 12) {
+    const S = new PL.Sim(circ);
+    const cy = circ.comps.filter(c => c.type === 'cyl'), sb = circ.comps.find(c => c.p.name === '0S1');
+    S.run(0.4);
+    const st = PL.DEFS.valve;
+    st.press(sb, S.cs(sb), 1000, true); st.press(sb, S.cs(sb), -1000, true);
+    const log = [], state = {};
+    cy.forEach(c => { state[c.p.name] = 0; });
+    let t = 0, lastChange = 0;
+    while (t < maxT) {
+      S.run(0.01); t += 0.01;
+      if (t > 0.3) st.press(sb, S.cs(sb), 0, false);
+      for (const c of cy) {
+        const f = S.cs(c).x / S.cs(c).L, was = state[c.p.name];
+        if (was === 0 && f > 0.97) { state[c.p.name] = 1; log.push(String.fromCharCode(64 + parseInt(c.p.name)) + '+'); }
+        if (was === 1 && f < 0.03) { state[c.p.name] = 0; log.push(String.fromCharCode(64 + parseInt(c.p.name)) + '-'); }
+        if (Math.abs(S.cs(c).v) > 1e-4) lastChange = t;
+      }
+      // finished (or stuck) once nothing has moved for a second
+      if (log.length && t - lastChange > 1) break;
+    }
+    return { log, t: lastChange, done: Object.values(state).every(v => v === 0) };
+  };
+})();
+
+// ---- main.js
+'use strict';
+/* Boot and frame loop. */
+(function () {
+  const app = PL.app, hud = document.getElementById('hud'), chart = document.getElementById('chart');
+  let last = performance.now(), liveT = 0, chartDirty = true;
+
+  function record() {
+    const S = app.sim, H = app.hist;
+    if (S.t < H.next) return;
+    H.next = S.t + 0.02;
+    H.t.push(S.t);
+    for (const r of H.rows) {
+      const s = S.cs(r.c);
+      r.v.push(r.kind === 'cyl' ? s.x / s.L : (s.pos !== PL.normalPos(r.c) ? 1 : 0));
+    }
+    if (H.t.length > 4000) { H.t.splice(0, 1000); for (const r of H.rows) r.v.splice(0, 1000); }
+    chartDirty = true;
+  }
+
+  function hudText() {
+    if (!app.sim) return `<span class="pill">Edit mode</span>`;
+    const S = app.sim;
+    let leaks = 0;
+    for (const c of app.circ.comps) for (const p of PL.ports(c)) {
+      if (p.exh || p.pilot || c.type === 'junction') continue;
+      if (S.isOpen(c.id, p.id) && S.pressureAt(c.id, p.id) > 0.2) leaks++;
+    }
+    return `<span class="pill ${app.running ? 'run' : ''}">${app.running ? 'Running' : 'Paused'} · t = ${S.t.toFixed(2)} s${app.speed !== 1 ? ' · ' + app.speed + '×' : ''}</span>` +
+      (leaks ? `<span class="pill warn">Air escapes at ${leaks} open port${leaks > 1 ? 's' : ''}</span>` : '');
+  }
+
+  function frame(now) {
+    const real = Math.min(0.05, (now - last) / 1000);
+    last = now;
+    if (app.sim) {
+      if (app.running) {
+        const span = real * app.speed, sub = Math.max(1, Math.round(span / PL.DT));
+        for (let i = 0; i < sub; i++) { app.sim.step(PL.DT); record(); }
+      }
+      // let valve bodies slide into their new position instead of jumping
+      for (const c of app.circ.comps) {
+        const s = app.sim.state[c.id];
+        if (s && s.pos != null) s.shown += (s.pos - s.shown) * Math.min(1, real * 22);
+      }
+      app.dirty = true;
+      liveT += real;
+      if (liveT > 0.12) { liveT = 0; PL.ui.live(); hud.innerHTML = hudText(); }
+    }
+    if (app.dirty) {
+      app.dirty = false;
+      PL.render(app);
+      if (!app.sim) { hud.innerHTML = hudText(); chartDirty = true; }
+    }
+    if (chartDirty) {
+      chartDirty = false;
+      if (!document.getElementById('chartbar').classList.contains('closed')) PL.drawChart(chart, app.sim ? app.hist : null);
+    }
+    requestAnimationFrame(frame);
+  }
+
+  PL.ui.init();
+  requestAnimationFrame(frame);
+})();
+
+</script>
