@@ -31,5 +31,6 @@ fs.writeFileSync(path.join(out, 'PneuLab-Academy.html'), skeleton(course));
 // teacher's page: the course's head and styles, its own body, and the same Homework 7 code the students run
 const tutHtml = read(tut, 'tut.html'), head = tutHtml.slice(0, tutHtml.indexOf('</style>') + 8).replace(/<title>[^<]*<\/title>/, '<title>PneuLab Teacher, Topic 7</title>');
 const teacher = head + '\n' + read(tut, 'teacher7.html').replace('<!--SCRIPTS-->', () => scripts([...ENGINE, [src, 'cascade.js'], [tut, 'player.js'], [tut, 'widgets.js'], [tut, 'widgets6.js'], [tut, 'bench.js'], [tut, 'hw7.js'], [tut, 'teacher7.js']]));
+fs.writeFileSync(path.join(out, 'PneuLab-Teacher.artifact.html'), teacher);
 fs.writeFileSync(path.join(out, 'PneuLab-Teacher.html'), skeleton(teacher));
 for (const f of ['PneuLab.html', 'PneuLab-Academy.html', 'PneuLab-Teacher.html']) console.log('built', f, fs.statSync(path.join(out, f)).size, 'bytes');
