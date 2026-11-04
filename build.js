@@ -23,8 +23,8 @@ fs.writeFileSync(path.join(out, 'PneuLab.html'), simDoc);
 const embedded = simDoc.replace('<script>', '<script>window.PL_EMBED = 1;</script>\n<script>');
 const embedJs = `PL.PNEULAB_HTML = ${JSON.stringify(embedded).replace(/<\//g, '<\\/').replace(/<!--/g, '<\\!--')};`;
 let course = read(tut, 'tut.html').replace('<!--SCRIPTS-->', () =>
-  scripts([...ENGINE, [src, 'examples.js'], [src, 'cascade.js'], [tut, 'player.js'], [tut, 'widgets.js'], [tut, 'cascadew.js'], [tut, 'bench.js'],
-    [tut, 'lessons0.js'], [tut, 'lessons1.js'], [tut, 'lessons2.js'], [tut, 'lessons3.js']]) + '\n<script>\n' + embedJs + '\n</script>\n' + scripts([[tut, 'tutmain.js']]));
+  scripts([...ENGINE, [src, 'examples.js'], [src, 'cascade.js'], [tut, 'player.js'], [tut, 'widgets.js'], [tut, 'widgets6.js'], [tut, 'cascadew.js'], [tut, 'bench.js'],
+    [tut, 'lessons0.js'], [tut, 'lessons1.js'], [tut, 'lessons2.js'], [tut, 'lessons3.js'], [tut, 'lessons6.js']]) + '\n<script>\n' + embedJs + '\n</script>\n' + scripts([[tut, 'tutmain.js']]));
 fs.writeFileSync(path.join(out, 'PneuLab-Academy.artifact.html'), course);
 fs.writeFileSync(path.join(out, 'PneuLab-Academy.html'), skeleton(course));
 for (const f of ['PneuLab.html', 'PneuLab-Academy.html']) console.log('built', f, fs.statSync(path.join(out, f)).size, 'bytes');

@@ -8,6 +8,7 @@
     { id: 3, title: 'Basic circuits' },
     { id: 4, title: 'Sequences' },
     { id: 5, title: 'The cascade method' },
+    { id: 6, title: 'Oil and electricity: choosing a drive' },
   ];
   PL.LESSONS = PL.LESSONS || [];            // module 0 (lessons0.js) comes first
   const lesson = o => PL.LESSONS.push(o);

@@ -56,6 +56,7 @@
   }
 
   /* ---- cylinder force calculator ---- */
+  PL.wkit = { head, fmt, slider, bindSliders };      // for the widgets of module 6 and Homework 7 (widgets6.js)
   W.force = function (el) {
     el.innerHTML = head('Cylinder force calculator') + `<div class="grid2"><div>
       ${slider('D', 'Piston diameter D', 10, 100, 2, 32, 'mm')}${slider('d', 'Rod diameter d', 4, 40, 1, 12, 'mm')}${slider('p', 'Pressure p', 1, 10, 0.5, 6, 'bar')}

@@ -1920,6 +1920,7 @@ PL.lib('Lines', 'Text label', 'text');
   }
 
   /* ---- cylinder force calculator ---- */
+  PL.wkit = { head, fmt, slider, bindSliders };      // for the widgets of module 6 and Homework 7 (widgets6.js)
   W.force = function (el) {
     el.innerHTML = head('Cylinder force calculator') + `<div class="grid2"><div>
       ${slider('D', 'Piston diameter D', 10, 100, 2, 32, 'mm')}${slider('d', 'Rod diameter d', 4, 40, 1, 12, 'mm')}${slider('p', 'Pressure p', 1, 10, 0.5, 6, 'bar')}
@@ -2155,6 +2156,77 @@ PL.lib('Lines', 'Text label', 'text');
     el.querySelector('[data-a=go]').onclick = run;
     el.querySelector('input').addEventListener('keydown', e => { if (e.key === 'Enter') run(); });
     run();
+  };
+})();
+
+// ---- widgets6.js
+'use strict';
+/* Widgets for module 6 (oil and electricity, choosing a drive): a hydraulic cylinder beside an air cylinder of the same
+   bore, running, and a drive chooser over three real products. The numbers are the makers': Bosch Rexroth CDT3
+   (RE 17049/07.17, pp. 2 and 6), Festo DSBC (catalogue 2012/09, p. 7), Festo EPCO-40-150-5P-ST-E (data sheet 1472505,
+   2 Feb 2024). */
+(function () {
+  const W = PL.W, K = PL.wkit, esc = PL.esc;
+  // Rexroth CDT3, piston and the smallest rod for each bore (p. 6); Festo DSBC forces at 6 bar (p. 7)
+  PL.CDT3 = { 25: 12, 32: 14, 40: 18, 50: 22, 63: 28, 80: 36, 100: 45, 125: 56, 160: 70, 200: 90 };
+  PL.DSBC = { 32: [483, 415], 40: [754, 633], 50: [1178, 990], 63: [1870, 1682], 80: [3016, 2721], 100: [4712, 4418] };
+  PL.EPCO40 = { F: 650, v: 0.18, rep: 0.02 };
+
+  W.hyd = function (el) {
+    const bores = Object.keys(PL.CDT3).map(Number);
+    el.innerHTML = K.head('Oil against air, the same bore') + `<div class="grid2"><div>
+      <label class="sl"><span>Piston diameter</span><select data-b>${bores.map(b => `<option${b === 50 ? ' selected' : ''}>${b}</option>`).join('')}</select><output>mm</output></label>
+      ${K.slider('p', 'Oil pressure', 10, 210, 10, 160, 'bar')}${K.slider('v', 'Piston speed', 0.02, 0.5, 0.02, 0.1, 'm/s')}
+      <div class="out" data-out></div></div><div><svg viewBox="0 0 340 190" data-fig role="img" aria-label="A hydraulic and an air cylinder, running"></svg>
+      <p class="cap">The upper cylinder runs on oil, the lower one on air at 6 bar: the arrows are their pushing forces, to one scale. Rexroth CDT3 (rods from its table) and Festo DSBC.</p></div></div>`;
+    let D = 50, vals = { p: 160, v: 0.1 }, t0 = null, raf = 0;
+    const upd = () => {
+      const d = PL.CDT3[D], A1 = Math.PI / 4 * D * D, A3 = Math.PI / 4 * (D * D - d * d), p = vals.p / 10;       // N/mm²
+      const F1 = p * A1, F3 = p * A3, Q = A1 * vals.v * 1000 * 60 / 1e6, P = vals.p * 1e5 * (A1 / 1e6) * vals.v;     // l/min, W
+      const air = PL.DSBC[D];
+      el.querySelector('[data-out]').innerHTML = `<div><span>Piston area A₁</span><span>${K.fmt(A1 / 100, 2)} cm²</span></div><div><span>Pushing force p · A₁</span><span>${K.fmt(F1 / 1000, 2)} kN</span></div>
+        <div><span>Pulling force p · A₃ (rod ${d} mm)</span><span>${K.fmt(F3 / 1000, 2)} kN</span></div><div><span>Oil flow Q = A₁ · v</span><span>${K.fmt(Q, 1)} l/min</span></div>
+        <div><span>Power P = p · Q</span><span>${K.fmt(P / 1000, 2)} kW</span></div><div><span>Air at 6 bar, the same bore</span><span>${air ? K.fmt(air[0]) + ' N (Festo DSBC)' : 'no DSBC of this bore'}</span></div>`;
+      return { F1, air: air ? air[0] : 0 };
+    };
+    const draw = (x) => {
+      const f = upd(), sc = 150 / Math.max(f.F1, 1), w = Math.max(8, f.F1 * sc), wa = Math.max(2, f.air * sc);
+      el.querySelector('[data-fig]').innerHTML =
+        `<rect class="kb" x="20" y="30" width="120" height="44"/><rect class="kf" x="${30 + x}" y="31" width="7" height="42"/><rect class="kb" x="${37 + x}" y="47" width="110" height="10"/>
+        <rect x="21" y="31" width="${9 + x}" height="42" style="fill:var(--p-hi);opacity:.25"/>
+        ${PL.S.arrow(150 + x, 52, 150 + x + w, 52, 'stroke:var(--p-hi);stroke-width:3', 9)}<text class="lbl" x="20" y="22">oil, ${vals.p} bar</text>
+        <rect class="kb" x="20" y="120" width="120" height="44"/><rect class="kf" x="${30 + x}" y="121" width="7" height="42"/><rect class="kb" x="${37 + x}" y="137" width="110" height="10"/>
+        <rect x="21" y="121" width="${9 + x}" height="42" style="fill:var(--sel);opacity:.18"/>
+        ${PL.S.arrow(150 + x, 142, 150 + x + wa, 142, 'stroke:var(--sel);stroke-width:3', 9)}<text class="lbl" x="20" y="112">air, 6 bar</text>`;
+    };
+    const tick = ts => {
+      raf = 0; if (!el.isConnected) return;
+      if (t0 == null) t0 = ts;
+      const ph = ((ts - t0) / 1000) * vals.v * 4, x = 40 * (0.5 - 0.5 * Math.cos(ph));
+      draw(x); raf = requestAnimationFrame(tick);
+    };
+    el.querySelector('[data-b]').onchange = e => { D = +e.target.value; upd(); };
+    K.bindSliders(el, { p: 'bar', v: 'm/s' }, v => { vals = v; upd(); });
+    draw(0);
+    const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (!reduce) raf = requestAnimationFrame(tick);
+  };
+
+  /* three products against a job: which one can do it, and why not the others */
+  W.drivepick = function (el) {
+    el.innerHTML = K.head('Which drive for this job?') + `<div class="grid2"><div>
+      ${K.slider('F', 'Force needed', 100, 40000, 100, 500, 'N')}${K.slider('n', 'Positions it must stop at', 2, 10, 1, 2, '')}
+      ${K.slider('e', 'Allowed position error', 0.01, 2, 0.01, 1, 'mm')}<p class="cap">Air cylinders stop only at their two end stops, so with more positions, or a small error, they drop out. The forces allow for 10 % of seal friction on the air cylinders.</p></div>
+      <div data-out></div></div>`;
+    K.bindSliders(el, { F: 'N', n: '', e: 'mm' }, v => {
+      const air = Object.entries(PL.DSBC).find(([, f]) => f[0] * 0.9 >= v.F);
+      const rows = [
+        ['Festo DSBC air cylinder, 6 bar', v.n > 2 ? false : !!air, v.n > 2 ? 'stops only at its two end stops' : air ? `the ${air[0]} mm bore: ${air[1][0]} N, ${K.fmt(air[1][0] * 0.9)} N after friction` : 'even the 100 mm bore gives 4712 N, 4241 N after friction'],
+        ['Festo EPCO-40 electric cylinder', v.F <= PL.EPCO40.F && v.e >= PL.EPCO40.rep, v.F > PL.EPCO40.F ? `feed force ${PL.EPCO40.F} N at most` : v.e < PL.EPCO40.rep ? `repeats to ±${PL.EPCO40.rep} mm` : `${PL.EPCO40.F} N, any position, ±${PL.EPCO40.rep} mm`],
+        ['Rexroth CDT3 hydraulic, 160 bar', v.F <= Math.PI / 4 * 200 * 200 * 16, `the ${Object.keys(PL.CDT3).find(b => Math.PI / 4 * b * b * 16 >= v.F) || 200} mm bore: ${K.fmt(Math.PI / 4 * (+(Object.keys(PL.CDT3).find(b => Math.PI / 4 * b * b * 16 >= v.F) || 200)) ** 2 * 16 / 1000, 1)} kN; a pump and a tank to run`],
+      ];
+      el.querySelector('[data-out]').innerHTML = `<div class="out">${rows.map(([n, ok, why]) => `<div><span style="color:${ok ? 'var(--ok)' : 'var(--bad, #b3261e)'}">${ok ? '✓' : '✗'} ${esc(n)}</span><span>${esc(why)}</span></div>`).join('')}</div>`;
+    });
   };
 })();
 
@@ -2747,6 +2819,7 @@ PL.lib('Lines', 'Text label', 'text');
     { id: 3, title: 'Basic circuits' },
     { id: 4, title: 'Sequences' },
     { id: 5, title: 'The cascade method' },
+    { id: 6, title: 'Oil and electricity: choosing a drive' },
   ];
   PL.LESSONS = PL.LESSONS || [];            // module 0 (lessons0.js) comes first
   const lesson = o => PL.LESSONS.push(o);
@@ -3280,6 +3353,83 @@ PL.lib('Lines', 'Text label', 'text');
       b: ['bench', { id: 'marking' }],
       gt: ['grouping', { id: '5-5', title: 'Practice: harder groupings', seqs: ['A+ B+ C+ B- A- C-', 'A+ B+ B- C+ C- D+ D- A-', 'A+ C+ B+ C- B- A-', 'A+ B+ C+ D+ D- C- B- A-', 'A+ B+ A- B- C+ C-'] }],
       st: ['sigtable', { id: '5-5', seq: 'A+ B+ B- C+ C- D+ D- A-', title: 'Practice: four groups' }],
+    },
+  });
+})();
+
+// ---- lessons6.js
+'use strict';
+/* Module 6: oil and electricity, and choosing a drive (for Robot Details and Mechanisms, Topic 7: his decision of
+   2026-10-31, "one short lesson each" for hydraulics and for choosing a drive technology). The numbers are the
+   makers': Bosch Rexroth CDT3 (RE 17049/07.17), Festo DSBC (catalogue 2012/09, p. 7), Festo EPCO-40-150-5P-ST-E
+   (data sheet 1472505). Saved in Mechanical Design References/Web pages. */
+(function () {
+  const lesson = o => PL.LESSONS.push(o);
+
+  lesson({
+    id: '6-1', mod: 6, title: 'Oil: the same symbols, much more force', min: 15, you: 'say what a hydraulic circuit adds to a pneumatic one, and work out a hydraulic cylinder\'s force, flow and power',
+    html: `<p class="lead">A press must push 30 kN. With air at 6 bar, 0.6 N/mm², the piston would need 30 000 / 0.6 = 50 000 mm², a bore of about 250 mm. What does oil change?</p>
+<div data-w="hyd"></div>
+<h2>What a hydraulic circuit has</h2>
+<ul>
+<li>A <b>pump</b> makes the flow. It does not set the pressure: the load does.</li>
+<li>So a <b>relief valve</b> must open back to the tank at its set pressure, or the pump would burst something. It sets the largest force.</li>
+<li>The <b>directional valves</b> are drawn as in pneumatics, squares and arrows; the oil goes back to a <b>tank</b> instead of out to the open air, through a filter.</li>
+<li>Oil hardly compresses, so a cylinder whose valve closes holds where it stopped.</li>
+</ul>
+<h2>The numbers: a real hydraulic cylinder</h2>
+<p>Bosch Rexroth's CDT3 cylinders are rated for <b>160 bar</b>, 16 N/mm² (RE 17049, p. 2). Its 50 mm piston:</p>
+<div class="formula">F = p · A = 16 · 1963 = 31 400 N = 31.4 kN <small>Rexroth's table: A₁ = 19.63 cm², 31.41 kN at 160 bar (p. 6)</small></div>
+<p>The same bore on air, a Festo DSBC-50 at 6 bar, pushes 1178 N (Festo, p. 7): oil gives 27 times the force from the same size. Moving it costs a flow, and the flow costs power:</p>
+<div class="formula">Q = A · v = 19.63 cm² · 10 cm/s = 196 cm³/s = 11.8 l/min <small>Rexroth's table: 11.8 l/min at 0.1 m/s</small></div>
+<div class="formula">P = p · Q = 16 000 000 Pa · 0.000196 m³/s = 3140 W <small>the pump's power, before its own losses</small></div>
+<p>On the way back the rod takes up part of the area: with a 22 mm rod the ring is 15.83 cm², so the cylinder pulls with 25.33 kN (Rexroth, p. 6).</p>
+<div data-w="calc"></div>
+<div data-w="q"></div>`,
+    w: {
+      hyd: ['hyd', {}],
+      calc: ['num', { id: 'hyd63', title: 'Calculate', ctx: 'A Rexroth CDT3 cylinder with a 63 mm piston works at 160 bar.', q: 'What force does it push with?', ans: 49.87, unit: 'kN', dp: 2, tol: 0.005,
+        hint: '160 bar is 16 N/mm². A = π d² / 4.', sol: 'A = π · 63² / 4 = 3117 mm²; F = 16 · 3117 = 49 876 N = <b>49.87 kN</b>, as in Rexroth\'s table.' }],
+      q: ['mcq', { id: '6-1', qs: [
+        { q: 'What sets the largest force a hydraulic cylinder can push with?', o: ['the size of the pump', 'the relief valve\'s setting', 'the length of the cylinder\'s stroke'], a: 1, ex: 'F = p · A, and the relief valve caps p.' },
+        { q: 'The same cylinder must move twice as fast. The pump must give...', o: ['twice the pressure', 'twice the flow', 'the same flow, through a smaller valve'], a: 1, ex: 'Q = A · v: twice the speed, twice the flow, and twice the power at the same pressure.' },
+      ] }],
+    },
+  });
+
+  lesson({
+    id: '6-2', mod: 6, title: 'Choosing a drive for a job', min: 15, you: 'choose between an air, an electric and a hydraulic cylinder for a job, from the makers\' data',
+    html: `<p class="lead">Three jobs on one production line: push boxes off a conveyor, place a camera at eight points, and press bearings into their housings. Which drive for each?</p>
+<h2>The questions to ask</h2>
+<ol>
+<li><b>How much force</b>, and over what stroke?</li>
+<li><b>Where must it stop:</b> only at its two ends, or anywhere?</li>
+<li><b>How exactly</b>, and how stiffly must it hold there?</li>
+<li><b>How fast and how often</b>, and what does the energy cost?</li>
+<li><b>Where does it work:</b> clean rooms, food, outdoors?</li>
+</ol>
+<h2>Three real products</h2>
+<div class="tw"><table class="t"><tr><th></th><th>Festo DSBC-50 (air)</th><th>Festo EPCO-40 (electric)</th><th>Rexroth CDT3, 50 mm (oil)</th></tr>
+<tr><td>force</td><td>1178 N out, 990 N back, at 6 bar</td><td>650 N, its largest feed force</td><td>31.41 kN out, 25.33 kN back, at 160 bar</td></tr>
+<tr><td>where it stops</td><td>at its two end stops</td><td>anywhere, repeating to ±0.02 mm</td><td>anywhere its valve closes</td></tr>
+<tr><td>speed</td><td>fast, set by throttling the exhaust</td><td>0.18 m/s at most</td><td>11.8 l/min of oil for 0.1 m/s</td></tr>
+<tr><td>what it needs</td><td>compressed air</td><td>24 V, a stepper motor and its controller</td><td>a pump, a tank, filters, hoses</td></tr></table></div>
+<p class="cap">Festo DSBC catalogue p. 7; Festo data sheet 1472505 (EPCO-40-150-5P-ST-E, being replaced: Festo lists it until 2025); Rexroth RE 17049 pp. 2 and 6.</p>
+<div data-w="pick"></div>
+<h2>The three jobs</h2>
+<ul>
+<li><b>Push boxes off a conveyor</b>, 500 N, between two end stops, 40 times a minute: <b>air</b>. 500 N with 10 % for friction needs 556 N: a DSBC-40, 754 N.</li>
+<li><b>Place a camera at eight points</b> to ±0.05 mm, 200 N: <b>electric</b>. Eight positions rule out air; the EPCO-40 repeats to ±0.02 mm and pushes 650 N.</li>
+<li><b>Press bearings in</b> with 25 kN: <b>oil</b>. At 160 bar that needs 25 000 / 16 = 1563 mm², a bore of 45 mm: the 50 mm CDT3.</li>
+</ul>
+<div data-w="q"></div>`,
+    w: {
+      pick: ['drivepick', {}],
+      q: ['mcq', { id: '6-2', qs: [
+        { q: 'A gripper must close on a part with 300 N, fully open or fully shut, 30 times a minute. The first choice is...', o: ['an air cylinder', 'a hydraulic cylinder, for the force', 'an electric cylinder, for the precision'], a: 0, ex: 'Two positions, a small force, fast and often: air.' },
+        { q: 'A machine must hold a heavy part still in mid-stroke for minutes. Which drive holds most stiffly there?', o: ['air, which is springy', 'oil, which hardly compresses', 'a single-acting air cylinder with a spring'], a: 1, ex: 'Oil hardly compresses: with its valve closed, the cylinder stays where it stopped.' },
+        { q: 'Why does the electric cylinder drop out for the bearing press?', o: ['its 650 N is far below 25 kN', 'it cannot stop at the end of its stroke', 'it uses too much air'], a: 0, ex: 'Its largest feed force is 650 N (Festo data sheet).' },
+      ] }],
     },
   });
 })();

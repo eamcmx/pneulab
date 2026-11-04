@@ -36,7 +36,7 @@ with sync_playwright() as p:
         pg.evaluate("id => { location.hash = 'l' + id; }", lid)
         pg.wait_for_timeout(500)
         n = pg.evaluate("document.querySelectorAll('[data-w]').length")
-        if lid.startswith("0-"):
+        if lid.startswith("0-") or lid.startswith("6-"):
             pg.screenshot(path=os.path.join(OUT, "lesson_%s.png" % lid), full_page=True)
             ok(n > 0, "lesson %s: %d figures" % (lid, n))
     ok(not errs, "no page errors %s" % (errs[:3] or ""))
