@@ -128,6 +128,34 @@
         return s;
       },
     },
+    // Homework 7: A pushes a housing out of the magazine, B lowers a heavy plate onto it, C presses a bush in.
+    // The four orders of the homework all run on this one drawing (PL.HW7.SEQS).
+    bushpress: {
+      title: 'Bush press', seq: 'A+ B+ C+ C- A- B-',
+      draw(p, st) {
+        const A = p.A || 0, B = p.B || 0, C = p.C || 0;
+        if (C > 0.95) st.pressed = 1;
+        if (A < 0.02 && B < 0.02 && C < 0.02 && st.pressed) { st.pressed = 0; st.f = 0; }
+        st.f = Math.max(st.f || 0, A);
+        let s = ground(10, 310, 214);
+        s += `<rect class="m-frame" x="56" y="170" width="244" height="14"/><rect class="m-frame" x="70" y="184" width="12" height="30"/><rect class="m-frame" x="274" y="184" width="12" height="30"/>`;
+        s += `<rect class="m-frame" x="54" y="66" width="6" height="84"/><rect class="m-frame" x="122" y="66" width="6" height="84"/>`;
+        s += [0, 1, 2].map(i => `<rect class="m-work" x="62" y="${90 + i * 20}" width="58" height="18" rx="2"/>`).join('');
+        if (st.f > 0.9 && A < 0.05) s += `<rect class="m-work" x="62" y="150" width="58" height="20" rx="2"/>`;
+        const hx = 62 + 110 * st.f;
+        s += `<rect class="m-work" x="${hx}" y="150" width="58" height="20" rx="2"/>`;
+        if (st.pressed) s += `<rect class="m-steel" x="180" y="150" width="12" height="9"/>`;      // under the punch: every order feeds the housing before C presses
+        const a = mcyl(4, 160, 0, 40, 110, A, 16);
+        s += a.svg;
+        s += `<rect class="m-frame" x="150" y="6" width="130" height="10"/>`;
+        const c = mcyl(186, 16, 90, 50, 56, C, 20);
+        s += c.svg + `<rect class="m-steel" x="180" y="${c.tip[1]}" width="12" height="20"/>`;
+        const b = mcyl(222, 16, 90, 50, 54, B, 24);
+        s += b.svg + `<rect class="m-steel" x="198" y="${b.tip[1]}" width="48" height="16"/>`;
+        s += lab(4, 196, 'A · feeder') + lab(104, 34, 'C · press') + lab(244, 40, 'B', 'plate');
+        return s;
+      },
+    },
     gate: {
       title: 'Hopper gate', seq: 'A+ A-',
       draw(p) {

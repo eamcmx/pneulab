@@ -1,0 +1,2631 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>PneuLab Teacher, Topic 7</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="An interactive pneumatics course from first principles to the cascade method.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&display=swap">
+<style>
+/* Layout: course book. Lesson list on the left, a reading column with full-width lab figures, workbench overlay. */
+:root{
+  --bg:#eef1f0; --sheet:#fbfcfb; --panel:#f6f8f7; --raise:#ffffff;
+  --ink:#1a2428; --muted:#5b696d; --line:#d3dbd9; --grid:#e4e9e7; --grid2:#d2dad8;
+  --p-hi:#123f97; --p-lo:#86b0e6; --p-vent:#9fb3c4;
+  --sel:#d8691a; --warn:#c23d1d; --ok:#2c7a4b; --chip:#e3e9e7; --okbg:#e2f1e8; --warnbg:#fbe9e3; --keybg:#e6edf9;
+  --metal:#8f9ca1; --metal2:#c5cdd0; --wood:#d9a35f;
+  --g0:#dfe8fb; --g0b:#9db8ef; --g1:#fbe6d3; --g1b:#ecb07b; --g2:#dcefe3; --g2b:#93cba8; --g3:#efe0f4; --g3b:#c79ad6;
+  --font-ui:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --font-disp:"Barlow Semi Condensed","Arial Narrow","Segoe UI",sans-serif;
+  --font-mono:"IBM Plex Mono",ui-monospace,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0f1518; --sheet:#151d21; --panel:#121a1d; --raise:#1b252a;
+  --ink:#d4dfe2; --muted:#8d9ca1; --line:#2a363b; --grid:#1c262a; --grid2:#2c3a40;
+  --p-hi:#6fb1ff; --p-lo:#2b4e7a; --p-vent:#4a5d6a;
+  --sel:#f08a3c; --warn:#ff6a45; --ok:#5cc28a; --chip:#1f2a2f; --okbg:#173326; --warnbg:#3a1f17; --keybg:#182a44;
+  --metal:#6c7a80; --metal2:#3b474c; --wood:#a8763a;
+  --g0:#1d2c48; --g0b:#33507f; --g1:#3d2a18; --g1b:#7a5128; --g2:#17332a; --g2b:#2f6b52; --g3:#33213a; --g3b:#6a4677; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0f1518; --sheet:#151d21; --panel:#121a1d; --raise:#1b252a;
+  --ink:#d4dfe2; --muted:#8d9ca1; --line:#2a363b; --grid:#1c262a; --grid2:#2c3a40;
+  --p-hi:#6fb1ff; --p-lo:#2b4e7a; --p-vent:#4a5d6a;
+  --sel:#f08a3c; --warn:#ff6a45; --ok:#5cc28a; --chip:#1f2a2f; --okbg:#173326; --warnbg:#3a1f17; --keybg:#182a44;
+  --metal:#6c7a80; --metal2:#3b474c; --wood:#a8763a;
+  --g0:#1d2c48; --g0b:#33507f; --g1:#3d2a18; --g1b:#7a5128; --g2:#17332a; --g2b:#2f6b52; --g3:#33213a; --g3b:#6a4677; color-scheme:dark}
+html,body{height:100%}
+body{background:var(--bg);color:var(--ink);font:16px/1.6 var(--font-ui)}
+button,select,input,textarea{font:inherit;color:inherit}
+a{color:var(--p-hi)}
+
+/* top bar */
+.tbar{position:sticky;top:env(safe-area-inset-top,0px);z-index:15;display:flex;align-items:center;gap:12px;padding:9px max(16px,env(safe-area-inset-right,0px)) 9px max(16px,env(safe-area-inset-left,0px));background:var(--panel);border-bottom:1px solid var(--line)}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:16;background:var(--panel)}
+.brand{display:flex;align-items:baseline;gap:8px;white-space:nowrap}
+.brand b{font:700 21px/1 var(--font-disp);letter-spacing:.02em}
+.brand span{font:500 12px/1 var(--font-disp);letter-spacing:.09em;text-transform:uppercase;color:var(--muted)}
+.prog{flex:1;max-width:320px;display:flex;align-items:center;gap:8px;font:12px var(--font-mono);color:var(--muted)}
+.prog .bar{flex:1;height:6px;border-radius:3px;background:var(--chip);overflow:hidden}
+.prog .bar i{display:block;height:100%;background:var(--ok);width:0;transition:width .4s}
+.spacer{flex:1}
+.btn{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--raise);border-radius:7px;padding:6px 12px;cursor:pointer;white-space:nowrap;font-size:14px;line-height:1.3}
+.btn:hover{border-color:var(--muted)}
+.btn:focus-visible,select:focus-visible,input:focus-visible,.toc a:focus-visible{outline:2px solid var(--sel);outline-offset:2px}
+.btn.pri{background:var(--p-hi);border-color:var(--p-hi);color:var(--sheet)}
+.btn.go{background:var(--ok);border-color:var(--ok);color:#fff}
+.btn.sm{padding:3px 9px;font-size:13px}
+.btn[disabled]{opacity:.45;cursor:default}
+#menuBtn{display:none}
+
+/* shell */
+.shell{display:grid;grid-template-columns:270px minmax(0,1fr);min-height:calc(100% - 52px)}
+.toc{position:sticky;top:calc(52px + env(safe-area-inset-top,0px));align-self:start;height:calc(100vh - 52px);overflow:auto;border-right:1px solid var(--line);background:var(--panel);padding:14px 12px 40px}
+.toc h3{font:600 12px/1.2 var(--font-disp);letter-spacing:.09em;text-transform:uppercase;color:var(--muted);margin:18px 6px 6px}
+.toc h3:first-child{margin-top:2px}
+.toc a{display:flex;gap:8px;align-items:flex-start;padding:6px 8px;border-radius:6px;color:var(--ink);text-decoration:none;font-size:14px;line-height:1.3}
+.toc a:hover{background:var(--chip)}
+.toc a.on{background:var(--keybg);font-weight:600}
+.toc a .n{font:12px/1.5 var(--font-mono);color:var(--muted);min-width:26px}
+.toc a .ck{margin-left:auto;color:var(--ok);font-size:13px;visibility:hidden}
+.toc a.done .ck{visibility:visible}
+
+main{min-width:0;padding:28px max(16px,env(safe-area-inset-right,0px)) 80px max(16px,env(safe-area-inset-left,0px))}
+.lesson{max-width:980px;margin:0 auto}
+.lesson>*{max-width:720px;margin-left:auto;margin-right:auto}
+.lesson>.wide{max-width:980px}
+.eyebrow{font:600 13px/1 var(--font-disp);letter-spacing:.1em;text-transform:uppercase;color:var(--sel);margin-bottom:8px}
+.lesson h1{font:700 clamp(30px,4.4vw,44px)/1.05 var(--font-disp);letter-spacing:.005em;margin:0 0 14px;text-wrap:balance}
+.lesson h2{font:700 25px/1.15 var(--font-disp);margin:38px auto 10px;text-wrap:balance}
+.lesson h3{font:600 19px/1.2 var(--font-disp);margin:26px auto 6px}
+.lead{font-size:18.5px;color:var(--ink);opacity:.9}
+.lesson p,.lesson li{text-wrap:pretty}
+.lesson ul,.lesson ol{padding-left:22px}
+.lesson li{margin:4px 0}
+.mono,code{font-family:var(--font-mono);font-size:.92em}
+code{background:var(--chip);border-radius:4px;padding:1px 5px}
+.seq{font:500 1.02em var(--font-mono);background:var(--chip);border-radius:5px;padding:1px 7px;white-space:nowrap}
+.meta{display:flex;gap:14px;flex-wrap:wrap;font:13px var(--font-mono);color:var(--muted);margin:-4px 0 18px}
+
+/* callouts */
+.call{border-radius:9px;padding:13px 16px;margin:18px auto;border:1px solid var(--line);background:var(--raise)}
+.call b.h{display:block;font:700 13px/1 var(--font-disp);letter-spacing:.09em;text-transform:uppercase;margin-bottom:6px}
+.call p{margin:0 0 6px}.call p:last-child{margin:0}
+.call.key{background:var(--keybg);border-color:transparent}
+.call.key b.h{color:var(--p-hi)}
+.call.tip b.h{color:var(--ok)}
+.call.warn{background:var(--warnbg);border-color:transparent}
+.call.warn b.h{color:var(--warn)}
+.call.real b.h{color:var(--sel)}
+.formula{font:500 20px/1.4 var(--font-mono);text-align:center;margin:16px auto;padding:12px;background:var(--raise);border:1px solid var(--line);border-radius:9px}
+.formula small{display:block;font:13px var(--font-ui);color:var(--muted)}
+table.t{border-collapse:collapse;width:100%;font-size:15px;margin:14px auto}
+table.t th,table.t td{border-bottom:1px solid var(--line);padding:7px 8px;text-align:left;vertical-align:top}
+table.t th{font:600 13px var(--font-disp);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.tw{overflow-x:auto}
+
+/* figures and widgets */
+.w{margin:22px auto;background:var(--raise);border:1px solid var(--line);border-radius:11px;padding:14px 16px}
+.w:empty::before{content:"Loading…";color:var(--muted);font-size:14px}
+.w .wh{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:8px}
+.w .wh b{font:700 15px/1.2 var(--font-disp);letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
+.w .wh .spacer{flex:1}
+.cap{font-size:13.5px;color:var(--muted);margin-top:8px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:start}
+@media (max-width:760px){.grid2{grid-template-columns:1fr}}
+.sl{display:grid;grid-template-columns:150px minmax(0,1fr) 76px;gap:8px;align-items:center;font-size:14px;margin:6px 0}
+.sl input{width:100%;accent-color:var(--p-hi)}
+.sl output{font:500 13px var(--font-mono);text-align:right}
+.out{font:500 14px/1.7 var(--font-mono);background:var(--chip);border-radius:7px;padding:10px 12px}
+.out div{display:flex;justify-content:space-between;gap:10px}
+.big{font:700 26px/1.1 var(--font-disp)}
+input.ans,select.ans{border:1px solid var(--line);background:var(--sheet);border-radius:6px;padding:6px 9px}
+input.ans{width:130px}
+input.wide{width:100%;max-width:420px;font-family:var(--font-mono)}
+.fb{font-size:14.5px;margin-top:8px;border-radius:7px;padding:8px 11px}
+.fb:empty{display:none}
+.fb.ok{background:var(--okbg);color:var(--ok)}
+.fb.no{background:var(--warnbg);color:var(--warn)}
+.fb.info{background:var(--chip)}
+.sol{margin-top:8px;font-size:14.5px;border-left:3px solid var(--p-hi);padding:4px 0 4px 12px}
+
+/* quiz */
+.q{margin:0 0 16px}
+.q:last-child{margin-bottom:0}
+.q .qt{font-weight:600;margin-bottom:6px}
+.q .fig{margin:6px 0 8px}
+.q .fig svg{height:92px;max-width:100%}
+.opts{display:grid;gap:6px}
+.opt{display:flex;gap:9px;align-items:flex-start;text-align:left;border:1px solid var(--line);background:var(--sheet);border-radius:7px;padding:7px 10px;cursor:pointer;font-size:15px;line-height:1.4}
+.opt:hover{border-color:var(--p-hi)}
+.opt .k{font:600 12px/1.6 var(--font-mono);color:var(--muted)}
+.opt.right{border-color:var(--ok);background:var(--okbg)}
+.opt.wrong{border-color:var(--warn);background:var(--warnbg)}
+.q .ex{font-size:14px;color:var(--muted);margin-top:6px}
+
+/* player */
+.player{padding:0;overflow:hidden}
+.player .pbar{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:8px 10px;border-bottom:1px solid var(--line);background:var(--panel)}
+.player .pbar b{font:700 14px/1.2 var(--font-disp);letter-spacing:.04em;text-transform:uppercase;color:var(--muted);margin-right:6px}
+.player .pbar .t{font:12px var(--font-mono);color:var(--muted);margin-left:auto}
+.player .pbody{display:grid;grid-template-columns:minmax(0,1fr);background:var(--sheet)}
+.player.hasm .pbody{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr)}
+.player.hasm.widec .pbody{grid-template-columns:minmax(0,3fr) minmax(0,1fr)}
+.player .name{font-size:14px}.player .lbl,.player .val{font-size:12px}.player .pnum{font-size:11px}.player .camt{font-size:12px}.player .txt{font-size:16px}
+@media (max-width:760px){.player.hasm .pbody{grid-template-columns:1fr}}
+.player svg.pc{display:block;width:100%;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+.player .mach{border-left:1px solid var(--line);display:flex;align-items:center;justify-content:center;padding:8px;min-width:0}
+@media (max-width:760px){.player .mach{border-left:0;border-top:1px solid var(--line)}}
+.player .mach svg{width:100%;max-height:300px}
+.player .phint{padding:8px 12px;font-size:13.5px;color:var(--muted);border-top:1px solid var(--line);background:var(--panel)}
+.player canvas{display:block;width:100%;height:130px;border-top:1px solid var(--line);background:var(--panel)}
+
+/* symbol classes shared with the simulator */
+.k{stroke:var(--ink);stroke-width:1.5;fill:none;stroke-linejoin:round;stroke-linecap:round}
+.kt{stroke:var(--ink);stroke-width:1;fill:none}
+.kf{fill:var(--ink);stroke:none}
+.kb{stroke:var(--ink);stroke-width:1.5;fill:var(--sheet)}
+.dash{stroke:var(--ink);stroke-width:1.2;fill:none;stroke-dasharray:4 3}
+.fillair{stroke:none}
+.tube{fill:none;stroke:var(--ink);stroke-width:1.6;stroke-linejoin:round}
+.tube.ctl{stroke-dasharray:6 4}
+.tubehit{fill:none;stroke:transparent;stroke-width:12}
+.lbl{font:500 11px var(--font-mono);fill:var(--ink)}
+.name{font:600 12px var(--font-disp);fill:var(--ink);letter-spacing:.02em}
+.pnum{font:9.5px var(--font-mono);fill:var(--muted)}
+.val{font:500 10.5px var(--font-mono);fill:var(--p-hi)}
+.txt{font:600 14px var(--font-disp);fill:var(--ink)}
+.dot{fill:var(--ink)}
+.hit{fill:transparent;stroke:none;cursor:pointer}
+.leak{fill:none;stroke:var(--warn);stroke-width:2}
+.cam{stroke:var(--sel);stroke-width:1.4;fill:none}
+.camt{font:600 10px var(--font-disp);fill:var(--sel)}
+.selbox{display:none}
+
+/* machine scenes */
+.m-frame{fill:var(--metal2);stroke:var(--ink);stroke-width:1.2}
+.m-steel{fill:var(--metal);stroke:var(--ink);stroke-width:1.2}
+.m-body{fill:var(--raise);stroke:var(--ink);stroke-width:1.4}
+.m-rod{fill:var(--metal2);stroke:var(--ink);stroke-width:1.1}
+.m-work{fill:var(--wood);stroke:var(--ink);stroke-width:1.2}
+.m-sheet{fill:var(--p-lo);stroke:var(--ink);stroke-width:1.2}
+.m-air{fill:var(--p-hi);opacity:.18}
+.m-lab{font:600 13px var(--font-disp);fill:var(--ink)}
+.m-sub{font:11px var(--font-mono);fill:var(--muted)}
+.m-floor{stroke:var(--muted);stroke-width:1.2}
+.m-hatch{stroke:var(--muted);stroke-width:.8}
+
+/* cascade visuals */
+.chips{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.chip{font:600 16px/1 var(--font-mono);padding:8px 10px;border-radius:7px;background:var(--chip);border:1px solid var(--line);min-width:42px;text-align:center}
+.chip.g0{background:var(--g0);border-color:var(--g0b)}.chip.g1{background:var(--g1);border-color:var(--g1b)}.chip.g2{background:var(--g2);border-color:var(--g2b)}.chip.g3{background:var(--g3);border-color:var(--g3b)}
+svg .chip.g0{fill:var(--g0);stroke:var(--g0b)}svg .chip.g1{fill:var(--g1);stroke:var(--g1b)}svg .chip.g2{fill:var(--g2);stroke:var(--g2b)}svg .chip.g3{fill:var(--g3);stroke:var(--g3b)}
+.chip.now{outline:3px solid var(--sel);outline-offset:1px}
+.cut{width:14px;height:34px;border:0;background:none;cursor:pointer;position:relative;padding:0}
+.cut::after{content:"";position:absolute;left:6px;top:4px;bottom:4px;width:2px;background:var(--line);border-radius:1px}
+.cut:hover::after{background:var(--muted)}
+.cut.on::after{background:var(--sel);width:3px;left:5px;top:-2px;bottom:-2px}
+.gtag{font:700 12px/1 var(--font-disp);letter-spacing:.08em;color:var(--muted);text-transform:uppercase}
+svg.ladder{width:100%;display:block}
+.ld-line{stroke-width:7;stroke-linecap:round}
+.ld-t{font:600 13px var(--font-mono);fill:var(--ink)}
+.ld-h{font:700 14px var(--font-disp);fill:var(--ink);letter-spacing:.04em}
+.ld-s{font:12px var(--font-ui);fill:var(--muted)}
+
+/* lesson footer */
+.lfoot{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between;border-top:1px solid var(--line);margin-top:44px;padding-top:18px}
+
+/* workbench overlay */
+.wb{position:fixed;inset:0;z-index:30;background:var(--bg);display:grid;grid-template-rows:auto minmax(0,1fr);padding-top:env(safe-area-inset-top,0px)}
+.wb[hidden]{display:none!important}
+.wbh{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:8px max(16px,env(safe-area-inset-right,0px)) 8px max(16px,env(safe-area-inset-left,0px));border-bottom:1px solid var(--line);background:var(--panel)}
+.wbh b{font:700 18px/1.2 var(--font-disp)}
+.wbb{display:grid;grid-template-columns:minmax(0,1fr) 320px;min-height:0}
+.wbb iframe{width:100%;height:100%;border:0;display:block;background:var(--sheet)}
+.wbside{border-left:1px solid var(--line);background:var(--panel);overflow:auto;padding:14px 16px 30px;font-size:14.5px}
+.wbside h4{font:700 15px/1.2 var(--font-disp);letter-spacing:.05em;text-transform:uppercase;color:var(--muted);margin:14px 0 6px}
+.wbside ol,.wbside ul{padding-left:20px;margin:4px 0}
+.res{list-style:none;padding:0!important}
+.res li{padding:6px 9px;border-radius:6px;margin:5px 0;font-size:14px}
+.res li.ok{background:var(--okbg);color:var(--ok)}
+.res li.no{background:var(--warnbg);color:var(--warn)}
+@media (max-width:860px){.wbb{grid-template-columns:1fr;grid-template-rows:minmax(0,1fr) 38vh}.wbside{border-left:0;border-top:1px solid var(--line)}}
+
+.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--sheet);padding:9px 15px;border-radius:7px;font-size:14px;z-index:40;max-width:90vw}
+
+@media (max-width:900px){
+  #menuBtn{display:inline-flex}
+  .shell{grid-template-columns:1fr}
+  .toc{position:fixed;left:0;top:calc(52px + env(safe-area-inset-top,0px));bottom:0;width:min(300px,86vw);height:auto;z-index:14;transform:translateX(-102%);transition:transform .2s;box-shadow:0 0 0 100vmax transparent}
+  body.menu .toc{transform:none;box-shadow:0 0 0 100vmax rgb(0 0 0 / .3)}
+  .prog{display:none}
+  .brand span{display:none}
+}
+@media (max-width:400px){.tbar{gap:8px}.brand b{font-size:19px}}
+@media (prefers-reduced-motion: reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<main style="max-width:1000px;margin:0 auto;padding:18px 16px 60px">
+<article class="lesson">
+<div class="eyebrow">Robot Details and Mechanisms · Topic 7 · teacher only</div>
+<h1>Pneumatics, oil and electric drives: the teacher's page</h1>
+<p class="lead">The class of 20 November, 10:30 to 12:00, runs on PneuLab Academy projected from the front. This page holds the plan, what to watch for, Homework 7 with its answers, and the marking panel.</p>
+
+<h2>Before the class</h2>
+<p>Students read module 0, <b>The theory</b> (0.1 to 0.4, about 30 minutes): the three drives, the symbols, sequences and the cascade, oil and electricity, and every working formula on one page.</p>
+
+<h2>The class, 90 minutes</h2>
+<div class="tw"><table class="t"><tr><th>Time</th><th>Lesson</th><th>What happens</th></tr>
+<tr><td>0:00 to 0:10</td><td>2.2 Reading valve symbols</td><td>The valve decoder: name a 3/2 and a 5/2 valve, find ports 1, 2, 4, 12 and 14.</td></tr>
+<tr><td>0:10 to 0:25</td><td>3.1 Direct and indirect control</td><td>Everyone solves the <i>indirect control</i> exercise on the workbench and presses Check my circuit.</td></tr>
+<tr><td>0:25 to 0:40</td><td>4.1 Describing a sequence, 4.2 Signal overlap</td><td>Write the sequence of a described machine; then watch the limit-valve circuit jam.</td></tr>
+<tr><td>0:40 to 1:05</td><td>5.2 The cascade recipe in six steps</td><td>The six steps on A+ B+ B− A−, then everyone draws the <i>bending machine</i> on the workbench.</td></tr>
+<tr><td>1:05 to 1:20</td><td>6.1 Oil, 6.2 Choosing a drive</td><td>The oil cylinder beside the air one at the same bore; the drive chooser on the three jobs of the line.</td></tr>
+<tr><td>1:20 to 1:30</td><td>Homework 7</td><td>Students set their digits, see their order run, and read the marking table. Point them to 5.3 (three groups) before they start.</td></tr></table></div>
+<p class="cap">Left for study at home: the rest of modules 1 to 3, and 5.3 to 5.5 (three groups and more, the designer, the projects). The whole Academy is about 400 minutes.</p>
+
+<h2>What to watch for</h2>
+<ul>
+<li><b>Something moves before Start.</b> Start must sit in series with the last sensor, between it and the memory valves' reset pilots, not straight on the supply.</li>
+<li><b>A roller valve fed from the main supply.</b> Each sensor takes its air from the group line of its own step; fed from the supply, its old signal stays on in the next group and fights the new one.</li>
+<li><b>The group switch.</b> The sensor that ends a group pilots the memory valve towards the next line. Students often wire it to the power valve instead.</li>
+<li><b>Homework 7, the plate.</b> B lifts its plate as it retracts, so it is sized on the retracting force. Those who use the advancing column choose a bore too small for several digit pairs; the panel shows it as a lost bore point.</li>
+<li><b>Homework 7, the air.</b> Both chambers once per cycle, rods left out, times (p + 1) = 7 for free air.</li>
+</ul>
+
+<h2>Homework 7 on e.tsi</h2>
+<p>An Assignment with online text, 10 points, in the gradebook category Home-work; due 11 December 23:59 (to confirm). The text for students:</p>
+<div class="call key"><p>Open PneuLab Academy, lesson 7.1 <i>Homework 7: the control and the cylinders of a bush press</i>. Type the last two digits of your student number, draw your cascade on the workbench, size the three cylinders, work out the air and answer the what-if. Then press <b>Make my code</b> and paste the code here. The code is all that is marked.</p></div>
+<p>What it asks, and why it needs thinking: the four orders of the same three cylinders differ between neighbours (two have two groups, two have three). The plate cylinder carries its load on the retracting stroke. The two air numbers follow from the bores the student chose, and the what-if at 5 bar is worked out with those bores. The page checks the circuit and the two numbers; it never checks the bores or the what-if.</p>
+
+<h2>The answers for one digit pair</h2>
+<div class="w"><div class="row"><label for="ansD">Digits</label><input id="ansD" class="ans" type="number" min="0" max="99" step="1" style="width:80px" value="20"><button class="btn sm pri" id="ansGo">Show</button></div><div id="ansOut" style="margin-top:10px"></div></div>
+
+<h2>The marking panel</h2>
+<p>Paste one code for the detail, or every code from the e.tsi submissions (one per line, or separated by spaces) for a table. Copy the table as CSV for a spreadsheet.</p>
+<div class="w"><textarea id="mkIn" class="ans" rows="6" style="width:100%;font:13px var(--font-mono)" spellcheck="false" placeholder="HW7.20.32-50-50.4.249_18.wC.cS.…"></textarea>
+<div class="row" style="margin-top:8px"><button class="btn sm pri" id="mkGo">Mark</button><button class="btn sm" id="mkCsv" hidden>Copy as CSV</button></div><div id="mkOut" style="margin-top:10px"></div></div>
+<p class="cap">Built from the same code as the student's page (tutorial/hw7.js); test/hw7test.js proves all 100 digit pairs reach 10 points with the right answers.</p>
+</article>
+</main>
+<script>
+// ---- core.js
+'use strict';
+/* PneuLab core: drawing helpers, component registry and the simple (non-valve) components.
+   Units used everywhere: pressure in bar (gauge), volume in litres, flow in normal litres per
+   second, conductance g in NL/(s·bar), lengths in mm on the parameter side and m in the physics. */
+const PL = (typeof window !== 'undefined' ? window : globalThis).PL = { DEFS: {}, LIB: [] };
+PL.G = 10;          // drawing grid
+PL.VS = 40;         // size of one valve switching box
+PL.gOpen = 2.5;     // conductance of an open (unconnected) port to atmosphere
+PL.qn2g = qn => qn / 150;   // nominal flow [L/min] → linearised conductance
+
+const fx = n => Math.round(n * 100) / 100;
+const S_ = PL.S = {
+  line: (x1, y1, x2, y2, c = 'k', st = '') => `<line class="${c}" x1="${fx(x1)}" y1="${fx(y1)}" x2="${fx(x2)}" y2="${fx(y2)}"${st ? ` style="${st}"` : ''}/>`,
+  rect: (x, y, w, h, c = 'k', st = '') => `<rect class="${c}" x="${fx(x)}" y="${fx(y)}" width="${fx(w)}" height="${fx(h)}"${st ? ` style="${st}"` : ''}/>`,
+  circ: (cx, cy, r, c = 'k', st = '') => `<circle class="${c}" cx="${fx(cx)}" cy="${fx(cy)}" r="${fx(r)}"${st ? ` style="${st}"` : ''}/>`,
+  path: (d, c = 'k', st = '') => `<path class="${c}" d="${d}"${st ? ` style="${st}"` : ''}/>`,
+  poly: (pts, c = 'k', st = '') => `<polygon class="${c}" points="${pts.map(p => fx(p[0]) + ',' + fx(p[1])).join(' ')}"${st ? ` style="${st}"` : ''}/>`,
+  pl: (pts, c = 'k', st = '') => `<polyline class="${c}" points="${pts.map(p => fx(p[0]) + ',' + fx(p[1])).join(' ')}"${st ? ` style="${st}"` : ''}/>`,
+  // line with a filled arrow head at (x2,y2)
+  arrow(x1, y1, x2, y2, st = '', head = 7) {
+    const dx = x2 - x1, dy = y2 - y1, L = Math.hypot(dx, dy) || 1, ux = dx / L, uy = dy / L;
+    const bx = x2 - ux * head, by = y2 - uy * head, w = head * 0.42;
+    const fill = st ? st.replace('stroke', 'fill') : '';
+    return S_.line(x1, y1, bx, by, 'k', st) + S_.poly([[x2, y2], [bx - uy * w, by + ux * w], [bx + uy * w, by - ux * w]], 'kf', fill);
+  },
+  // hollow triangle with its tip at (x,y) pointing along (dx,dy)
+  tri(x, y, dx, dy, size = 9, c = 'kb') {
+    const bx = x - dx * size, by = y - dy * size, w = size * 0.6;
+    return S_.poly([[x, y], [bx - dy * w, by + dx * w], [bx + dy * w, by - dx * w]], c);
+  },
+  // throttle constriction (two arcs) on a vertical line at x between y1<y2
+  throttle(x, yc, adj) {
+    let s = S_.path(`M${x - 7},${yc - 9} Q${x - 1},${yc} ${x - 7},${yc + 9}`) + S_.path(`M${x + 7},${yc - 9} Q${x + 1},${yc} ${x + 7},${yc + 9}`);
+    if (adj) s += S_.arrow(x - 10, yc + 10, x + 11, yc - 11, '', 6);
+    return s;
+  },
+  // ball check: free flow upwards (towards -y)
+  check(x, yc, spring) {
+    let s = S_.pl([[x - 8, yc - 7], [x, yc + 5], [x + 8, yc - 7]]) + S_.circ(x, yc - 3, 4.5);
+    if (spring) s += S_.pl([[x - 4, yc - 9], [x + 4, yc - 11], [x - 4, yc - 13], [x + 4, yc - 15]], 'kt');
+    return s;
+  },
+  spring(x0, yc, d, len = 20, amp = 6) {
+    const p = [[x0, yc]];
+    for (let i = 1; i <= 5; i++) p.push([x0 + d * (i * len / 5.5), yc + (i % 2 ? -amp : amp)]);
+    p.push([x0 + d * len, yc]);
+    return S_.pl(p);
+  },
+};
+
+const clamp = PL.clamp = (v, a, b) => v < a ? a : v > b ? b : v;
+// Pressure colour used for live lines and chambers (vented → pale, full pressure → deep blue)
+PL.pcol = p => {
+  if (p == null) return null;
+  if (p < 0.15) return 'var(--p-vent)';
+  return `color-mix(in oklab, var(--p-hi) ${Math.round(clamp(p / 6, 0.12, 1) * 100)}%, var(--p-lo))`;
+};
+PL.pst = p => { const c = PL.pcol(p); return c ? `stroke:${c}` : ''; };
+PL.fmtP = p => (p == null ? '–' : (Math.abs(p) < 0.005 ? '0.00' : p.toFixed(2))) + ' bar';
+
+/* registry ------------------------------------------------------------------------------- */
+PL.def = (type, d) => { d.type = type; PL.DEFS[type] = d; return d; };
+// a library entry places `type` with preset parameters
+PL.lib = (cat, label, type, preset = {}, key) => PL.LIB.push({ cat, label, type, preset, key: key || label });
+
+PL.newComp = (type, x, y, preset = {}) => {
+  const d = PL.DEFS[type];
+  return { id: '', type, x, y, rot: 0, flip: false, p: Object.assign({}, JSON.parse(JSON.stringify(d.dflt || {})), preset) };
+};
+
+// transform of a component's local point into sheet coordinates
+PL.xf = (c, x, y) => {
+  if (c.flip) x = -x;
+  switch (((c.rot % 360) + 360) % 360) {
+    case 90: [x, y] = [-y, x]; break;
+    case 180: [x, y] = [-x, -y]; break;
+    case 270: [x, y] = [y, -x]; break;
+  }
+  return [c.x + x, c.y + y];
+};
+PL.xd = (c, d) => { if (!d) return null; const a = PL.xf({ x: 0, y: 0, rot: c.rot, flip: c.flip }, d[0], d[1]); return [Math.round(a[0]), Math.round(a[1])]; };
+PL.inv = (c, X, Y) => {
+  let x = X - c.x, y = Y - c.y;
+  switch (((c.rot % 360) + 360) % 360) {
+    case 90: [x, y] = [y, -x]; break;
+    case 180: [x, y] = [-x, -y]; break;
+    case 270: [x, y] = [-y, x]; break;
+  }
+  if (c.flip) x = -x;
+  return [x, y];
+};
+PL.ports = c => PL.DEFS[c.type].ports(c);
+PL.portWorld = (c, pid) => {
+  const p = PL.ports(c).find(q => q.id === pid);
+  if (!p) return null;
+  const [x, y] = PL.xf(c, p.x, p.y);
+  return { x, y, d: PL.xd(c, p.d), def: p };
+};
+
+/* ---------------------------------------------------------------------------------------- */
+/* Supply elements                                                                           */
+PL.def('supply', {
+  name: 'Compressed air supply', cat: 'Supply',
+  info: 'Delivers compressed air at the set operating pressure. Its internal flow limit stands for the compressor and main line.',
+  params: [
+    { k: 'p', label: 'Operating pressure', type: 'num', min: 0, max: 10, step: 0.5, unit: 'bar', live: true },
+    { k: 'qn', label: 'Max. flow', type: 'num', min: 50, max: 5000, step: 50, unit: 'L/min', live: true },
+  ],
+  dflt: { p: 6, qn: 1000 },
+  ports: () => [{ id: '1', x: 0, y: -20, d: [0, -1] }],
+  box: () => [-14, -20, 14, 14],
+  draw(c, x) {
+    return {
+      svg: S_.circ(0, 0, 12) + S_.tri(0, -6, 0, -1, 9, 'kb') + S_.line(0, -12, 0, -20),
+      labels: [{ x: 16, y: 4, t: x.sim ? PL.fmtP(x.P('1')) : c.p.p + ' bar', cls: x.sim ? 'val' : 'lbl' }],
+    };
+  },
+  init(c, S) { S.cs(c).fx = S.fixed(c.p.p); },
+  edges(c, S, E) { const s = S.cs(c); S.setFixed(s.fx, c.p.p); E.add(S.n(c, '1'), s.fx, PL.qn2g(c.p.qn)); },
+});
+
+PL.def('service', {
+  name: 'Service unit (filter + regulator)', cat: 'Supply',
+  info: 'Filter, water separator and pressure regulator in one. The outlet is held at the set pressure as long as the inlet pressure is higher.',
+  params: [
+    { k: 'p', label: 'Regulated pressure', type: 'num', min: 0, max: 10, step: 0.5, unit: 'bar', live: true },
+    { k: 'qn', label: 'Nominal flow', type: 'num', min: 50, max: 5000, step: 50, unit: 'L/min', live: true },
+  ],
+  dflt: { p: 6, qn: 750 },
+  ports: () => [{ id: '1', x: -30, y: 0, d: [-1, 0] }, { id: '2', x: 30, y: 0, d: [1, 0] }],
+  box: () => [-30, -18, 30, 22],
+  draw(c, x) {
+    let s = S_.line(-30, 0, -18, 0) + S_.line(18, 0, 30, 0) + S_.rect(-18, -14, 36, 28);
+    s += S_.circ(0, 0, 8) + S_.arrow(-5, 5, 6, -6, '', 5) + S_.line(-12, 14, -12, 20) + S_.tri(-12, 22, 0, 1, 4, 'kf');
+    return { svg: s, labels: [{ x: 0, y: 30, t: x.sim ? PL.fmtP(x.P('2')) : c.p.p + ' bar', a: 'middle', cls: x.sim ? 'val' : 'lbl' }] };
+  },
+  init(c, S) { S.cs(c).fx = S.fixed(0); },
+  edges(c, S, E) {
+    const s = S.cs(c), n1 = S.n(c, '1'), n2 = S.n(c, '2'), pin = S.p[n1];
+    S.setFixed(s.fx, Math.max(0, Math.min(c.p.p, pin - 0.05)));
+    if (pin > 0.05) E.add(n2, s.fx, PL.qn2g(c.p.qn));
+    // the regulator draws its air from the inlet line
+    E.add(n1, S.ATM, 0.0);
+  },
+});
+
+PL.def('reservoir', {
+  name: 'Air reservoir', cat: 'Supply',
+  info: 'A storage volume. Combined with a throttle it slows down pressure changes, which is how pneumatic time delays work.',
+  params: [{ k: 'v', label: 'Volume', type: 'num', min: 0.01, max: 20, step: 0.05, unit: 'L' }],
+  dflt: { v: 0.4 },
+  ports: () => [{ id: '1', x: 0, y: -30, d: [0, -1] }],
+  box: () => [-13, -30, 13, 22],
+  draw(c) { return { svg: S_.line(0, -30, 0, -20) + S_.rect(-12, -20, 24, 40, 'k') .replace('/>', ' rx="12"/>'), labels: [{ x: 16, y: 4, t: c.p.v + ' L', cls: 'lbl' }] }; },
+  init(c, S) { S.addVol(S.n(c, '1'), c.p.v); },
+});
+
+PL.def('gauge', {
+  name: 'Pressure gauge', cat: 'Instruments',
+  info: 'Shows the pressure in the line it is connected to.',
+  params: [], dflt: {},
+  ports: () => [{ id: '1', x: 0, y: 20, d: [0, 1] }],
+  box: () => [-14, -14, 14, 20],
+  draw(c, x) {
+    const p = x.sim ? x.P('1') : 0, a = (-135 + clamp(p / 10, 0, 1) * 270) * Math.PI / 180;
+    let s = S_.circ(0, 0, 12, 'kb') + S_.line(0, 12, 0, 20);
+    s += x.sim ? S_.arrow(0, 0, Math.sin(a) * 10, -Math.cos(a) * 10, PL.pst(p), 4) : S_.arrow(-6, 6, 7, -7, '', 5);
+    return { svg: s, labels: [{ x: 16, y: 4, t: x.sim ? PL.fmtP(p) : '', cls: 'val' }] };
+  },
+});
+
+PL.def('junction', {
+  name: 'T-junction', cat: 'Lines',
+  info: 'Joins several lines into one pressure point. Dropping a new line onto an existing line creates one automatically.',
+  params: [], dflt: {},
+  ports: () => [{ id: '1', x: 0, y: 0, d: null }],
+  box: () => [-5, -5, 5, 5],
+  draw() { return { svg: S_.circ(0, 0, 3, 'kf') }; },
+});
+
+PL.def('text', {
+  name: 'Text label', cat: 'Lines',
+  info: 'A free text note on the drawing, for task numbers or instructions.',
+  params: [{ k: 't', label: 'Text', type: 'text' }, { k: 'size', label: 'Size', type: 'num', min: 9, max: 40, step: 1, unit: 'px' }],
+  dflt: { t: 'Text', size: 14 },
+  ports: () => [],
+  box: c => [-4, -c.p.size, Math.max(20, String(c.p.t).length * c.p.size * 0.56), 6],
+  draw(c) { return { svg: '', labels: [{ x: 0, y: 0, t: c.p.t, cls: 'txt', size: c.p.size }] }; },
+});
+
+/* ---------------------------------------------------------------------------------------- */
+/* Shut-off and flow control valves                                                          */
+PL.def('check', {
+  name: 'Check valve', cat: 'Flow & logic',
+  info: 'Lets air pass from 1 to 2 only. Flow from 2 back to 1 pushes the ball onto its seat and is blocked.',
+  params: [{ k: 'qn', label: 'Nominal flow', type: 'num', min: 10, max: 2000, step: 10, unit: 'L/min', live: true }],
+  dflt: { qn: 108 },
+  ports: () => [{ id: '1', x: 0, y: 20, d: [0, 1], lbl: '1' }, { id: '2', x: 0, y: -20, d: [0, -1], lbl: '2' }],
+  box: () => [-10, -20, 10, 20],
+  draw(c, x) {
+    return { svg: S_.line(0, 20, 0, 5, 'k', x.sim ? PL.pst(x.P('1')) : '') + S_.line(0, -8, 0, -20, 'k', x.sim ? PL.pst(x.P('2')) : '') + S_.check(0, 2) };
+  },
+  edges(c, S, E) { E.one(S.n(c, '1'), S.n(c, '2'), PL.qn2g(c.p.qn), 0.05); },
+});
+
+PL.def('throttle', {
+  name: 'Throttle valve', cat: 'Flow & logic',
+  info: 'An adjustable restriction. It limits flow in both directions. Change the opening during simulation to see the effect.',
+  params: [
+    { k: 'open', label: 'Opening', type: 'range', min: 0, max: 100, step: 1, unit: '%', live: true },
+    { k: 'qn', label: 'Nominal flow at 100 %', type: 'num', min: 10, max: 2000, step: 10, unit: 'L/min', live: true },
+  ],
+  dflt: { open: 50, qn: 100 },
+  ports: () => [{ id: '1', x: 0, y: 20, d: [0, 1], lbl: '1' }, { id: '2', x: 0, y: -20, d: [0, -1], lbl: '2' }],
+  box: () => [-12, -20, 12, 20],
+  draw(c, x) {
+    return {
+      svg: S_.line(0, 20, 0, 9, 'k', x.sim ? PL.pst(x.P('1')) : '') + S_.line(0, -9, 0, -20, 'k', x.sim ? PL.pst(x.P('2')) : '') + S_.throttle(0, 0, true),
+      labels: [{ x: 14, y: 4, t: c.p.open + '%', cls: 'lbl' }],
+    };
+  },
+  edges(c, S, E) { E.add(S.n(c, '1'), S.n(c, '2'), PL.qn2g(c.p.qn) * clamp(c.p.open, 0, 100) / 100); },
+});
+
+PL.def('fcv', {
+  name: 'One-way flow control valve', cat: 'Flow & logic',
+  info: 'Throttle and check valve in parallel. Air flows freely from 1 to 2 and is throttled from 2 to 1. Fit it between valve (1) and cylinder (2) to throttle the exhaust air (meter-out), or flip it for meter-in.',
+  params: [
+    { k: 'open', label: 'Opening', type: 'range', min: 0, max: 100, step: 1, unit: '%', live: true },
+    { k: 'qn', label: 'Nominal flow at 100 %', type: 'num', min: 10, max: 2000, step: 10, unit: 'L/min', live: true },
+  ],
+  dflt: { open: 30, qn: 100 },
+  ports: () => [{ id: '1', x: 0, y: 30, d: [0, 1], lbl: '1' }, { id: '2', x: 0, y: -30, d: [0, -1], lbl: '2' }],
+  box: () => [-22, -30, 24, 30],
+  draw(c, x) {
+    const a = x.sim ? PL.pst(x.P('1')) : '', b = x.sim ? PL.pst(x.P('2')) : '';
+    let s = S_.line(0, 30, 0, 16, 'k', a) + S_.line(-10, 16, 10, 16, 'k', a) + S_.line(0, -30, 0, -16, 'k', b) + S_.line(-10, -16, 10, -16, 'k', b);
+    s += S_.line(-10, 16, -10, 9) + S_.line(-10, -9, -10, -16) + S_.throttle(-10, 0, true);
+    s += S_.line(10, 16, 10, 7) + S_.line(10, -4, 10, -16) + S_.check(10, 2);
+    s += S_.rect(-21, -22, 42, 44, 'dash');
+    return { svg: s, labels: [{ x: 25, y: 4, t: c.p.open + '%', cls: 'lbl' }] };
+  },
+  edges(c, S, E) {
+    const n1 = S.n(c, '1'), n2 = S.n(c, '2');
+    E.add(n1, n2, PL.qn2g(c.p.qn) * clamp(c.p.open, 0, 100) / 100);
+    E.one(n1, n2, PL.qn2g(160), 0.05);
+  },
+});
+
+// shuttle (OR) and dual-pressure (AND) share a body; ports x and y are both labelled "1"
+const logicPorts = () => [{ id: 'x', x: -30, y: 0, d: [-1, 0], lbl: '1' }, { id: 'y', x: 30, y: 0, d: [1, 0], lbl: '1' }, { id: '2', x: 0, y: -20, d: [0, -1], lbl: '2' }];
+function logicEdges(pickHigh) {
+  return function (c, S, E) {
+    const s = S.cs(c), nx = S.n(c, 'x'), ny = S.n(c, 'y'), n2 = S.n(c, '2');
+    const px = S.p[nx], py = S.p[ny];
+    if (s.side == null) s.side = 'x';
+    // switch the ball only on a clear pressure difference (avoids chatter)
+    if (pickHigh ? py > px + 0.05 : py < px - 0.05) s.side = 'y';
+    else if (pickHigh ? px > py + 0.05 : px < py - 0.05) s.side = 'x';
+    E.add(n2, s.side === 'x' ? nx : ny, PL.qn2g(c.p.qn));
+  };
+}
+function logicDraw(and) {
+  return function (c, x) {
+    const s = x.st && x.st.side;
+    // ball position: OR valve ball sits on the side that is NOT selected; AND ball on the selected (low) side
+    const ballX = and ? (s === 'y' ? 8 : -8) : (s === 'y' ? -8 : 8);
+    let g = S_.line(-30, 0, -20, 0, 'k', x.sim ? PL.pst(x.P('x')) : '') + S_.line(20, 0, 30, 0, 'k', x.sim ? PL.pst(x.P('y')) : '');
+    g += S_.line(0, -10, 0, -20, 'k', x.sim ? PL.pst(x.P('2')) : '') + S_.rect(-20, -10, 40, 20);
+    if (and) {
+      g += S_.rect(-14, -5, 9, 10, 'kb') + S_.rect(5, -5, 9, 10, 'kb') + S_.line(-5, 0, 5, 0);
+      g += S_.line(-16, -6, -16, 6) + S_.line(16, -6, 16, 6);
+      if (x.sim) g += S_.circ(ballX > 0 ? 9.5 : -9.5, 0, 2, 'kf');
+    } else {
+      g += S_.pl([[-17, -7], [-12, 0], [-17, 7]]) + S_.pl([[17, -7], [12, 0], [17, 7]]);
+      g += S_.circ(x.sim ? ballX : 0, 0, 4.5, 'kb');
+    }
+    return { svg: g };
+  };
+}
+PL.def('or', {
+  name: 'Shuttle valve (OR)', cat: 'Flow & logic',
+  info: 'Output 2 receives air if input 1 (left) OR input 1 (right) is pressurised. The ball closes the input that is not in use, so air cannot escape through it.',
+  params: [{ k: 'qn', label: 'Nominal flow', type: 'num', min: 10, max: 2000, step: 10, unit: 'L/min' }],
+  dflt: { qn: 500 }, ports: logicPorts, box: () => [-30, -20, 30, 12],
+  draw: logicDraw(false), edges: logicEdges(true),
+});
+PL.def('and', {
+  name: 'Dual-pressure valve (AND)', cat: 'Flow & logic',
+  info: 'Output 2 receives air only if BOTH inputs are pressurised. The lower of the two pressures passes through.',
+  params: [{ k: 'qn', label: 'Nominal flow', type: 'num', min: 10, max: 2000, step: 10, unit: 'L/min' }],
+  dflt: { qn: 550 }, ports: logicPorts, box: () => [-30, -20, 30, 12],
+  draw: logicDraw(true), edges: logicEdges(false),
+});
+
+PL.def('qev', {
+  name: 'Quick exhaust valve', cat: 'Flow & logic',
+  info: 'Air passes from 1 to 2. When pressure at 1 drops, the air from 2 escapes directly through the large exhaust 3, close to the cylinder. Used to make a cylinder return faster.',
+  params: [{ k: 'qn', label: 'Nominal flow', type: 'num', min: 10, max: 2000, step: 10, unit: 'L/min' }],
+  dflt: { qn: 550 },
+  ports: () => [{ id: '1', x: -30, y: 0, d: [-1, 0], lbl: '1' }, { id: '2', x: 0, y: -20, d: [0, -1], lbl: '2' }, { id: '3', x: 30, y: 0, d: [1, 0], lbl: '3', exh: true }],
+  box: () => [-30, -20, 30, 12],
+  draw(c, x) {
+    const ex = x.st && x.st.ex;
+    let g = S_.line(-30, 0, -20, 0, 'k', x.sim ? PL.pst(x.P('1')) : '') + S_.line(0, -10, 0, -20, 'k', x.sim ? PL.pst(x.P('2')) : '') + S_.line(20, 0, 30, 0);
+    g += S_.rect(-20, -10, 40, 20) + S_.pl([[-17, -7], [-12, 0], [-17, 7]]) + S_.pl([[17, -7], [12, 0], [17, 7]]);
+    g += S_.circ(ex ? -8 : 8, 0, 4.5, 'kb');
+    return { svg: g };
+  },
+  edges(c, S, E) {
+    const s = S.cs(c), n1 = S.n(c, '1'), n2 = S.n(c, '2'), n3 = S.n(c, '3');
+    if (S.p[n2] > S.p[n1] + 0.1) s.ex = true; else if (S.p[n1] > S.p[n2] + 0.02) s.ex = false;
+    if (s.ex) E.add(n2, n3, PL.qn2g(c.p.qn) * 2); else E.one(n1, n2, PL.qn2g(c.p.qn), 0.02);
+  },
+});
+
+/* library entries for the simple parts (valves and cylinders register theirs in valves.js) */
+PL.lib('Supply', 'Air supply', 'supply');
+PL.lib('Supply', 'Service unit', 'service');
+PL.lib('Supply', 'Reservoir', 'reservoir');
+PL.lib('Flow & logic', 'Check valve', 'check');
+PL.lib('Flow & logic', 'Throttle', 'throttle');
+PL.lib('Flow & logic', 'One-way flow control', 'fcv');
+PL.lib('Flow & logic', 'Shuttle valve (OR)', 'or');
+PL.lib('Flow & logic', 'Dual-pressure (AND)', 'and');
+PL.lib('Flow & logic', 'Quick exhaust', 'qev');
+PL.lib('Instruments', 'Pressure gauge', 'gauge');
+PL.lib('Lines', 'T-junction', 'junction');
+PL.lib('Lines', 'Text label', 'text');
+
+// ---- valves.js
+'use strict';
+/* Directional control valves, the pneumatic timer and cylinders. */
+(function () {
+  const S_ = PL.S, VS = PL.VS, clamp = PL.clamp;
+
+  // Port layout per valve type: id → [x offset in the box, 1 = bottom / 0 = top].
+  // B lists the switching boxes from left (position a, operated by the left actuator) to right.
+  const P3 = { '1': [-10, 1], '2': [-10, 0], '3': [10, 1] };
+  const P5 = { '4': [-10, 0], '2': [10, 0], '5': [-10, 1], '1': [0, 1], '3': [10, 1] };
+  const P2 = { '1': [0, 1], '2': [0, 0] };
+  const WAYS = PL.WAYS = {
+    '22nc': { label: '2/2 normally closed', P: P2, B: [[['1', '2']], []] },
+    '22no': { label: '2/2 normally open', P: P2, B: [[], [['1', '2']]] },
+    '32nc': { label: '3/2 normally closed', P: P3, B: [[['1', '2']], [['2', '3']]] },
+    '32no': { label: '3/2 normally open', P: P3, B: [[['2', '3']], [['1', '2']]] },
+    '52': { label: '5/2', P: P5, B: [[['1', '4'], ['2', '3']], [['1', '2'], ['4', '5']]] },
+    '53c': { label: '5/3 mid-position closed', P: P5, B: [[['1', '4'], ['2', '3']], [], [['1', '2'], ['4', '5']]] },
+    '53e': { label: '5/3 mid-position exhausted', P: P5, B: [[['1', '4'], ['2', '3']], [['4', '5'], ['2', '3']], [['1', '2'], ['4', '5']]] },
+  };
+  const EXH = { '3': 1, '5': 1 };
+  const ACT = { push: 'Pushbutton', lever: 'Lever with detent', roller: 'Roller lever', idler: 'Idle-return roller', pilot: 'Air pilot', spring: 'Spring return', none: 'None' };
+  const ACT_OPTS = Object.entries(ACT);
+
+  const nBox = c => WAYS[c.p.ways].B.length;
+  const manual = t => t !== 'spring' && t !== 'none';
+  PL.normalPos = c => {
+    const n = nBox(c);
+    if (n === 3) return 1;
+    if (c.p.R === 'spring') return 1;
+    if (c.p.L === 'spring') return 0;
+    return c.p.init === 'L' ? 0 : 1;
+  };
+  // pilot port numbering follows ISO 5599: 1 + the port that 1 is connected to in that position (0 = closed)
+  const pilotId = PL.pilotId = (ways, side) => {
+    const W = WAYS[ways], box = side === 'L' ? W.B[0] : W.B[W.B.length - 1];
+    const con = box.find(p => p[0] === '1' || p[1] === '1');
+    return '1' + (con ? (con[0] === '1' ? con[1] : con[0]) : '0');
+  };
+  const ext = n => 20 + (n - 1) * VS + 30;      // x of the pilot ports
+  const actY = n => (n === 3 ? -10 : 0);        // 3-position valves stack actuator over centring spring
+
+  function valvePorts(c) {
+    const W = WAYS[c.p.ways], n = W.B.length, out = [];
+    for (const id in W.P) { const [x, bot] = W.P[id]; out.push({ id, x, y: bot ? 30 : -30, d: [0, bot ? 1 : -1], lbl: id, exh: !!EXH[id] }); }
+    const e = ext(n), y = actY(n);
+    if (c.p.L === 'pilot') { const id = pilotId(c.p.ways, 'L'); out.push({ id, x: -e, y, d: [-1, 0], lbl: id, pilot: true }); }
+    if (c.p.R === 'pilot') { const id = pilotId(c.p.ways, 'R'); out.push({ id, x: e, y, d: [1, 0], lbl: id, pilot: true }); }
+    return out;
+  }
+
+  function drawAct(t, x0, d, y) {
+    switch (t) {
+      case 'spring': return S_.spring(x0, y, d, 20, 5);
+      case 'push': { const a = x0 + d * 13; return S_.line(x0, y, a, y) + S_.line(a, y - 6, a, y + 6) + S_.path(`M${a},${y - 6} A6 6 0 0 ${d > 0 ? 1 : 0} ${a},${y + 6}`); }
+      case 'lever': { const a = x0 + d * 12; return S_.line(x0, y, a, y) + S_.line(a, y, a + d * 7, y - 12) + S_.circ(a, y, 1.6, 'kf') + S_.pl([[x0 + d * 3, y + 6], [x0 + d * 5.5, y + 2], [x0 + d * 8, y + 6]], 'kt'); }
+      case 'roller': return S_.line(x0, y, x0 + d * 13, y) + S_.circ(x0 + d * 18, y, 5);
+      case 'idler': return S_.line(x0, y, x0 + d * 9, y) + S_.line(x0 + d * 9, y, x0 + d * 13, y - 5) + S_.circ(x0 + d * 13, y - 5, 1.4, 'kf') + S_.circ(x0 + d * 18, y - 5, 4.5) + S_.line(x0 + d * 6, y + 3, x0 + d * 12, y + 3, 'kt');
+      case 'pilot': return S_.tri(x0 + d * 2, y, -d, 0, 9, 'kb');
+      default: return '';
+    }
+  }
+
+  // shared drawing for valves and the timer
+  function drawValve(c, x, extra = '') {
+    const W = WAYS[c.p.ways], n = W.B.length;
+    const pos = x.st ? x.st.pos : PL.normalPos(c);
+    const cur = x.st && x.st.shown != null ? x.st.shown : pos;
+    const x0 = -20 - cur * VS;
+    let s = '';
+    for (const id in W.P) { const [px, bot] = W.P[id]; s += S_.line(px, bot ? 20 : -20, px, bot ? 30 : -30, 'k', x.sim ? PL.pst(x.P(id)) : ''); }
+    for (let i = 0; i < n; i++) {
+      const bx = x0 + i * VS, used = {}, live = x.sim && i === pos;
+      s += S_.rect(bx, -20, VS, VS, 'kb');
+      for (const [a, b] of W.B[i]) {
+        used[a] = used[b] = 1;
+        const [ax, ab] = W.P[a], [bxp, bb] = W.P[b];
+        s += S_.arrow(bx + 20 + ax, ab ? 18 : -18, bx + 20 + bxp, bb ? 18 : -18, live ? PL.pst(Math.max(x.P(a), x.P(b))) : '', 7);
+      }
+      for (const id in W.P) if (!used[id]) {
+        const [px, bot] = W.P[id], X = bx + 20 + px, y = bot ? 20 : -20, yi = bot ? 12 : -12;
+        s += S_.line(X, y, X, yi) + S_.line(X - 5, yi, X + 5, yi);
+      }
+    }
+    const L = x0, R = x0 + n * VS, y = actY(n), e = ext(n);
+    if (n === 3) s += S_.spring(L, 10, -1, 18, 4) + S_.spring(R, 10, 1, 18, 4);
+    s += drawAct(c.p.L, L, -1, y) + drawAct(c.p.R, R, 1, y);
+    if (c.p.L === 'pilot') s += S_.line(-e, y, L - 11, y, 'dash', x.sim ? PL.pst(x.P(pilotId(c.p.ways, 'L'))) : '');
+    if (c.p.R === 'pilot') s += S_.line(R + 11, y, e, y, 'dash', x.sim ? PL.pst(x.P(pilotId(c.p.ways, 'R'))) : '');
+    const xn = -20 - PL.normalPos(c) * VS;
+    return { svg: s + extra, labels: c.p.name ? [{ x: xn, y: -25, t: c.p.name, cls: 'name' }] : [] };
+  }
+
+  function valveEdges(c, S, E) {
+    const W = WAYS[c.p.ways], g = PL.qn2g(c.p.qn);
+    for (const [a, b] of W.B[S.cs(c).pos]) E.add(S.n(c, a), S.n(c, b), g);
+  }
+
+  function sideActive(c, S, s, side) {
+    const t = c.p[side];
+    if (s.man[side] || s.latch[side]) return manual(t) || nBox(c) === 3;
+    if (t === 'pilot') {
+      const p = S.p[S.n(c, pilotId(c.p.ways, side))];
+      s.pil[side] = s.pil[side] ? p > c.p.thr * 0.7 : p > c.p.thr;
+      return s.pil[side];
+    }
+    if (t === 'roller' || t === 'idler') return S.cam(c.p.cyl, c.p.at, t === 'idler' ? c.p.dir : null);
+    return false;
+  }
+  function decide(c, s, La, Ra) {
+    if (nBox(c) === 3) return La && !Ra ? 0 : Ra && !La ? 2 : 1;
+    const Ls = c.p.L === 'spring', Rs = c.p.R === 'spring';
+    if (Rs && !Ls) return La ? 0 : 1;
+    if (Ls && !Rs) return Ra ? 1 : 0;
+    if (Ls && Rs) return 1;
+    if (La && !Ra) return 0;
+    if (Ra && !La) return 1;
+    return s.pos;      // impulse valve: keeps its last position
+  }
+
+  const hasRoller = c => ['roller', 'idler'].includes(c.p.L) || ['roller', 'idler'].includes(c.p.R);
+  const bistable = c => nBox(c) === 2 && c.p.L !== 'spring' && c.p.R !== 'spring';
+
+  PL.def('valve', {
+    name: 'Directional control valve', cat: 'Directional valves',
+    info(c) {
+      const W = WAYS[c.p.ways], n = W.B.length;
+      const conn = i => W.B[i].length ? W.B[i].map(p => p.join('→')).join(', ') : 'all ports closed';
+      let t = `${W.label} way valve. Left box (a): ${conn(0)}. Right box (b): ${conn(n - 1)}.`;
+      if (n === 3) t += ` Centre position: ${conn(1)}.`;
+      t += ` Left: ${ACT[c.p.L].toLowerCase()}; right: ${ACT[c.p.R].toLowerCase()}.`;
+      if (bistable(c)) t += ' With no spring it is a memory (impulse) valve: it stays where the last signal put it.';
+      if (hasRoller(c)) t += ` It is switched by the cam on cylinder ${c.p.cyl || '?'} at ${c.p.at}% of the stroke.`;
+      return t + ' During simulation, click it to operate it by hand; Shift-click keeps it operated.';
+    },
+    params: [
+      { k: 'name', label: 'Label', type: 'text' },
+      { k: 'ways', label: 'Valve type', type: 'sel', opts: Object.entries(WAYS).map(([k, w]) => [k, w.label]), struct: true },
+      { k: 'L', label: 'Left actuation (box a)', type: 'sel', opts: ACT_OPTS, struct: true },
+      { k: 'R', label: 'Right actuation (box b)', type: 'sel', opts: ACT_OPTS, struct: true },
+      { k: 'init', label: 'Starting position', type: 'sel', opts: [['R', 'b (right box)'], ['L', 'a (left box)']], show: bistable, struct: true },
+      { k: 'cyl', label: 'Operated by cylinder', type: 'cyl', show: hasRoller, live: true },
+      { k: 'at', label: 'Cam position', type: 'num', min: 0, max: 100, step: 1, unit: '% stroke', show: hasRoller, live: true },
+      { k: 'dir', label: 'Idle roller reacts while', type: 'sel', opts: [['+', 'extending'], ['-', 'retracting']], show: c => c.p.L === 'idler' || c.p.R === 'idler', live: true },
+      { k: 'thr', label: 'Pilot switching pressure', type: 'num', min: 0.2, max: 8, step: 0.1, unit: 'bar', show: c => c.p.L === 'pilot' || c.p.R === 'pilot', live: true },
+      { k: 'qn', label: 'Nominal flow', type: 'num', min: 10, max: 3000, step: 10, unit: 'L/min', live: true },
+    ],
+    dflt: { name: '', ways: '32nc', L: 'push', R: 'spring', init: 'R', cyl: '1A1', at: 100, dir: '+', thr: 1.5, qn: 60 },
+    ports: valvePorts,
+    box: c => { const e = ext(nBox(c)) - 4; return [-e, -32, e, 32]; },
+    draw: (c, x) => drawValve(c, x),
+    init(c, S) { const s = S.cs(c); s.pos = s.shown = PL.normalPos(c); s.man = { L: false, R: false }; s.latch = { L: false, R: false }; s.pil = { L: false, R: false }; },
+    step(c, S) { const s = S.cs(c); s.pos = decide(c, s, sideActive(c, S, s, 'L'), sideActive(c, S, s, 'R')); },
+    edges: valveEdges,
+    // manual operation in simulation; lx = local x of the pointer
+    press(c, s, lx, down, shift) {
+      if (!down) { s.man.L = s.man.R = false; return; }
+      const n = nBox(c), Lm = manual(c.p.L), Rm = manual(c.p.R);
+      const mid = -20 - s.shown * VS + n * VS / 2;
+      const side = Lm && !Rm ? 'L' : Rm && !Lm ? 'R' : lx < mid ? 'L' : 'R';
+      if (c.p[side] === 'lever' || shift) {
+        s.latch[side] = !s.latch[side];
+        if (s.latch[side]) s.latch[side === 'L' ? 'R' : 'L'] = false;
+      } else s.man[side] = true;
+    },
+  });
+
+  /* pneumatic timer (time delay valve) -------------------------------------------------- */
+  PL.def('timer', {
+    name: 'Time delay valve', cat: 'Directional valves',
+    info: c => `A pilot signal at ${c.p.ways === '32nc' ? '12' : '10'} starts the timer. After the set delay the 3/2 valve switches${c.p.ways === '32nc' ? ' and air flows from 1 to 2' : ' and closes 1'}. It resets as soon as the signal is removed. Inside, a throttle slowly fills a small reservoir until its pressure is high enough to switch the valve.`,
+    params: [
+      { k: 'name', label: 'Label', type: 'text' },
+      { k: 'ways', label: 'Type', type: 'sel', opts: [['32nc', 'Normally closed'], ['32no', 'Normally open']], struct: true },
+      { k: 't', label: 'Delay time', type: 'num', min: 0.1, max: 100, step: 0.1, unit: 's', live: true },
+      { k: 'qn', label: 'Nominal flow', type: 'num', min: 10, max: 2000, step: 10, unit: 'L/min', live: true },
+    ],
+    dflt: { name: '', ways: '32nc', L: 'pilot', R: 'spring', t: 3, qn: 50, thr: 1.6 },
+    ports: valvePorts,
+    box: () => [-96, -36, 86, 32],
+    draw(c, x) {
+      const el = x.st ? x.st.el : 0, f = clamp(el / Math.max(0.1, c.p.t), 0, 1);
+      let k = S_.rect(-88, -32, 170, 64, 'dash') + S_.circ(-78, -18, 6) + S_.line(-78, -18, -78, -22) + S_.line(-78, -18, -75, -16);
+      if (x.sim && f > 0) {
+        const a = f * 2 * Math.PI, ex = -78 + 9 * Math.sin(a), ey = -18 - 9 * Math.cos(a);
+        k += f >= 1 ? S_.circ(-78, -18, 9, 'k', 'stroke:var(--sel)') : S_.path(`M-78,-27 A9 9 0 ${a > Math.PI ? 1 : 0} 1 ${ex.toFixed(2)},${ey.toFixed(2)}`, 'k', 'stroke:var(--sel)');
+      }
+      const r = drawValve(c, x, k);
+      r.labels.push({ x: -66, y: -16, t: x.sim ? `${Math.min(el, c.p.t).toFixed(1)}/${c.p.t} s` : `t = ${c.p.t} s`, cls: x.sim ? 'val' : 'lbl' });
+      return r;
+    },
+    init(c, S) { const s = S.cs(c); s.pos = s.shown = 1; s.el = 0; s.man = { L: false, R: false }; s.latch = { L: false, R: false }; },
+    step(c, S, dt) {
+      const s = S.cs(c), p = S.p[S.n(c, pilotId(c.p.ways, 'L'))];
+      if (p > c.p.thr || s.man.L || s.latch.L) s.el += dt; else if (p < c.p.thr * 0.75) s.el = 0;
+      s.pos = s.el >= c.p.t ? 0 : 1;
+    },
+    edges: valveEdges,
+    press(c, s, lx, down, shift) { if (!down) { s.man.L = false; return; } if (shift) s.latch.L = !s.latch.L; else s.man.L = true; },
+  });
+
+  /* cylinders ------------------------------------------------------------------------- */
+  const PX0 = -54, PTRAVEL = 100, ROD = 120;   // drawing: piston travel and rod length in px
+  PL.def('cyl', {
+    name: 'Cylinder', cat: 'Actuators',
+    info: c => c.p.kind === 'single'
+      ? 'Single-acting cylinder: air at port A pushes the piston out, the built-in spring pushes it back when A is vented.'
+      : 'Double-acting cylinder: air at A (cap end) extends the piston, air at B (rod end) retracts it. The rod side has a smaller area, so the return force is lower.',
+    params: [
+      { k: 'name', label: 'Label', type: 'text' },
+      { k: 'kind', label: 'Type', type: 'sel', opts: [['double', 'Double-acting'], ['single', 'Single-acting, spring return']], struct: true },
+      { k: 'bore', label: 'Piston diameter', type: 'num', min: 8, max: 200, step: 1, unit: 'mm', struct: true },
+      { k: 'rod', label: 'Rod diameter', type: 'num', min: 3, max: 100, step: 1, unit: 'mm', struct: true },
+      { k: 'stroke', label: 'Stroke', type: 'num', min: 10, max: 1000, step: 10, unit: 'mm', struct: true },
+      { k: 'load', label: 'Load force (against extension)', type: 'num', min: -2000, max: 5000, step: 10, unit: 'N', live: true },
+      { k: 'x0', label: 'Starting position', type: 'num', min: 0, max: 100, step: 5, unit: '% stroke', struct: true },
+    ],
+    dflt: { name: '1A1', kind: 'double', bore: 32, rod: 12, stroke: 100, load: 0, x0: 0 },
+    ports: c => c.p.kind === 'single'
+      ? [{ id: 'A', x: -50, y: 30, d: [0, 1], lbl: 'A' }]
+      : [{ id: 'A', x: -50, y: 30, d: [0, 1], lbl: 'A' }, { id: 'B', x: 50, y: 30, d: [0, 1], lbl: 'B' }],
+    box: () => [-62, -34, 172, 32],
+    draw(c, x) {
+      const s = x.st, frac = s ? s.x / s.L : clamp(c.p.x0 / 100, 0, 1);
+      const xp = PX0 + PTRAVEL * frac;
+      let g = '';
+      if (x.sim) {
+        g += S_.rect(-59, -13, xp - 3 + 59, 26, 'fillair', `fill:${PL.pcol(x.P('A'))};opacity:.45`);
+        if (c.p.kind === 'double') g += S_.rect(xp + 3, -13, 59 - xp - 3, 26, 'fillair', `fill:${PL.pcol(x.P('B'))};opacity:.45`);
+      }
+      g += S_.rect(-60, -14, 120, 28) + S_.line(-50, 14, -50, 30, 'k', x.sim ? PL.pst(x.P('A')) : '');
+      if (c.p.kind === 'double') g += S_.line(50, 14, 50, 30, 'k', x.sim ? PL.pst(x.P('B')) : '');
+      else g += S_.spring(xp + 3, 0, 1, 57 - xp, 9);
+      g += S_.rect(xp + 3, -3, ROD, 6, 'kb') + S_.rect(xp - 3, -13, 6, 26, 'kf');
+      g += S_.line(xp + 3 + ROD, -7, xp + 3 + ROD, 7);
+      // cams of the roller valves that reference this cylinder (a distance rule, as on a real machine)
+      const labels = [{ x: -60, y: -21, t: c.p.name, cls: 'name' }];
+      if (x.circ && c.p.name) {
+        const cams = x.circ.comps.filter(v => v.type === 'valve' && hasRoller(v) && v.p.cyl === c.p.name);
+        if (cams.length) g += S_.line(PX0 + 3 + ROD, -24, PX0 + 3 + ROD + PTRAVEL, -24, 'kt');
+        for (const v of cams) {
+          const cx = PX0 + 3 + ROD + PTRAVEL * clamp(v.p.at / 100, 0, 1);
+          g += S_.line(cx, -28, cx, -20, 'cam');
+          labels.push({ x: cx, y: -31, t: v.p.name || '?', a: 'middle', cls: 'camt' });
+        }
+      }
+      if (x.sim) labels.push({ x: 0, y: 46, t: `${(s.x * 1000).toFixed(0)} mm`, a: 'middle', cls: 'val' });
+      return { svg: g, labels };
+    },
+    init(c, S) {
+      const s = S.cs(c), D = c.p.bore / 1000, d = Math.min(c.p.rod, c.p.bore - 1) / 1000;
+      s.AA = Math.PI / 4 * D * D;
+      s.AB = c.p.kind === 'double' ? Math.PI / 4 * (D * D - d * d) : 0;
+      s.L = c.p.stroke / 1000; s.x = s.L * clamp(c.p.x0 / 100, 0, 1); s.v = 0;
+      s.m = 0.5 + 2000 * s.AA;                 // moving mass [kg]
+      s.visc = 100 + 2e5 * s.AA;               // viscous friction [N·s/m]
+      s.nA = S.n(c, 'A'); s.nB = c.p.kind === 'double' ? S.n(c, 'B') : -1;
+      if (c.p.name) S.cyls[c.p.name] = s;
+    },
+    // chamber volumes and the air displaced by the moving piston
+    dyn(c, S) {
+      const s = S.cs(c);
+      S.vdyn[s.nA] += s.AA * s.x * 1000 + 0.002;
+      S.qm[s.nA] += (S.p[s.nA] + 1) * s.AA * s.v * 1000;
+      if (s.nB >= 0) { S.vdyn[s.nB] += s.AB * (s.L - s.x) * 1000 + 0.002; S.qm[s.nB] -= (S.p[s.nB] + 1) * s.AB * s.v * 1000; }
+    },
+    after(c, S, dt) {
+      const s = S.cs(c), pA = S.p[s.nA], pB = s.nB >= 0 ? S.p[s.nB] : 0;
+      const Fmax = s.AA * 6e5, Fp = (pA * s.AA - pB * s.AB) * 1e5;
+      const Fs = c.p.kind === 'single' ? Fmax * (0.08 + 0.14 * s.x / s.L) : 0;
+      const F = Fp - Fs - (+c.p.load || 0), Fc = 3 + 0.015 * Fmax;
+      let v = s.v, a = 0;
+      if (v !== 0 || Math.abs(F) > Fc) a = (F - (v !== 0 ? Math.sign(v) : Math.sign(F)) * Fc - s.visc * v) / s.m;
+      let vn = v + a * dt;
+      if (v !== 0 && Math.sign(vn) !== Math.sign(v)) vn = 0;
+      s.x += vn * dt;
+      if (s.x <= 0) { s.x = 0; if (vn < 0) vn = 0; }
+      if (s.x >= s.L) { s.x = s.L; if (vn > 0) vn = 0; }
+      s.v = vn;
+    },
+  });
+
+  /* library ---------------------------------------------------------------------------- */
+  const V = (label, p) => PL.lib('Directional valves', label, 'valve', p);
+  PL.lib('Actuators', 'Single-acting cylinder', 'cyl', { kind: 'single', bore: 25, rod: 8, stroke: 50 });
+  PL.lib('Actuators', 'Double-acting cylinder', 'cyl', { kind: 'double' });
+  V('3/2 pushbutton, NC', { ways: '32nc', L: 'push', R: 'spring' });
+  V('3/2 pushbutton, NO', { ways: '32no', L: 'push', R: 'spring' });
+  V('3/2 lever with detent', { ways: '32nc', L: 'lever', R: 'spring' });
+  V('3/2 roller lever', { ways: '32nc', L: 'roller', R: 'spring' });
+  V('3/2 idle-return roller', { ways: '32nc', L: 'idler', R: 'spring', at: 95 });
+  V('3/2 air-piloted, NC', { ways: '32nc', L: 'pilot', R: 'spring' });
+  V('3/2 air-piloted, NO', { ways: '32no', L: 'pilot', R: 'spring' });
+  V('5/2 pushbutton', { ways: '52', L: 'push', R: 'spring' });
+  V('5/2 lever with detent', { ways: '52', L: 'lever', R: 'spring' });
+  V('5/2 air-piloted', { ways: '52', L: 'pilot', R: 'spring' });
+  V('5/2 impulse (memory)', { ways: '52', L: 'pilot', R: 'pilot' });
+  V('5/3 air-piloted, closed centre', { ways: '53c', L: 'pilot', R: 'pilot' });
+  V('5/3 lever, exhausted centre', { ways: '53e', L: 'lever', R: 'lever' });
+  V('2/2 pushbutton, NC', { ways: '22nc', L: 'push', R: 'spring' });
+  PL.lib('Directional valves', 'Time delay, NC', 'timer', { ways: '32nc' });
+  PL.lib('Directional valves', 'Time delay, NO', 'timer', { ways: '32no' });
+})();
+
+// ---- sim.js
+'use strict';
+/* PneuLab simulation engine.
+   The circuit is reduced to a lumped pneumatic network:
+   - every set of ports joined by lines is one node ("net") with a volume,
+   - atmosphere and pressure sources are fixed-pressure nodes,
+   - component internals add conductances between nodes (valves, throttles, check valves...),
+   - cylinders add chamber volume and the air displaced by the moving piston.
+   Each time step solves V·dp/dt = Σ g·Δp − (p+1)·dV/dt implicitly (Gauss-Seidel),
+   then moves the pistons with the new pressures. */
+(function () {
+  const DT = 0.0005;          // physics step [s]
+  const ITER = 8;
+
+  class Sim {
+    constructor(circ) {
+      this.circ = circ;
+      this.t = 0;
+      this.state = {};
+      this.cyls = {};
+      this.build();
+    }
+    key(cid, pid) { return cid + ':' + pid; }
+
+    build() {
+      const C = this.circ, parent = {}, find = k => { while (parent[k] !== k) { parent[k] = parent[parent[k]]; k = parent[k]; } return k; };
+      const union = (a, b) => { a = find(a); b = find(b); if (a !== b) parent[a] = b; };
+      const portsOf = {};
+      for (const c of C.comps) {
+        portsOf[c.id] = PL.ports(c);
+        for (const p of portsOf[c.id]) parent[this.key(c.id, p.id)] = this.key(c.id, p.id);
+      }
+      const tubeCount = {};
+      for (const t of C.tubes) {
+        const a = this.key(t.a.c, t.a.p), b = this.key(t.b.c, t.b.p);
+        if (parent[a] === undefined || parent[b] === undefined) continue;
+        union(a, b);
+        tubeCount[a] = (tubeCount[a] || 0) + 1; tubeCount[b] = (tubeCount[b] || 0) + 1;
+      }
+      const idx = {}; let n = 0;
+      this.netOf = {};
+      const nPorts = [], nTubes = [];
+      for (const k in parent) {
+        const r = find(k);
+        if (idx[r] === undefined) { idx[r] = n++; nPorts.push(0); nTubes.push(0); }
+        this.netOf[k] = idx[r];
+        nPorts[idx[r]]++; nTubes[idx[r]] += tubeCount[k] || 0;
+      }
+      this.N = n;
+      this.vbase = new Float64Array(n);
+      this.open = new Uint8Array(n);
+      for (let i = 0; i < n; i++) {
+        this.vbase[i] = 0.001 * nPorts[i] + 0.0015 * nTubes[i];   // ports and tubing [L]
+        this.open[i] = nPorts[i] === 1 && nTubes[i] === 0 ? 1 : 0;   // nothing attached: open to air
+      }
+      this.junctionOnly = new Uint8Array(n);
+      this.fixedVals = [0];      // node N = atmosphere
+      this.ATM = n;
+      this.p = new Float64Array(n + 64);
+      this.vdyn = new Float64Array(n);
+      this.qm = new Float64Array(n);
+      this.portsOf = portsOf;
+      for (const c of C.comps) { const d = PL.DEFS[c.type]; if (d.init) d.init(c, this); }
+      this.syncFixed();
+    }
+    // --- API used by component models ----------------------------------------------------
+    cs(c) { return this.state[c.id] || (this.state[c.id] = {}); }
+    n(c, pid) { const v = this.netOf[this.key(c.id, pid)]; return v === undefined ? this.ATM : v; }
+    fixed(p) { this.fixedVals.push(p); this.syncFixed(); return this.N + this.fixedVals.length - 1; }
+    setFixed(i, p) { this.fixedVals[i - this.N] = p; this.p[i] = p; }
+    syncFixed() { for (let i = 0; i < this.fixedVals.length; i++) this.p[this.N + i] = this.fixedVals[i]; }
+    addVol(net, v) { if (net < this.N) this.vbase[net] += v; }
+    cam(name, at, dir) {
+      const s = this.cyls[name];
+      if (!s) return false;
+      const pos = s.x / s.L * 100, tol = Math.max(0.5, 200 / (s.L * 1000));   // ±2 mm
+      if (Math.abs(pos - at) > tol) return false;
+      if (dir === '+') return s.v > 1e-4;
+      if (dir === '-') return s.v < -1e-4;
+      return true;
+    }
+    pressureAt(cid, pid) { const v = this.netOf[this.key(cid, pid)]; return v === undefined ? 0 : this.p[v]; }
+    isOpen(cid, pid) { const v = this.netOf[this.key(cid, pid)]; return v !== undefined && this.open[v] === 1; }
+
+    // --- one physics step -----------------------------------------------------------------
+    step(dt = DT) {
+      const C = this.circ, N = this.N, p = this.p;
+      const comps = C.comps;
+      for (const c of comps) { const d = PL.DEFS[c.type]; if (d.step) d.step(c, this, dt); }
+      this.vdyn.fill(0); this.qm.fill(0);
+      for (const c of comps) { const d = PL.DEFS[c.type]; if (d.dyn) d.dyn(c, this); }
+      // collect conductances
+      const ea = [], eb = [], eg = [], eo = [], ec = [];
+      const E = {
+        add(a, b, g) { if (g > 0 && a !== b) { ea.push(a); eb.push(b); eg.push(g); eo.push(0); ec.push(0); } },
+        one(a, b, g, crack = 0.02) { if (g > 0 && a !== b) { ea.push(a); eb.push(b); eg.push(g); eo.push(1); ec.push(crack); } },
+      };
+      for (let i = 0; i < N; i++) if (this.open[i]) E.add(i, this.ATM, PL.gOpen);
+      for (const c of comps) { const d = PL.DEFS[c.type]; if (d.edges) d.edges(c, this, E); }
+      // adjacency
+      const adj = this.adj || (this.adj = []);
+      for (let i = 0; i < N; i++) (adj[i] || (adj[i] = [])).length = 0;
+      for (let k = 0; k < ea.length; k++) { if (ea[k] < N) adj[ea[k]].push(k); if (eb[k] < N) adj[eb[k]].push(k); }
+      // implicit pressure update
+      const p0 = this.p0 || (this.p0 = new Float64Array(p.length));
+      p0.set(p);
+      const cap = new Float64Array(N);
+      for (let i = 0; i < N; i++) cap[i] = (this.vbase[i] + this.vdyn[i]) / dt;
+      for (let it = 0; it < ITER; it++) {
+        for (let i = 0; i < N; i++) {
+          let num = cap[i] * p0[i] - this.qm[i], den = cap[i];
+          const L = adj[i];
+          for (let j = 0; j < L.length; j++) {
+            const k = L[j], o = ea[k] === i ? eb[k] : ea[k];
+            if (eo[k]) {      // check valve: conducts only from ea to eb
+              const from = ea[k], to = eb[k];
+              if (!(p[from] > p[to] + ec[k])) continue;
+            }
+            num += eg[k] * p[o]; den += eg[k];
+          }
+          let v = num / den;
+          if (v < -0.95) v = -0.95;
+          p[i] = v;
+        }
+      }
+      for (const c of comps) { const d = PL.DEFS[c.type]; if (d.after) d.after(c, this, dt); }
+      this.t += dt;
+    }
+    // advance by `span` seconds of simulated time
+    run(span) {
+      const n = Math.max(1, Math.round(span / DT));
+      for (let i = 0; i < n; i++) this.step(DT);
+    }
+  }
+  PL.Sim = Sim;
+  PL.DT = DT;
+})();
+
+// ---- render.js
+'use strict';
+/* Drawing of the sheet: line routing, components, labels, ports, and the state diagram. */
+(function () {
+  const S_ = PL.S;
+  const SNAP = PL.snap = v => Math.round(v / PL.G) * PL.G;
+
+  function autoDir(a, b) {
+    const dx = b.x - a.x, dy = b.y - a.y;
+    return Math.abs(dx) >= Math.abs(dy) ? [Math.sign(dx) || 1, 0] : [0, Math.sign(dy) || 1];
+  }
+  function simplify(p) {
+    let out = p.slice(), changed = true;
+    while (changed) {
+      changed = false;
+      for (let i = 1; i < out.length; i++) if (out[i][0] === out[i - 1][0] && out[i][1] === out[i - 1][1]) { out.splice(i, 1); changed = true; break; }
+      if (changed) continue;
+      for (let i = 1; i < out.length - 1; i++) {
+        const a = out[i - 1], b = out[i], c = out[i + 1];
+        if ((a[0] === b[0] && b[0] === c[0]) || (a[1] === b[1] && b[1] === c[1])) { out.splice(i, 1); changed = true; break; }
+      }
+    }
+    return out;
+  }
+  // orthogonal route between two ports; `mid` moves the middle segment of a Z-shaped route
+  PL.route = function (A, B, mid) {
+    const da = A.d || autoDir(A, B), db = B.d || autoDir(B, A);
+    const sa = A.d ? 10 : 0, sb = B.d ? 10 : 0;
+    const a1 = [A.x + da[0] * sa, A.y + da[1] * sa], b1 = [B.x + db[0] * sb, B.y + db[1] * sb];
+    const pts = [[A.x, A.y], a1];
+    const av = da[1] !== 0, bv = db[1] !== 0;
+    let kind = null;
+    if (av && bv) {
+      const m = mid != null ? mid : da[1] === db[1] ? (da[1] < 0 ? Math.min(a1[1], b1[1]) : Math.max(a1[1], b1[1])) : SNAP((a1[1] + b1[1]) / 2);
+      pts.push([a1[0], m], [b1[0], m]); kind = 'h';
+    } else if (!av && !bv) {
+      const m = mid != null ? mid : da[0] === db[0] ? (da[0] < 0 ? Math.min(a1[0], b1[0]) : Math.max(a1[0], b1[0])) : SNAP((a1[0] + b1[0]) / 2);
+      pts.push([m, a1[1]], [m, b1[1]]); kind = 'v';
+    } else if (av) pts.push([a1[0], b1[1]]);
+    else pts.push([b1[0], a1[1]]);
+    pts.push(b1, [B.x, B.y]);
+    return { pts: simplify(pts), kind };
+  };
+
+  const fakeCtx = { sim: false, P: () => null, open: () => false, st: null, circ: null };
+  PL.icon = function (type, preset) {
+    const d = PL.DEFS[type], c = PL.newComp(type, 0, 0, preset);
+    const r = d.draw(c, fakeCtx), b = d.box(c), pad = 6;
+    let lab = '';
+    for (const L of r.labels || []) if (L.cls === 'txt') lab += `<text x="${L.x}" y="${L.y}" class="txt">${esc(L.t)}</text>`;
+    let ex = '';
+    for (const p of d.ports(c)) if (p.exh) ex += S_.tri(p.x + p.d[0] * 8, p.y + p.d[1] * 8, p.d[0], p.d[1], 8, 'kb');
+    return `<svg viewBox="${b[0] - pad} ${b[1] - pad} ${b[2] - b[0] + 2 * pad} ${b[3] - b[1] + 2 * pad}" aria-hidden="true">${r.svg}${ex}${lab}</svg>`;
+  };
+  const esc = PL.esc = s => String(s).replace(/[&<>"]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]));
+
+  // world-space bounding box of a component
+  PL.compBox = c => {
+    const b = PL.DEFS[c.type].box(c), pts = [PL.xf(c, b[0], b[1]), PL.xf(c, b[2], b[1]), PL.xf(c, b[0], b[3]), PL.xf(c, b[2], b[3])];
+    return [Math.min(...pts.map(p => p[0])), Math.min(...pts.map(p => p[1])), Math.max(...pts.map(p => p[0])), Math.max(...pts.map(p => p[1]))];
+  };
+
+  PL.render = function (app) {
+    const C = app.circ, sim = app.sim, on = !!sim, byId = {};
+    for (const c of C.comps) byId[c.id] = c;
+    const tubesAt = {};
+    for (const t of C.tubes) for (const e of [t.a, t.b]) { const k = e.c + ':' + e.p; tubesAt[k] = (tubesAt[k] || 0) + 1; }
+    // lines
+    let th = '';
+    for (const t of C.tubes) {
+      const ca = byId[t.a.c], cb = byId[t.b.c];
+      if (!ca || !cb) continue;
+      const A = PL.portWorld(ca, t.a.p), B = PL.portWorld(cb, t.b.p);
+      if (!A || !B) continue;
+      const r = t._r = PL.route(A, B, t.mid);
+      const d = 'M' + r.pts.map(p => p[0] + ',' + p[1]).join('L');
+      const ctl = A.def.pilot || B.def.pilot || t.ctl;
+      const sel = app.sel && app.sel.kind === 'tube' && app.sel.id === t.id;
+      let st = '';
+      if (on && !sel) { const p = sim.pressureAt(t.a.c, t.a.p); st = ` style="stroke:${PL.pcol(p)};stroke-width:${p > 0.15 ? 2.6 : 1.6}"`; }
+      th += `<path class="tube${ctl ? ' ctl' : ''}${sel ? ' sel' : ''}" d="${d}"${st}/><path class="tubehit" data-tube="${t.id}" d="${d}"/>`;
+    }
+    // components
+    let ch = '', lh = '', ph = '';
+    for (const c of C.comps) {
+      const d = PL.DEFS[c.type];
+      const ctx = { sim: on, P: pid => (on ? sim.pressureAt(c.id, pid) : null), st: on ? sim.state[c.id] : null, circ: C };
+      const r = d.draw(c, ctx), b = d.box(c);
+      ch += `<g data-comp="${c.id}" transform="translate(${c.x},${c.y}) rotate(${c.rot}) scale(${c.flip ? -1 : 1},1)">` +
+        `<rect class="hit" x="${b[0]}" y="${b[1]}" width="${b[2] - b[0]}" height="${b[3] - b[1]}"/>${r.svg}</g>`;
+      const ux = PL.xd(c, [1, 0]);
+      for (const L of r.labels || []) {
+        if (L.t === '' || L.t == null) continue;
+        const [X, Y] = PL.xf(c, L.x, L.y);
+        let a = L.a || 'start';
+        if (ux[0] === -1 && a !== 'middle') a = a === 'start' ? 'end' : 'start';
+        if (ux[0] === 0 && L.cls !== 'txt') a = 'middle';
+        const sz = L.size ? ` style="font-size:${L.size}px"` : '';
+        lh += `<text x="${X}" y="${Y}" text-anchor="${a}" class="${L.cls || 'lbl'}"${sz}>${esc(L.t)}</text>`;
+      }
+      for (const p of d.ports(c)) {
+        const [X, Y] = PL.xf(c, p.x, p.y), dd = PL.xd(c, p.d), n = tubesAt[c.id + ':' + p.id] || 0;
+        if (p.lbl && c.type !== 'junction') {
+          if (dd[1] !== 0) lh += `<text x="${X + 3}" y="${Y - dd[1] * 6 + 3}" class="pnum">${p.lbl}</text>`;
+          else lh += `<text x="${X - dd[0] * 2}" y="${Y - 4}" text-anchor="${dd[0] > 0 ? 'start' : 'end'}" class="pnum">${p.lbl}</text>`;
+        }
+        if (!n && p.exh) ph += S_.tri(X + dd[0] * 8, Y + dd[1] * 8, dd[0], dd[1], 8, 'kb');
+        if (n >= 2 && c.type !== 'junction') ph += S_.circ(X, Y, 2.6, 'dot');
+        if (!on && !n && !p.exh) ph += `<circle class="port" cx="${X}" cy="${Y}" r="3"/>`;
+        if (on && !n && !p.exh && !p.pilot && c.type !== 'junction' && sim.pressureAt(c.id, p.id) > 0.2) ph += `<circle class="leak" cx="${X}" cy="${Y}" r="7"/>`;
+        if (!on) ph += `<circle class="port-hit" data-port="${c.id}|${p.id}" cx="${X}" cy="${Y}" r="7" fill="transparent"/>`;
+      }
+    }
+    // selection
+    let sh = '';
+    if (app.sel && app.sel.kind === 'comp' && byId[app.sel.id]) {
+      const bb = PL.compBox(byId[app.sel.id]);
+      sh = `<rect class="selbox" x="${bb[0] - 4}" y="${bb[1] - 4}" width="${bb[2] - bb[0] + 8}" height="${bb[3] - bb[1] + 8}"/>`;
+    }
+    app.el.tubes.innerHTML = th;
+    app.el.comps.innerHTML = ch + `<g pointer-events="none">${lh}</g>` + ph;
+    app.el.over.innerHTML = sh + (app.overlay || '');
+  };
+
+  /* state diagram ------------------------------------------------------------------------- */
+  PL.drawChart = function (cv, hist) {
+    const dpr = window.devicePixelRatio || 1, W = cv.clientWidth, H = cv.clientHeight;
+    if (!W || !H) return;
+    if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); }
+    const g = cv.getContext('2d'), cs = getComputedStyle(document.documentElement);
+    const col = n => cs.getPropertyValue(n).trim();
+    g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    g.clearRect(0, 0, W, H);
+    const ink = col('--ink'), muted = col('--muted'), line = col('--line'), hi = col('--p-hi'), sel = col('--sel');
+    g.font = '11px ' + col('--font-mono');
+    if (!hist || !hist.rows.length) {
+      g.fillStyle = muted; g.fillText('Start the simulation to record the cylinder movements and valve positions here.', 8, 20);
+      return;
+    }
+    const LG = 64, top = 4, bot = 16, n = hist.rows.length, rh = (H - top - bot) / n;
+    const tEnd = Math.max(hist.t[hist.t.length - 1] || 0, 10), tStart = tEnd - 10;
+    const X = t => LG + (t - tStart) / 10 * (W - LG - 8);
+    g.strokeStyle = line; g.lineWidth = 1; g.fillStyle = muted;
+    for (let s = Math.ceil(tStart); s <= tEnd; s++) {
+      const x = Math.round(X(s)) + 0.5;
+      g.beginPath(); g.moveTo(x, top); g.lineTo(x, H - bot); g.stroke();
+      g.fillText(s + ' s', x - 8, H - 3);
+    }
+    let i0 = 0;
+    while (i0 < hist.t.length && hist.t[i0] < tStart) i0++;
+    hist.rows.forEach((r, k) => {
+      const y0 = top + k * rh, yb = y0 + rh - 4, yt = y0 + 5;
+      g.strokeStyle = line; g.beginPath(); g.moveTo(LG, yb + 0.5); g.lineTo(W - 8, yb + 0.5); g.stroke();
+      g.fillStyle = ink; g.fillText(r.name, 6, y0 + rh / 2 + 4);
+      g.strokeStyle = r.kind === 'cyl' ? hi : sel; g.lineWidth = r.kind === 'cyl' ? 2 : 1.6;
+      g.beginPath();
+      for (let i = Math.max(0, i0 - 1); i < hist.t.length; i++) {
+        const x = Math.max(LG, X(hist.t[i])), y = yb - (yb - yt) * r.v[i];
+        if (i === Math.max(0, i0 - 1)) g.moveTo(x, y); else g.lineTo(x, y);
+      }
+      g.stroke(); g.lineWidth = 1;
+    });
+  };
+})();
+
+// ---- cascade.js
+'use strict';
+/* Sequence tools: parsing, signal-overlap analysis, cascade grouping, and a circuit generator
+   that draws a complete cascade (or plain limit-valve) control for 1–4 cylinders. */
+(function () {
+  const C = PL.cascade = {};
+  const ROMAN = C.ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI'];
+
+  // "A+ B+ B- A-" → { moves:[{c:'A',d:'+'},…], cyls:['A','B'] } or { error }
+  C.parse = function (str) {
+    const s = String(str || '').toUpperCase().replace(/[−–—]/g, '-');
+    const moves = [];
+    const rest = s.replace(/([A-D])\s*([+-])/g, (m, c, d) => { moves.push({ c, d }); return ' '; });
+    if (rest.replace(/[\s,;/|]/g, '')) return { error: 'Write each step as a cylinder letter A to D followed by + or −, for example A+ B+ B− A−.' };
+    if (!moves.length) return { error: 'Type a sequence such as A+ B+ B− A−.' };
+    const cyls = [...new Set(moves.map(m => m.c))].sort();
+    for (const c of cyls) {
+      const ms = moves.filter(m => m.c === c).map(m => m.d).join('');
+      if (ms !== '+-') return { error: `Cylinder ${c} must extend once and retract once per cycle (${c}+ before ${c}−). All cylinders start retracted.` };
+    }
+    if (cyls.join('') !== 'ABCD'.slice(0, cyls.length)) return { error: 'Name the cylinders A, B, C, D in order without gaps.' };
+    return { moves, cyls };
+  };
+  C.str = m => m.c + (m.d === '+' ? '+' : '−');
+  const cylIdx = c => c.charCodeAt(0) - 65;
+  // the limit valve that confirms a movement has finished
+  C.sensor = m => ({ c: m.c, at: m.d === '+' ? 100 : 0, name: `${cylIdx(m.c) + 1}S${m.d === '+' ? 2 : 1}`, label: m.c.toLowerCase() + (m.d === '+' ? '1' : '0') });
+
+  // greedy grouping: start a new group whenever a cylinder letter would repeat
+  C.group = function (moves) {
+    const groups = [];
+    let cur = [], seen = new Set();
+    moves.forEach((m, i) => {
+      if (seen.has(m.c)) { groups.push(cur); cur = []; seen = new Set(); }
+      cur.push(i); seen.add(m.c);
+    });
+    groups.push(cur);
+    return groups;
+  };
+
+  // who triggers each movement in a cascade, and which sensor switches the groups
+  C.plan = function (moves) {
+    const groups = C.group(moves), gOf = [];
+    groups.forEach((g, k) => g.forEach(i => { gOf[i] = k; }));
+    const n = groups.length;
+    const steps = moves.map((m, i) => {
+      const g = gOf[i], first = groups[g][0] === i;
+      return { i, m, g, first, by: first ? { line: g } : { sensor: C.sensor(moves[i - 1]), line: g } };
+    });
+    const switches = groups.map((g, k) => ({ from: k, to: (k + 1) % n, sensor: C.sensor(moves[g[g.length - 1]]), start: k === n - 1 }));
+    return { groups, n, valves: n - 1, steps, switches, gOf };
+  };
+
+  // Plain limit-valve control: each movement is started by the sensor of the previous one.
+  // Returns the first step where the opposite pilot of the same power valve is still pressurised.
+  C.overlap = function (moves) {
+    const pos = {};
+    for (const m of moves) pos[m.c] = 0;
+    const trig = i => C.sensor(moves[(i - 1 + moves.length) % moves.length]);
+    const active = s => (s.at === 100 ? pos[s.c] === 1 : pos[s.c] === 0);
+    const out = [];
+    moves.forEach((m, i) => {
+      const j = moves.findIndex((q, k) => k !== i && q.c === m.c);
+      const s = trig(j);
+      if (active(s)) out.push({ step: i, move: m, blocker: s, opposite: moves[j] });
+      pos[m.c] = m.d === '+' ? 1 : 0;
+    });
+    return out;
+  };
+
+  /* ---- circuit generator ------------------------------------------------------------------
+     Layout (top to bottom): cylinders, power valves (each with its own supply symbol), two rows
+     of limit valves, the group lines, and the cascade block (memory valves in a staircase).
+     A limit valve always sits directly under the pilot port it drives, so every signal line is
+     a straight vertical run. */
+  C.build = function (moves, opt = {}) {
+    const naive = opt.mode === 'naive';
+    const P = C.plan(moves), cyls = [...new Set(moves.map(m => m.c))].sort();
+    const n = naive ? 1 : P.n, V = naive ? 0 : n - 1;
+    const comps = [], tubes = [];
+    let k = 0;
+    const add = (type, x, y, p = {}, rot = 0) => { const c = PL.newComp(type, x, y, p); c.id = 'c' + (++k); c.rot = rot; comps.push(c); return c; };
+    const tube = (a, pa, b, pb) => tubes.push({ id: 't' + (tubes.length + 1), a: { c: a.id, p: pa }, b: { c: b.id, p: pb } });
+    const roller = (s, rot) => add('valve', 0, 0, { name: s.name, ways: '32nc', L: 'roller', R: 'spring', cyl: s.c ? `${cylIdx(s.c) + 1}A1` : '', at: s.at }, rot);
+    const place = (c, x, y) => { c.x = x; c.y = y; return c; };
+
+    const yG = g => 510 + 40 * g;
+    const lineJ = cyls.length ? [] : [];
+    for (let g = 0; g < n; g++) lineJ.push([]);
+    const J = (g, x) => { const j = add('junction', x, yG(g)); lineJ[g].push(j); return j; };
+
+    // cascade block geometry
+    const xs = [], ys = [];
+    const y1 = yG(n - 1) + 170;
+    for (let i = 1; i <= V; i++) { xs[i] = (V - i) * 220; ys[i] = y1 + (i - 1) * 100; }
+    const x1 = V ? xs[1] : 0;
+    // the cascade block sits below the group lines, so it may share columns with the limit valves above;
+    // the offset keeps its risers clear of the main section's junctions
+    const X0 = naive ? 200 : x1 + 200;               // first cylinder column
+    const xc = c => X0 + cylIdx(c) * 320;
+
+    // cylinders and power valves
+    const cyl = {}, pv = {};
+    for (const c of cyls) {
+      const i = cylIdx(c) + 1, x = xc(c);
+      cyl[c] = add('cyl', x, 40, { name: `${i}A1` });
+      pv[c] = add('valve', x, 170, { name: `${i}V1`, ways: '52', L: 'pilot', R: 'pilot', init: 'R' });
+      const s = add('supply', x, 250);
+      tube(pv[c], '4', cyl[c], 'A'); tube(pv[c], '2', cyl[c], 'B'); tube(s, '1', pv[c], '1');
+    }
+    // one pilot slot per movement: extend (14) on the left, retract (12) on the right
+    P.steps.forEach(st => {
+      const { m, g } = st, x = xc(m.c), plus = m.d === '+';
+      const jx = plus ? x - 100 : x + 100, pin = plus ? '14' : '12', lg = naive ? 0 : g;
+      if (!naive && st.first) { tube(J(lg, jx), '1', pv[m.c], pin); return; }
+      const s = naive ? C.sensor(moves[(st.i - 1 + moves.length) % moves.length]) : st.by.sensor;
+      const lv = place(roller(s), plus ? x - 90 : x + 110, plus ? 330 : 420);
+      tube(lv, '2', pv[m.c], pin);
+      if (naive && st.i === 0) {       // start button in series with the last sensor
+        const sb = add('valve', x - 90, 420, { name: '0S1', ways: '32nc', L: 'push', R: 'spring' });
+        tube(sb, '2', lv, '1'); tube(J(0, jx), '1', sb, '1');
+      } else tube(J(lg, jx), '1', lv, '1');
+    });
+
+    if (naive) {
+      const s = add('supply', 40, yG(0) + 40);
+      lineJ[0].push(s);
+    } else {
+      // memory valves M1..MV: port 2 = "up" (feeds the valve above, or line I), port 4 = own group line
+      const M = [];
+      for (let i = 1; i <= V; i++) M[i] = add('valve', xs[i], ys[i], { name: `0V${i}`, ways: '52', L: 'pilot', R: 'pilot', init: i === V ? 'L' : 'R' });
+      for (let i = 1; i <= V; i++) {
+        tube(M[i], '4', J(i, xs[i] - 10), '1');
+        if (i === 1) tube(M[1], '2', J(0, xs[1] + 10), '1'); else tube(M[i], '2', M[i - 1], '1');
+        // the sensor that ends group i switches this valve to group i+1
+        const sw = P.switches[i - 1];
+        const lv = place(roller(sw.sensor, 180), xs[i] - 110, ys[i] - 100);
+        tube(J(i - 1, xs[i] - 100), '1', lv, '1'); tube(lv, '2', M[i], '14');
+      }
+      const main = add('supply', xs[V], ys[V] + 150);
+      tube(main, '1', M[V], '1');
+      // the last group's sensor in series with Start resets every memory valve → line I
+      const last = P.switches[n - 1];
+      const lvn = place(roller(last.sensor, 180), x1 + 260, y1 - 100);
+      const sb = add('valve', x1 + 260, y1 + 30, { name: '0S1', ways: '32nc', L: 'push', R: 'spring' }, 180);
+      tube(J(n - 1, x1 + 270), '1', lvn, '1'); tube(lvn, '2', sb, '1');
+      const yBus = ys[V] + 80;
+      let prev = sb, prevPort = '2';
+      for (let i = 1; i <= V; i++) {
+        const j = add('junction', xs[i] + 100, yBus);
+        tube(prev, prevPort, j, '1'); tube(j, '1', M[i], '12');
+        prev = j; prevPort = '1';
+      }
+      add('text', x1 + 360, y1 + 36, { t: 'Start', size: 13 });
+    }
+    // group lines: chain the junctions on each line from left to right, then label them
+    lineJ.forEach((js, g) => {
+      js.sort((a, b) => a.x - b.x);
+      for (let i = 1; i < js.length; i++) tube(js[i - 1], js[i].type === 'supply' ? '1' : '1', js[i], '1');
+      const x = Math.min(...js.map(j => j.x));
+      if (!naive) add('text', x - 70, yG(g) + 5, { t: 'Line ' + ROMAN[g], size: 13 });
+    });
+    return { v: 1, title: (naive ? 'Limit valves only: ' : 'Cascade: ') + moves.map(C.str).join(' '), comps, tubes };
+  };
+
+  // Headless test: press Start once and report the order in which movements happen.
+  C.verify = function (circ, maxT = 12) {
+    const S = new PL.Sim(circ);
+    const cy = circ.comps.filter(c => c.type === 'cyl'), sb = circ.comps.find(c => c.p.name === '0S1');
+    S.run(0.4);
+    const st = PL.DEFS.valve;
+    st.press(sb, S.cs(sb), 1000, true); st.press(sb, S.cs(sb), -1000, true);
+    const log = [], state = {};
+    cy.forEach(c => { state[c.p.name] = 0; });
+    let t = 0, lastChange = 0;
+    while (t < maxT) {
+      S.run(0.01); t += 0.01;
+      if (t > 0.3) st.press(sb, S.cs(sb), 0, false);
+      for (const c of cy) {
+        const f = S.cs(c).x / S.cs(c).L, was = state[c.p.name];
+        if (was === 0 && f > 0.97) { state[c.p.name] = 1; log.push(String.fromCharCode(64 + parseInt(c.p.name)) + '+'); }
+        if (was === 1 && f < 0.03) { state[c.p.name] = 0; log.push(String.fromCharCode(64 + parseInt(c.p.name)) + '-'); }
+        if (Math.abs(S.cs(c).v) > 1e-4) lastChange = t;
+      }
+      // finished (or stuck) once nothing has moved for a second
+      if (log.length && t - lastChange > 1) break;
+    }
+    return { log, t: lastChange, done: Object.values(state).every(v => v === 0) };
+  };
+})();
+
+// ---- player.js
+'use strict';
+/* Lesson figures: a live circuit player and animated machine scenes driven by cylinder positions.
+   Animation runs on setInterval (not requestAnimationFrame) so figures keep working in any tab. */
+(function () {
+  const esc = PL.esc;
+
+  /* ---------- machine scenes (side views, 320 × 230) ---------- */
+  // cylinder at (x,y) pointing along angle ang (0 = right, 90 = down), body length L, stroke S, position f
+  function mcyl(x, y, ang, L, S, f, w = 22) {
+    const ext = 14 + S * f;
+    const r = ang * Math.PI / 180, tip = [x + Math.cos(r) * (L + ext), y + Math.sin(r) * (L + ext)];
+    const px = 4 + (L - 10) * f;
+    const svg = `<g transform="translate(${x},${y}) rotate(${ang})">` +
+      `<rect class="m-body" x="0" y="${-w / 2}" width="${L}" height="${w}" rx="2"/>` +
+      `<rect class="m-air" x="2" y="${-w / 2 + 2}" width="${Math.max(0, px - 2)}" height="${w - 4}"/>` +
+      `<rect class="m-rod" x="${px}" y="-3" width="${L - px + ext}" height="6"/>` +
+      `<rect class="m-steel" x="${px}" y="${-w / 2 + 2}" width="5" height="${w - 4}"/></g>`;
+    return { svg, tip };
+  }
+  const lab = (x, y, t, s) => `<text class="m-lab" x="${x}" y="${y}">${t}</text>` + (s ? `<text class="m-sub" x="${x}" y="${y + 14}">${s}</text>` : '');
+  const ground = (x1, x2, y) => `<line class="m-floor" x1="${x1}" y1="${y}" x2="${x2}" y2="${y}"/>` +
+    Array.from({ length: Math.floor((x2 - x1) / 12) }, (_, i) => `<line class="m-hatch" x1="${x1 + i * 12}" y1="${y}" x2="${x1 + i * 12 - 7}" y2="${y + 7}"/>`).join('');
+
+  const M = PL.MACHINES = {
+    bending: {
+      title: 'Bending machine', seq: 'A+ B+ B- A-',
+      draw(p) {
+        const A = p.A || 0, B = p.B || 0;
+        let s = ground(20, 300, 214);
+        s += `<rect class="m-frame" x="40" y="150" width="178" height="18"/><rect class="m-frame" x="50" y="168" width="14" height="46"/><rect class="m-frame" x="196" y="168" width="14" height="46"/>`;
+        s += `<rect class="m-frame" x="128" y="8" width="46" height="10"/>`;
+        const a = mcyl(151, 18, 90, 64, 40, A, 24);
+        s += a.svg + `<rect class="m-steel" x="128" y="${a.tip[1]}" width="46" height="10"/>`;
+        s += `<rect class="m-sheet" x="62" y="144" width="156" height="6"/>`;
+        s += `<g transform="rotate(${-90 * Math.min(1, B * 1.05)} 218 147)"><rect class="m-sheet" x="218" y="144" width="54" height="6"/></g>`;
+        const b = mcyl(262, 214, -90, 40, 36, B, 22);
+        s += b.svg + `<rect class="m-steel" x="248" y="${b.tip[1] - 8}" width="28" height="8"/>`;
+        s += lab(186, 30, 'A · clamp') + lab(230, 120, 'B · bend');
+        return s;
+      },
+    },
+    lift: {
+      title: 'Lifting and transfer unit', seq: 'A+ B+ B- A-',
+      st: null,
+      draw(p, st) {
+        const A = p.A || 0, B = p.B || 0;
+        if (A < 0.05 && B < 0.05) st.pushed = 0;
+        if (A > 0.9) st.pushed = Math.max(st.pushed || 0, B);
+        let s = ground(10, 310, 218);
+        s += `<rect class="m-frame" x="10" y="196" width="80" height="10"/><rect class="m-frame" x="190" y="96" width="120" height="10"/><rect class="m-frame" x="270" y="106" width="12" height="112"/>`;
+        const plat = 196 - 100 * A;
+        const a = mcyl(140, 218, -90, 0.1, 100, A, 18);
+        s += `<rect class="m-rod" x="137" y="${plat}" width="6" height="${218 - plat}"/>`;
+        s += `<rect class="m-steel" x="96" y="${plat}" width="90" height="10"/>`;
+        const b = mcyl(24, 66, 0, 52, 110, B, 20);
+        s += b.svg + `<rect class="m-steel" x="${b.tip[0]}" y="52" width="8" height="30"/>`;
+        const pushed = st.pushed || 0, bx = 112 + 110 * pushed, by = pushed > 0.95 ? 66 : plat - 30;
+        s += `<rect class="m-work" x="${bx}" y="${by}" width="44" height="30" rx="2"/>`;
+        s += lab(20, 30, 'B · transfer') + lab(150, 238, 'A · lift');
+        return s;
+      },
+    },
+    door: {
+      title: 'Bus door', seq: 'A+ A-',
+      draw(p) {
+        const A = p.A || 0;
+        let s = `<rect class="m-frame" x="20" y="20" width="280" height="14"/><rect class="m-frame" x="20" y="34" width="14" height="180"/><rect class="m-frame" x="286" y="34" width="14" height="180"/>`;
+        s += ground(10, 310, 214);
+        const w = 124, open = 108 * A;
+        s += `<rect class="m-body" x="${36 - open * 0.15}" y="38" width="${w - open}" height="170"/><rect class="m-body" x="${160 + open}" y="38" width="${w - open}" height="170"/>`;
+        s += `<rect class="m-sheet" x="${54 - open * 0.15}" y="60" width="${Math.max(0, w - 36 - open)}" height="70" opacity=".6"/><rect class="m-sheet" x="${178 + open}" y="60" width="${Math.max(0, w - 36 - open)}" height="70" opacity=".6"/>`;
+        s += lab(110, 236, 'A · door drive');
+        return s;
+      },
+    },
+    press: {
+      title: 'Stamping press', seq: 'A+ A-',
+      draw(p) {
+        const A = p.A || 0;
+        let s = ground(20, 300, 214);
+        s += `<rect class="m-frame" x="70" y="10" width="180" height="16"/><rect class="m-frame" x="70" y="26" width="16" height="188"/><rect class="m-frame" x="234" y="26" width="16" height="188"/><rect class="m-frame" x="86" y="176" width="148" height="20"/>`;
+        const a = mcyl(160, 26, 90, 66, 56, A, 30);
+        s += a.svg + `<rect class="m-steel" x="138" y="${a.tip[1]}" width="44" height="14"/>`;
+        s += `<rect class="m-work" x="126" y="166" width="68" height="10"/>`;
+        s += lab(190, 60, 'A · punch');
+        return s;
+      },
+    },
+    marking: {
+      title: 'Punching and marking station', seq: 'A+ B+ B- C+ C- A-',
+      draw(p) {
+        const A = p.A || 0, B = p.B || 0, C = p.C || 0;
+        let s = ground(10, 310, 214);
+        s += `<rect class="m-frame" x="20" y="170" width="280" height="16"/><rect class="m-frame" x="270" y="140" width="14" height="30"/>`;
+        const a = mcyl(20, 150, 0, 46, 40, A, 20);
+        s += a.svg + `<rect class="m-steel" x="${a.tip[0]}" y="136" width="8" height="30"/>`;
+        s += `<rect class="m-work" x="${88 + 40 * A}" y="146" width="${182 - 40 * A}" height="24"/>`;
+        s += `<rect class="m-frame" x="110" y="6" width="170" height="10"/>`;
+        const b = mcyl(160, 16, 90, 54, 50, B, 22);
+        s += b.svg + `<rect class="m-steel" x="153" y="${b.tip[1]}" width="14" height="22"/>`;
+        const c = mcyl(236, 16, 90, 54, 50, C, 22);
+        s += c.svg + `<rect class="m-steel" x="224" y="${c.tip[1]}" width="24" height="12"/>`;
+        s += lab(20, 120, 'A · clamp') + lab(118, 44, 'B') + lab(256, 44, 'C') + `<text class="m-sub" x="98" y="58">punch</text><text class="m-sub" x="262" y="58">mark</text>`;
+        return s;
+      },
+    },
+    drill: {
+      title: 'Drilling station with ejector', seq: 'A+ B+ B- A- C+ C-',
+      draw(p, st) {
+        const A = p.A || 0, B = p.B || 0, C = p.C || 0;
+        st.spin = ((st.spin || 0) + (B > 0.02 ? 1 : 0)) % 4;
+        let s = ground(10, 310, 214);
+        s += `<rect class="m-frame" x="30" y="172" width="230" height="14"/><rect class="m-frame" x="200" y="140" width="12" height="32"/>`;
+        const a = mcyl(30, 156, 0, 40, 34, A, 18);
+        s += a.svg + `<rect class="m-steel" x="${a.tip[0]}" y="142" width="7" height="28"/>`;
+        const out = st.out = C > 0.6 || (st.out && A < 0.5 && C > 0.05);
+        const wx = 112 + (C > 0.05 ? 0 : 0);
+        const wy = 146 - (out ? 0 : 0);
+        s += out ? `<rect class="m-work" x="232" y="190" width="54" height="22" transform="rotate(14 259 201)"/>` : `<rect class="m-work" x="${wx - 4 + 4 * A}" y="${wy}" width="${200 - wx + 4 - 4 * A}" height="26"/>`;
+        s += `<rect class="m-frame" x="110" y="6" width="90" height="10"/>`;
+        const b = mcyl(155, 16, 90, 50, 70, B, 26);
+        const dy = b.tip[1];
+        s += b.svg + `<rect class="m-steel" x="143" y="${dy}" width="24" height="16"/><rect class="m-rod" x="152" y="${dy + 16}" width="6" height="22"/>`;
+        s += [0, 1, 2].map(i => `<line class="kt" x1="150" y1="${dy + 20 + i * 6 + st.spin}" x2="160" y2="${dy + 24 + i * 6 + st.spin}"/>`).join('');
+        const c = mcyl(298, 140, 180, 30, 40, C, 16);
+        s += c.svg;
+        s += lab(30, 128, 'A · clamp') + lab(178, 40, 'B · drill') + lab(240, 116, 'C · eject');
+        return s;
+      },
+    },
+    // Homework 7: A pushes a housing out of the magazine, B lowers a heavy plate onto it, C presses a bush in.
+    // The four orders of the homework all run on this one drawing (PL.HW7.SEQS).
+    bushpress: {
+      title: 'Bush press', seq: 'A+ B+ C+ C- A- B-',
+      draw(p, st) {
+        const A = p.A || 0, B = p.B || 0, C = p.C || 0;
+        if (C > 0.95) st.pressed = 1;
+        if (A < 0.02 && B < 0.02 && C < 0.02 && st.pressed) { st.pressed = 0; st.f = 0; }
+        st.f = Math.max(st.f || 0, A);
+        let s = ground(10, 310, 214);
+        s += `<rect class="m-frame" x="56" y="170" width="244" height="14"/><rect class="m-frame" x="70" y="184" width="12" height="30"/><rect class="m-frame" x="274" y="184" width="12" height="30"/>`;
+        s += `<rect class="m-frame" x="54" y="66" width="6" height="84"/><rect class="m-frame" x="122" y="66" width="6" height="84"/>`;
+        s += [0, 1, 2].map(i => `<rect class="m-work" x="62" y="${90 + i * 20}" width="58" height="18" rx="2"/>`).join('');
+        if (st.f > 0.9 && A < 0.05) s += `<rect class="m-work" x="62" y="150" width="58" height="20" rx="2"/>`;
+        const hx = 62 + 110 * st.f;
+        s += `<rect class="m-work" x="${hx}" y="150" width="58" height="20" rx="2"/>`;
+        if (st.pressed) s += `<rect class="m-steel" x="180" y="150" width="12" height="9"/>`;      // under the punch: every order feeds the housing before C presses
+        const a = mcyl(4, 160, 0, 40, 110, A, 16);
+        s += a.svg;
+        s += `<rect class="m-frame" x="150" y="6" width="130" height="10"/>`;
+        const c = mcyl(186, 16, 90, 50, 56, C, 20);
+        s += c.svg + `<rect class="m-steel" x="180" y="${c.tip[1]}" width="12" height="20"/>`;
+        const b = mcyl(222, 16, 90, 50, 54, B, 24);
+        s += b.svg + `<rect class="m-steel" x="198" y="${b.tip[1]}" width="48" height="16"/>`;
+        s += lab(4, 196, 'A · feeder') + lab(104, 34, 'C · press') + lab(244, 40, 'B', 'plate');
+        return s;
+      },
+    },
+    gate: {
+      title: 'Hopper gate', seq: 'A+ A-',
+      draw(p) {
+        const A = p.A || 0;
+        let s = `<polygon class="m-frame" points="60,20 260,20 190,120 130,120"/>`;
+        s += `<polygon class="m-work" points="80,30 240,30 190,104 130,104" opacity=".55"/>`;
+        s += `<rect class="m-steel" x="${130 - 64 * A}" y="120" width="64" height="8"/>`;
+        const a = mcyl(300, 124, 180, 70, 64, 1 - A, 18);
+        s += a.svg;
+        if (A > 0.3) s += Array.from({ length: 6 }, (_, i) => `<circle class="m-work" cx="${145 + (i % 3) * 14}" cy="${140 + Math.floor(i / 3) * 18 + 20 * A}" r="5"/>`).join('');
+        s += ground(20, 300, 214) + lab(196, 160, 'A · gate');
+        return s;
+      },
+    },
+  };
+
+  // scene that plays a sequence on its own (for overviews)
+  PL.machineLoop = function (el, name, seqStr) {
+    const m = M[name], seq = PL.cascade.parse(seqStr || m.seq).moves, st = {};
+    el.innerHTML = `<svg viewBox="0 0 320 240" role="img" aria-label="${esc(m.title)}"></svg>`;
+    const svg = el.firstChild, pos = {};
+    seq.forEach(q => { pos[q.c] = 0; });
+    let i = 0, t = 0;
+    const step = () => {
+      if (!el.isConnected) { clearInterval(h); return; }
+      const mv = seq[i], target = mv.d === '+' ? 1 : 0;
+      t += 0.05;
+      pos[mv.c] = Math.max(0, Math.min(1, pos[mv.c] + (target ? 1 : -1) * 0.05 / 0.55));
+      if (pos[mv.c] === target && t > 0.75) { i = (i + 1) % seq.length; t = 0; if (i === 0) t = -0.8; }
+      svg.innerHTML = m.draw(pos, st);
+    };
+    const h = setInterval(step, 50);
+    step();
+  };
+
+  /* ---------- live circuit player ---------- */
+  class Player {
+    constructor(el, circ, o = {}) {
+      this.o = o; this.root = el; this.circ = circ;
+      el.classList.add('w', 'player', 'wide');
+      if (o.machine) el.classList.add('hasm');
+      el.innerHTML = `<div class="pbar"><b>${esc(o.title || circ.title || 'Circuit')}</b>
+          <button class="btn sm" data-a="run">Pause</button><button class="btn sm" data-a="reset">Reset</button>
+          <select class="ans" data-a="speed" aria-label="Simulation speed" style="padding:3px 6px;font-size:13px"><option value="1">1×</option><option value="0.5">0.5×</option><option value="0.25">0.25×</option><option value="0.1">0.1×</option></select>
+          <button class="btn sm" data-a="big" title="Open this circuit in the full simulator">Open large</button>
+          <span class="t"></span></div>
+        <div class="pbody"><svg class="pc" xmlns="http://www.w3.org/2000/svg"><g class="ly-t"></g><g class="ly-c"></g><g class="ly-o"></g></svg>${o.machine ? '<div class="mach"><svg viewBox="0 0 320 240"></svg></div>' : ''}</div>
+        ${o.chart ? '<canvas></canvas>' : ''}${o.hint ? `<div class="phint">${o.hint}</div>` : ''}`;
+      this.svg = el.querySelector('svg.pc');
+      this.el = { tubes: el.querySelector('.ly-t'), comps: el.querySelector('.ly-c'), over: el.querySelector('.ly-o') };
+      this.sel = null; this.overlay = '';
+      this.mach = o.machine ? el.querySelector('.mach svg') : null; this.mst = {};
+      this.canvas = el.querySelector('canvas');
+      this.speed = o.speed || 1;
+      el.querySelector('[data-a=speed]').value = String(this.speed);
+      this.reset();
+      this.fit();
+      el.querySelector('[data-a=run]').onclick = () => { this.running = !this.running; this.sync(); };
+      el.querySelector('[data-a=reset]').onclick = () => { this.reset(); };
+      el.querySelector('[data-a=speed]').onchange = e => { this.speed = +e.target.value; };
+      el.querySelector('[data-a=big]').onclick = () => {
+        this.running = false; this.sync();
+        if (PL.openBench) PL.openBench({ title: o.title || circ.title, circuit: JSON.parse(JSON.stringify(circ)), brief: `<p>${o.hint || ''}</p><p class="cap">This is a copy: change it as much as you like. Press Simulate to run it.</p>` });
+      };
+      this.svg.addEventListener('pointerdown', e => this.down(e));
+      window.addEventListener('pointerup', this._up = () => this.up());
+      this.visible = true;
+      if ('IntersectionObserver' in window) {
+        this.io = new IntersectionObserver(es => { this.visible = es[0].isIntersecting; });
+        this.io.observe(el);
+      }
+      this.h = setInterval(() => this.tick(), 40);
+      this.last = performance.now();
+    }
+    reset() {
+      this.sim = new PL.Sim(this.circ);
+      this.running = true; this.press = null;
+      const rows = this.circ.comps.filter(c => c.type === 'cyl').map(c => ({ name: c.p.name, kind: 'cyl', c, v: [] }));
+      this.hist = { t: [], rows, next: 0 };
+      this.sync(); this.draw();
+    }
+    sync() { this.root.querySelector('[data-a=run]').textContent = this.running ? 'Pause' : 'Run'; }
+    fit() {
+      let b = [1e9, 1e9, -1e9, -1e9];
+      for (const c of this.circ.comps) { const q = PL.compBox(c); b = [Math.min(b[0], q[0]), Math.min(b[1], q[1]), Math.max(b[2], q[2]), Math.max(b[3], q[3])]; }
+      const pad = 18, w = b[2] - b[0] + 2 * pad, h = b[3] - b[1] + 2 * pad + 14;
+      this.svg.setAttribute('viewBox', `${b[0] - pad} ${b[1] - pad - 14} ${w} ${h}`);
+      const maxH = this.o.height || 420;
+      this.svg.style.maxHeight = maxH + 'px';
+      this.svg.style.aspectRatio = `${w} / ${h}`;
+      // wide drawings get most of the width; the machine view becomes a narrow side panel
+      if (w / h > 0.95) this.root.classList.add('widec');
+    }
+    world(e) {
+      const pt = this.svg.createSVGPoint(); pt.x = e.clientX; pt.y = e.clientY;
+      const q = pt.matrixTransform(this.svg.getScreenCTM().inverse());
+      return [q.x, q.y];
+    }
+    down(e) {
+      const g = e.target.closest('[data-comp]'); if (!g) return;
+      const c = this.circ.comps.find(k => k.id === g.dataset.comp), d = PL.DEFS[c.type];
+      if (!d.press) return;
+      e.preventDefault();
+      const [wx, wy] = this.world(e), [lx] = PL.inv(c, wx, wy);
+      d.press(c, this.sim.cs(c), lx, true, e.shiftKey);
+      this.press = { c, t0: this.sim.t, up: null };
+      if (!this.running) { this.running = true; this.sync(); }
+      if (this.o.onPress) this.o.onPress(c);
+    }
+    up() { if (this.press && this.press.up == null) this.press.up = Math.max(this.sim.t, this.press.t0 + 0.25); }
+    tick() {
+      if (!this.root.isConnected) { clearInterval(this.h); window.removeEventListener('pointerup', this._up); if (this.io) this.io.disconnect(); return; }
+      const now = performance.now(), real = Math.min(0.06, (now - this.last) / 1000);
+      this.last = now;
+      if (!this.visible) return;
+      if (this.running) {
+        const n = Math.max(1, Math.round(real * this.speed / PL.DT));
+        for (let i = 0; i < n; i++) {
+          this.sim.step(PL.DT);
+          if (this.press && this.press.up != null && this.sim.t >= this.press.up) { PL.DEFS[this.press.c.type].press(this.press.c, this.sim.cs(this.press.c), 0, false); this.press = null; }
+          if (this.canvas && this.sim.t >= this.hist.next) {
+            this.hist.next = this.sim.t + 0.02; this.hist.t.push(this.sim.t);
+            for (const r of this.hist.rows) { const s = this.sim.cs(r.c); r.v.push(s.x / s.L); }
+            if (this.hist.t.length > 3000) { this.hist.t.splice(0, 500); for (const r of this.hist.rows) r.v.splice(0, 500); }
+          }
+        }
+      }
+      for (const c of this.circ.comps) { const s = this.sim.state[c.id]; if (s && s.pos != null) s.shown += (s.pos - s.shown) * Math.min(1, real * 20); }
+      this.draw();
+    }
+    draw() {
+      PL.render(this);
+      this.root.querySelector('.t').textContent = `t = ${this.sim.t.toFixed(1)} s`;
+      if (this.mach) {
+        const pos = {};
+        for (const c of this.circ.comps) if (c.type === 'cyl') { const s = this.sim.cs(c); pos[String.fromCharCode(64 + (parseInt(c.p.name) || 1))] = s.x / s.L; }
+        this.mach.innerHTML = M[this.o.machine].draw(pos, this.mst);
+      }
+      if (this.canvas) PL.drawChart(this.canvas, this.hist);
+      if (this.o.onTick) this.o.onTick(this);
+    }
+    pos(name) { const c = this.circ.comps.find(k => k.p && k.p.name === name); const s = this.sim.cs(c); return s.x / s.L; }
+  }
+  PL.Player = Player;
+})();
+
+// ---- widgets.js
+'use strict';
+/* Lesson widgets. Each widget is W[type](element, config). */
+(function () {
+  const W = PL.W = {}, S_ = PL.S, esc = PL.esc;
+  const head = (t, extra = '') => `<div class="wh"><b>${esc(t)}</b><span class="spacer"></span>${extra}</div>`;
+  const fmt = (v, d = 0) => Number(v).toLocaleString('en-GB', { minimumFractionDigits: d, maximumFractionDigits: d });
+  PL.done = (id, v = true) => PL.progress && PL.progress.set(id, v);
+
+  /* ---- multiple choice ---- */
+  W.mcq = function (el, cfg) {
+    const id = cfg.id || '';
+    el.innerHTML = head(cfg.title || 'Check yourself', `<span class="mono" style="font-size:13px;color:var(--muted)" data-score></span>`) +
+      cfg.qs.map((q, i) => `<div class="q" data-i="${i}"><div class="qt">${i + 1}. ${q.q}</div>${q.fig ? `<div class="fig">${typeof q.fig === 'function' ? q.fig() : q.fig}</div>` : ''}
+        <div class="opts">${q.o.map((o, j) => `<button class="opt" data-j="${j}"><span class="k">${'ABCDE'[j]}</span><span>${o}</span></button>`).join('')}</div><div class="ex" hidden></div></div>`).join('');
+    const got = {};
+    el.addEventListener('click', e => {
+      const b = e.target.closest('.opt'); if (!b) return;
+      const qd = b.closest('.q'), i = +qd.dataset.i, j = +b.dataset.j, q = cfg.qs[i];
+      if (got[i] != null) return;
+      got[i] = j === q.a;
+      qd.querySelectorAll('.opt').forEach((o, k) => { if (k === q.a) o.classList.add('right'); else if (k === j) o.classList.add('wrong'); });
+      const ex = qd.querySelector('.ex'); ex.hidden = false; ex.innerHTML = (got[i] ? '<b style="color:var(--ok)">Correct.</b> ' : '<b style="color:var(--warn)">Not quite.</b> ') + (q.ex || '');
+      const n = Object.keys(got).length, r = Object.values(got).filter(Boolean).length;
+      el.querySelector('[data-score]').textContent = `${r}/${cfg.qs.length} correct`;
+      if (n === cfg.qs.length && id) PL.done('q:' + id, r === n ? 'all' : 'some');
+    });
+  };
+
+  /* ---- numeric answer with worked solution ---- */
+  W.num = function (el, cfg) {
+    el.innerHTML = head(cfg.title || 'Calculate') + (cfg.ctx ? `<p style="margin-top:0">${cfg.ctx}</p>` : '') +
+      `<p style="font-weight:600;margin:6px 0">${cfg.q}</p><div class="row"><input class="ans" type="number" step="any" aria-label="Your answer"> <span class="mono">${esc(cfg.unit || '')}</span>
+       <button class="btn sm" data-a="chk">Check</button><button class="btn sm" data-a="hint">Hint</button><button class="btn sm" data-a="sol">Show solution</button></div>
+       <div class="fb"></div><div class="sol" hidden>${cfg.sol || ''}</div>`;
+    const fb = el.querySelector('.fb'), inp = el.querySelector('input');
+    const check = () => {
+      const v = parseFloat(inp.value);
+      if (!isFinite(v)) { fb.className = 'fb info'; fb.textContent = 'Type a number first.'; return; }
+      const ok = Math.abs(v - cfg.ans) <= Math.abs(cfg.ans) * (cfg.tol || 0.03);
+      fb.className = 'fb ' + (ok ? 'ok' : 'no');
+      fb.textContent = ok ? `Correct: about ${fmt(cfg.ans, cfg.dp || 0)} ${cfg.unit || ''}.` : (v > cfg.ans ? 'Too high. ' : 'Too low. ') + 'Check your units: bar to Pa, mm to m.';
+      if (ok && cfg.id) PL.done('n:' + cfg.id);
+    };
+    el.querySelector('[data-a=chk]').onclick = check;
+    inp.addEventListener('keydown', e => { if (e.key === 'Enter') check(); });
+    el.querySelector('[data-a=hint]').onclick = () => { fb.className = 'fb info'; fb.innerHTML = cfg.hint || ''; };
+    el.querySelector('[data-a=sol]').onclick = () => { el.querySelector('.sol').hidden = false; };
+  };
+
+  /* ---- slider helper ---- */
+  const slider = (k, label, min, max, step, v, unit) => `<label class="sl"><span>${label}</span><input type="range" data-k="${k}" min="${min}" max="${max}" step="${step}" value="${v}"><output data-o="${k}">${v} ${unit}</output></label>`;
+  function bindSliders(el, units, update) {
+    const vals = {};
+    el.querySelectorAll('input[type=range]').forEach(r => { vals[r.dataset.k] = +r.value; r.addEventListener('input', () => { vals[r.dataset.k] = +r.value; el.querySelector(`[data-o=${r.dataset.k}]`).textContent = r.value + ' ' + units[r.dataset.k]; update(vals); }); });
+    update(vals);
+  }
+
+  /* ---- cylinder force calculator ---- */
+  PL.wkit = { head, fmt, slider, bindSliders };      // for the widgets of module 6 and Homework 7 (widgets6.js)
+  W.force = function (el) {
+    el.innerHTML = head('Cylinder force calculator') + `<div class="grid2"><div>
+      ${slider('D', 'Piston diameter D', 10, 100, 2, 32, 'mm')}${slider('d', 'Rod diameter d', 4, 40, 1, 12, 'mm')}${slider('p', 'Pressure p', 1, 10, 0.5, 6, 'bar')}
+      <div class="out" data-out></div></div><div><svg viewBox="0 0 340 170" data-fig role="img" aria-label="Cylinder with force arrows"></svg>
+      <p class="cap">Arrow lengths are to scale. Real cylinders lose roughly 10 % to seal friction, so the effective force is shown too.</p></div></div>`;
+    bindSliders(el, { D: 'mm', d: 'mm', p: 'bar' }, v => {
+      const d = Math.min(v.d, v.D - 2), A = Math.PI / 4 * (v.D / 1000) ** 2, Ar = Math.PI / 4 * ((v.D / 1000) ** 2 - (d / 1000) ** 2);
+      const Fe = v.p * 1e5 * A, Fr = v.p * 1e5 * Ar;
+      el.querySelector('[data-out]').innerHTML = `<div><span>Piston area A</span><span>${fmt(A * 1e6, 0)} mm²</span></div><div><span>Extend force p·A</span><span>${fmt(Fe)} N</span></div>
+        <div><span>Retract force p·(A − a)</span><span>${fmt(Fr)} N</span></div><div><span>Effective (≈ 90 %)</span><span>${fmt(Fe * 0.9)} / ${fmt(Fr * 0.9)} N</span></div>
+        <div><span>Could hold a mass of</span><span>${fmt(Fe * 0.9 / 9.81)} kg</span></div>`;
+      const sc = 230 / (10 * 1e5 * Math.PI / 4 * 0.1 ** 2), h = Math.max(10, v.D * 0.9), y = 70;
+      el.querySelector('[data-fig]').innerHTML = `<rect class="kb" x="20" y="${y - h / 2}" width="130" height="${h}"/><rect class="kf" x="96" y="${y - h / 2 + 1}" width="7" height="${h - 2}"/>
+        <rect class="kb" x="103" y="${y - Math.max(2, d * 0.45)}" width="110" height="${Math.max(4, d * 0.9)}"/>
+        <rect class="fillair" x="21" y="${y - h / 2 + 1}" width="74" height="${h - 2}" style="fill:var(--p-hi);opacity:.18"/>
+        ${S_.arrow(214, y, 214 + Math.max(8, Fe * sc), y, 'stroke:var(--p-hi);stroke-width:3', 10)}
+        <text class="lbl" x="220" y="${y - 10}">extend ${fmt(Fe)} N</text>
+        ${S_.arrow(330, y + 48, 330 - Math.max(8, Fr * sc), y + 48, 'stroke:var(--sel);stroke-width:3', 10)}
+        <text class="lbl" x="${Math.max(10, 330 - Math.max(8, Fr * sc))}" y="${y + 66}">retract ${fmt(Fr)} N</text>`;
+    });
+  };
+
+  /* ---- air consumption ---- */
+  W.air = function (el) {
+    el.innerHTML = head('Air consumption calculator') +
+      slider('D', 'Piston diameter', 10, 100, 2, 50, 'mm') + slider('s', 'Stroke', 10, 500, 10, 200, 'mm') + slider('p', 'Working pressure', 1, 10, 0.5, 6, 'bar') + slider('n', 'Cycles per minute', 1, 60, 1, 10, '/min') +
+      `<div class="out" data-out></div><p class="cap">A double-acting cylinder fills both chambers once per cycle (rod volume ignored here for simplicity). Compressor output is quoted as free air at atmospheric pressure, so the compressed volume is multiplied by the absolute pressure ratio (p + 1).</p>`;
+    bindSliders(el, { D: 'mm', s: 'mm', p: 'bar', n: '/min' }, v => {
+      const A = Math.PI / 4 * (v.D / 100) ** 2, Vs = A * (v.s / 100) / 1000 * 1000;   // dm³ = L
+      const free = 2 * Vs * (v.p + 1);
+      el.querySelector('[data-out]').innerHTML = `<div><span>Swept volume per stroke</span><span>${fmt(Vs, 3)} L</span></div><div><span>Compressed air per cycle (2 strokes)</span><span>${fmt(2 * Vs, 3)} L</span></div>
+        <div><span>Free air per cycle × (p + 1)</span><span>${fmt(free, 2)} L</span></div><div><span>Free air consumption</span><span class="big">${fmt(free * v.n, 1)} L/min</span></div>`;
+    });
+  };
+
+  /* ---- compressed air supply chain ---- */
+  W.supply = function (el) {
+    const N = [
+      ['Compressor', 'Draws in atmospheric air and compresses it, typically to 7–10 bar. Piston compressors suit small workshops; screw compressors run continuously in factories.', g => S_.circ(0, 0, 16) + S_.tri(0, -7, 0, -1, 10, 'kb')],
+      ['Aftercooler', 'Compression heats the air. Cooling it straight away condenses most of the water vapour so it can be drained.', g => S_.poly([[0, -16], [16, 0], [0, 16], [-16, 0]], 'kb') + S_.arrow(0, -8, 0, 8, '', 5) + S_.arrow(0, 8, 0, -8, '', 5)],
+      ['Receiver', 'A pressure tank. It stores energy, smooths pressure pulses and lets the compressor switch off between demand peaks. Condensate collects at the bottom.', g => S_.rect(-11, -18, 22, 36).replace('/>', ' rx="11"/>')],
+      ['Dryer', 'Removes the remaining moisture so that pipes do not corrode and valves do not freeze or stick.', g => S_.poly([[0, -16], [16, 0], [0, 16], [-16, 0]], 'kb') + S_.line(-16, 0, 16, 0) + S_.line(-6, 8, 6, 8, 'kt')],
+      ['Ring main', 'The distribution pipe. It slopes 1–2 % towards drain points, and branches are taken off the top so that water stays in the pipe.', g => S_.rect(-18, -10, 36, 20) + S_.line(-18, 0, 18, 0, 'dash')],
+      ['Service unit', 'Filter, pressure regulator and gauge at the machine. The regulator holds a steady working pressure, for example 6 bar, whatever the line pressure does.', g => S_.rect(-18, -14, 36, 28) + S_.circ(0, 0, 8) + S_.arrow(-5, 5, 6, -6, '', 5)],
+      ['Valves', 'Directional control valves decide where the air goes: into the cylinder or out to the exhaust.', g => S_.rect(-18, -10, 18, 20) + S_.rect(0, -10, 18, 20) + S_.arrow(-13, 8, -13, -8, '', 5) + S_.arrow(5, -8, 13, 8, '', 5)],
+      ['Actuators', 'Cylinders and motors turn the stored pressure energy back into motion and force.', g => S_.rect(-20, -9, 32, 18) + S_.rect(-2, -9, 4, 18, 'kf') + S_.rect(2, -2, 20, 4, 'kb')],
+    ];
+    const x = i => 50 + i * 96;
+    let g = `<path d="M${x(0)},60 H${x(N.length - 1)}" style="stroke:var(--p-hi);stroke-width:4;fill:none;stroke-dasharray:8 8;opacity:.55"><animate attributeName="stroke-dashoffset" from="16" to="0" dur=".6s" repeatCount="indefinite"/></path>`;
+    N.forEach((n, i) => {
+      g += `<g data-i="${i}" style="cursor:pointer" tabindex="0" role="button" aria-label="${n[0]}"><rect x="${x(i) - 34}" y="22" width="68" height="76" rx="9" style="fill:var(--raise);stroke:var(--line)"/>` +
+        `<g transform="translate(${x(i)},55)">${n[2]()}</g><text class="lbl" x="${x(i)}" y="114" text-anchor="middle">${n[0]}</text></g>`;
+    });
+    el.innerHTML = head('From the air around us to the cylinder', '<span class="cap" style="margin:0">Click a stage</span>') +
+      `<div class="tw"><svg viewBox="0 0 ${x(N.length - 1) + 50} 128" style="min-width:640px;width:100%" data-s>${g}</svg></div><div class="fb info" data-info></div>`;
+    const info = el.querySelector('[data-info]'), svg = el.querySelector('[data-s]');
+    const show = i => {
+      info.innerHTML = `<b>${N[i][0]}.</b> ${N[i][1]}`;
+      svg.querySelectorAll('[data-i] rect').forEach((r, k) => { r.style.stroke = k === i ? 'var(--sel)' : 'var(--line)'; r.style.strokeWidth = k === i ? 2 : 1; });
+    };
+    svg.addEventListener('click', e => { const t = e.target.closest('[data-i]'); if (t) show(+t.dataset.i); });
+    svg.addEventListener('keydown', e => { const t = e.target.closest('[data-i]'); if (t && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); show(+t.dataset.i); } });
+    show(0);
+  };
+
+  /* ---- valve symbol decoder ---- */
+  const ACTS = { push: 'pushbutton', lever: 'lever with detent', roller: 'roller lever', idler: 'idle-return roller', pilot: 'air pilot', spring: 'spring', none: 'nothing' };
+  function valveSvg(p, pos, scale = 1) {
+    const c = PL.newComp('valve', 0, 0, p), W2 = PL.WAYS[p.ways], box = W2.B[pos], live = {};
+    live['1'] = 6;
+    for (const [a, b] of box) { if (a === '1') live[b] = 6; if (b === '1') live[a] = 6; }
+    const ctx = { sim: true, P: id => live[id] || 0, st: { pos, shown: pos }, circ: null };
+    const r = PL.DEFS.valve.draw(c, ctx), b = PL.DEFS.valve.box(c);
+    let extra = '';
+    for (const pt of PL.ports(c)) {
+      if (pt.exh) extra += S_.tri(pt.x + pt.d[0] * 8, pt.y + pt.d[1] * 8, pt.d[0], pt.d[1], 8, 'kb');
+      const tx = pt.d[1] ? pt.x + 4 : pt.x - pt.d[0] * 2, ty = pt.d[1] ? pt.y - pt.d[1] * 6 + 3 : pt.y - 4;
+      extra += `<text class="pnum" style="font-size:10px;fill:var(--ink)" x="${tx}" y="${ty}" text-anchor="${pt.d[0] < 0 ? 'end' : 'start'}">${pt.lbl}</text>`;
+    }
+    return `<svg viewBox="${b[0] - 26} ${b[1] - 12} ${b[2] - b[0] + 52} ${b[3] - b[1] + 24}" style="width:100%;max-width:${420 * scale}px;display:block;margin:auto">${r.svg}${extra}</svg>`;
+  }
+  PL.valveSvg = valveSvg;
+  W.decoder = function (el) {
+    const sel = (k, opts, v) => `<select class="ans" data-k="${k}">${opts.map(([a, b]) => `<option value="${a}"${a === v ? ' selected' : ''}>${b}</option>`).join('')}</select>`;
+    const st = { ways: '52', L: 'pilot', R: 'spring', pos: 1 };
+    el.innerHTML = head('Valve symbol decoder') + `<div class="row" style="margin-bottom:8px">${sel('ways', Object.entries(PL.WAYS).map(([k, w]) => [k, w.label]), st.ways)}
+      <span class="cap" style="margin:0">left:</span>${sel('L', Object.entries(ACTS), st.L)}<span class="cap" style="margin:0">right:</span>${sel('R', Object.entries(ACTS), st.R)}</div>
+      <div data-fig style="background:var(--sheet);border-radius:8px;padding:10px"></div>
+      <div class="row" style="margin:10px 0"><button class="btn sm" data-a="L">Operate left side</button><button class="btn sm" data-a="R">Operate right side</button><button class="btn sm" data-a="N">Release</button></div>
+      <div class="out" data-out style="font-family:var(--font-ui);line-height:1.55"></div>`;
+    const draw = () => {
+      const n = PL.WAYS[st.ways].B.length, c = PL.newComp('valve', 0, 0, st);
+      if (st.pos >= n) st.pos = PL.normalPos(c);
+      el.querySelector('[data-fig]').innerHTML = valveSvg(st, st.pos);
+      const W2 = PL.WAYS[st.ways], box = W2.B[st.pos], ports = Object.keys(W2.P);
+      const used = new Set(box.flat()), closed = ports.filter(p => !used.has(p));
+      const [m, k] = W2.label.split(' ')[0].split('/');
+      const normal = PL.normalPos(c);
+      el.querySelector('[data-out]').innerHTML = `<div style="display:block"><b>${W2.label} way valve:</b> ${m} ports (the first number) and ${k} switching positions (the second number, one box each).</div>
+        <div style="display:block">Now in box <b>${'abc'[st.pos]}</b>${st.pos === normal ? ' (the normal, unoperated position)' : ' (operated)'}: ${box.length ? box.map(([a, b]) => `${a} → ${b}`).join(', ') : 'every port blocked'}${closed.length ? `; closed: ${closed.join(', ')}` : ''}.</div>
+        <div style="display:block">Port numbers: 1 = supply, 2 and 4 = outputs to the actuator, 3 and 5 = exhaust, 12 / 14 = pilot ports (a signal at 14 connects 1 to 4).</div>
+        <div style="display:block">Left: ${ACTS[st.L]}; right: ${ACTS[st.R]}.${st.L !== 'spring' && st.R !== 'spring' && n === 2 ? ' No spring: this is a memory (impulse) valve. It stays where the last signal put it.' : ''}</div>`;
+    };
+    el.addEventListener('change', e => { const k = e.target.dataset.k; if (!k) return; st[k] = e.target.value; st.pos = PL.normalPos(PL.newComp('valve', 0, 0, st)); draw(); });
+    el.addEventListener('click', e => {
+      const a = e.target.dataset.a; if (!a) return;
+      const n = PL.WAYS[st.ways].B.length, c = PL.newComp('valve', 0, 0, st), normal = PL.normalPos(c);
+      const memory = n === 2 && st.L !== 'spring' && st.R !== 'spring';
+      if (a === 'L' && st.L !== 'spring' && st.L !== 'none') st.pos = 0;
+      if (a === 'R' && st.R !== 'spring' && st.R !== 'none') st.pos = n - 1;
+      if (a === 'N' && !memory) st.pos = normal;
+      draw();
+    });
+    draw();
+  };
+
+  /* ---- truth table exercise for OR / AND ---- */
+  W.truth = function (el, cfg) {
+    const and = cfg.gate === 'and', want = r => (and ? r[0] && r[1] : r[0] || r[1]) ? 1 : 0;
+    const rows = [[0, 0], [0, 1], [1, 0], [1, 1]], ans = [null, null, null, null];
+    el.innerHTML = head(`Truth table: ${and ? 'dual-pressure valve (AND)' : 'shuttle valve (OR)'}`) +
+      `<p style="margin-top:0">Click each output cell to set it to 0 (no air) or 1 (air). Then check.</p><div class="tw"><table class="t" style="max-width:420px"><tr><th>Input 1 (left)</th><th>Input 1 (right)</th><th>Output 2</th></tr>
+      ${rows.map((r, i) => `<tr><td class="mono">${r[0]}</td><td class="mono">${r[1]}</td><td><button class="btn sm" data-i="${i}" style="min-width:52px">?</button></td></tr>`).join('')}</table></div>
+      <button class="btn sm" data-a="chk">Check</button><div class="fb"></div>`;
+    el.addEventListener('click', e => {
+      const b = e.target.closest('[data-i]');
+      if (b) { const i = +b.dataset.i; ans[i] = ans[i] === 1 ? 0 : 1; b.textContent = ans[i]; return; }
+      if (e.target.dataset.a !== 'chk') return;
+      const fb = el.querySelector('.fb'), wrong = rows.filter((r, i) => ans[i] !== want(r)).length;
+      fb.className = 'fb ' + (wrong ? 'no' : 'ok');
+      fb.textContent = wrong ? `${wrong} cell${wrong > 1 ? 's are' : ' is'} not right yet.${ans.includes(null) ? ' Fill every cell.' : ''}` :
+        and ? 'Correct. Air comes out only when both inputs have air. If the pressures differ, the lower one passes.' : 'Correct. Either input is enough. The ball seals the unused input so the signal cannot escape through it.';
+      if (!wrong && cfg.id) PL.done('t:' + cfg.id);
+    });
+  };
+
+  /* ---- displacement-step diagram ---- */
+  PL.stepDiagram = function (moves, o = {}) {
+    const cyls = [...new Set(moves.map(m => m.c))].sort(), n = moves.length;
+    const L = 64, cw = Math.min(90, 620 / (n + 1)), rh = 64, W2 = L + cw * n + 30, H = cyls.length * rh + 34;
+    let s = '';
+    for (let i = 0; i <= n; i++) {
+      const x = L + i * cw;
+      s += `<line x1="${x}" y1="10" x2="${x}" y2="${H - 22}" style="stroke:var(--line)"/><text class="ld-s" x="${x}" y="${H - 6}" text-anchor="middle">${i + 1 > n ? 1 : i + 1}</text>`;
+    }
+    cyls.forEach((c, k) => {
+      const y0 = 20 + k * rh, y1 = y0 + 34;
+      s += `<text class="ld-h" x="6" y="${y0 + 22}">${c}</text><text class="ld-s" x="30" y="${y0 + 4}">1</text><text class="ld-s" x="30" y="${y1 + 4}">0</text>`;
+      s += `<line x1="${L}" y1="${y1}" x2="${L + n * cw}" y2="${y1}" style="stroke:var(--line);stroke-dasharray:3 3"/>`;
+      let st = 0, pts = [[L, y1]];
+      moves.forEach((m, i) => {
+        const x = L + i * cw;
+        if (m.c === c) { st = m.d === '+' ? 1 : 0; pts.push([x, pts[pts.length - 1][1]], [x + cw, st ? y0 : y1]); }
+      });
+      pts.push([L + n * cw, st ? y0 : y1]);
+      s += `<polyline points="${pts.map(p => p.join(',')).join(' ')}" style="fill:none;stroke:var(--p-hi);stroke-width:2.5;stroke-linejoin:round"/>`;
+    });
+    if (o.groups) o.groups.forEach((g, k) => {
+      const x0 = L + g[0] * cw, x1 = L + (g[g.length - 1] + 1) * cw;
+      s += `<rect x="${x0 + 2}" y="2" width="${x1 - x0 - 4}" height="10" rx="3" class="chip g${k % 4}" style="stroke-width:1"/><text class="ld-s" x="${(x0 + x1) / 2}" y="11" text-anchor="middle" style="font-weight:600;fill:var(--ink)">${PL.cascade.ROMAN[k]}</text>`;
+    });
+    return `<svg viewBox="0 0 ${W2} ${H}" style="width:100%;max-width:${W2 * 1.15}px;display:block" role="img" aria-label="Displacement-step diagram">${s}</svg>`;
+  };
+  W.seqdiag = function (el, cfg) {
+    el.innerHTML = head(cfg.title || 'Displacement-step diagram') + (cfg.edit === false ? '' : `<div class="row" style="margin-bottom:8px"><input class="ans wide" value="${esc(cfg.seq)}" aria-label="Sequence" spellcheck="false"><button class="btn sm">Draw</button></div>`) +
+      `<div data-fig></div><div class="fb"></div>${cfg.cap ? `<p class="cap">${cfg.cap}</p>` : ''}`;
+    const draw = s => {
+      const p = PL.cascade.parse(s), fb = el.querySelector('.fb');
+      if (p.error) { fb.className = 'fb no'; fb.textContent = p.error; return; }
+      fb.className = 'fb'; fb.textContent = '';
+      el.querySelector('[data-fig]').innerHTML = PL.stepDiagram(p.moves, { groups: cfg.groups ? PL.cascade.group(p.moves) : null });
+    };
+    const inp = el.querySelector('input');
+    if (inp) { el.querySelector('button').onclick = () => draw(inp.value); inp.addEventListener('keydown', e => { if (e.key === 'Enter') draw(inp.value); }); }
+    draw(cfg.seq);
+  };
+
+  /* ---- write the sequence for a described machine ---- */
+  W.seqwrite = function (el, cfg) {
+    el.innerHTML = head(cfg.title || 'Write the sequence') + `<div class="grid2"><div class="mach-s" style="background:var(--sheet);border-radius:8px"></div><div>${cfg.story}</div></div>
+      <div class="row" style="margin-top:10px"><input class="ans wide" placeholder="for example A+ B+ …" aria-label="Your sequence" spellcheck="false"><button class="btn sm" data-a="chk">Check</button><button class="btn sm" data-a="show">Show answer</button></div><div class="fb"></div>`;
+    const m = PL.MACHINES[cfg.machine];
+    el.querySelector('.mach-s').innerHTML = `<svg viewBox="0 0 320 240">${m.draw({}, {})}</svg>`;
+    const inp = el.querySelector('input'), fb = el.querySelector('.fb');
+    const norm = s => { const p = PL.cascade.parse(s); return p.error ? null : p.moves.map(PL.cascade.str).join(' '); };
+    const check = () => {
+      const got = norm(inp.value), want = norm(cfg.ans);
+      if (got == null) { fb.className = 'fb no'; fb.textContent = PL.cascade.parse(inp.value).error; return; }
+      fb.className = 'fb ' + (got === want ? 'ok' : 'no');
+      fb.textContent = got === want ? `Correct: ${want}. Press Show answer to watch the machine run.` : 'Not yet. Read the description again and list each movement in the order it happens.';
+      if (got === want && cfg.id) PL.done('s:' + cfg.id);
+    };
+    el.querySelector('[data-a=chk]').onclick = check;
+    inp.addEventListener('keydown', e => { if (e.key === 'Enter') check(); });
+    el.querySelector('[data-a=show]').onclick = () => { fb.className = 'fb info'; fb.textContent = norm(cfg.ans); PL.machineLoop(el.querySelector('.mach-s'), cfg.machine, cfg.ans); };
+  };
+
+  /* ---- gallery of machines ---- */
+  W.gallery = function (el, cfg) {
+    el.classList.add('wide');
+    el.innerHTML = head(cfg.title || 'Pneumatics at work') + `<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px">` +
+      cfg.items.map(([m, cap]) => `<figure style="margin:0"><div data-m="${m}" style="background:var(--sheet);border-radius:8px;padding:4px"></div><figcaption class="cap"><b style="color:var(--ink)">${PL.MACHINES[m].title}.</b> ${cap}</figcaption></figure>`).join('') + '</div>';
+    el.querySelectorAll('[data-m]').forEach(d => PL.machineLoop(d, d.dataset.m));
+  };
+
+  /* ---- live player ---- */
+  W.player = function (el, cfg) {
+    const circ = typeof cfg.circ === 'function' ? cfg.circ() : JSON.parse(JSON.stringify(cfg.circ));
+    new PL.Player(el, circ, cfg);
+  };
+
+  /* ---- machine illustration that plays its own sequence ---- */
+  W.machine = function (el, cfg) {
+    el.innerHTML = head(PL.MACHINES[cfg.m].title, `<span class="seq">${esc(cfg.seq || PL.MACHINES[cfg.m].seq).replace(/-/g, '−')}</span>`) + `<div data-m style="max-width:420px;margin:auto"></div>${cfg.cap ? `<p class="cap">${cfg.cap}</p>` : ''}`;
+    PL.machineLoop(el.querySelector('[data-m]'), cfg.m, cfg.seq);
+  };
+
+  /* ---- signal overlap analyser ---- */
+  W.overlap = function (el, cfg) {
+    el.innerHTML = head('Signal overlap check') + `<p style="margin-top:0">Each movement is started by the limit valve that confirms the previous one. Is the <i>opposite</i> command still on when a movement should start?</p>
+      <div class="row"><input class="ans wide" value="${esc(cfg.seq || 'A+ B+ B- A-')}" spellcheck="false" aria-label="Sequence"><button class="btn sm" data-a="go">Analyse</button></div><div data-res></div>`;
+    const run = () => {
+      const p = PL.cascade.parse(el.querySelector('input').value), res = el.querySelector('[data-res]');
+      if (p.error) { res.innerHTML = `<div class="fb no">${esc(p.error)}</div>`; return; }
+      const C = PL.cascade, mv = p.moves, ov = C.overlap(mv), bad = new Set(ov.map(o => o.step));
+      const trig = i => C.sensor(mv[(i - 1 + mv.length) % mv.length]).label + (i === 0 ? ' + Start' : '');
+      res.innerHTML = `<div class="tw"><table class="t"><tr><th>Step</th><th>Movement</th><th>Started by</th><th>Opposite command comes from</th><th>Result</th></tr>${mv.map((m, i) => {
+        const j = mv.findIndex((q, k) => k !== i && q.c === m.c);
+        return `<tr><td class="mono">${i + 1}</td><td><span class="seq">${C.str(m)}</span></td><td class="mono">${trig(i)}</td><td class="mono">${C.str(mv[j])} ← ${C.sensor(mv[(j - 1 + mv.length) % mv.length]).label}</td>
+          <td>${bad.has(i) ? `<b style="color:var(--warn)">Blocked</b>: ${C.sensor(mv[(j - 1 + mv.length) % mv.length]).label} is still pressed` : '<span style="color:var(--ok)">OK</span>'}</td></tr>`;
+      }).join('')}</table></div><div class="fb ${ov.length ? 'no' : 'ok'}">${ov.length ? `Signal overlap at ${ov.map(o => C.str(o.move)).join(' and ')}. With plain roller valves this machine stops. The impulse valve receives two opposite signals and simply stays where it is.` : 'No signal overlap: plain roller valves can run this sequence.'}</div>`;
+    };
+    el.querySelector('[data-a=go]').onclick = run;
+    el.querySelector('input').addEventListener('keydown', e => { if (e.key === 'Enter') run(); });
+    run();
+  };
+})();
+
+// ---- widgets6.js
+'use strict';
+/* Widgets for module 6 (oil and electricity, choosing a drive): a hydraulic cylinder beside an air cylinder of the same
+   bore, running, and a drive chooser over three real products. The numbers are the makers': Bosch Rexroth CDT3
+   (RE 17049/07.17, pp. 2 and 6), Festo DSBC (catalogue 2012/09, p. 7), Festo EPCO-40-150-5P-ST-E (data sheet 1472505,
+   2 Feb 2024). */
+(function () {
+  const W = PL.W, K = PL.wkit, esc = PL.esc;
+  // Rexroth CDT3, piston and the smallest rod for each bore (p. 6); Festo DSBC forces at 6 bar (p. 7)
+  PL.CDT3 = { 25: 12, 32: 14, 40: 18, 50: 22, 63: 28, 80: 36, 100: 45, 125: 56, 160: 70, 200: 90 };
+  PL.DSBC = { 32: [483, 415], 40: [754, 633], 50: [1178, 990], 63: [1870, 1682], 80: [3016, 2721], 100: [4712, 4418] };
+  PL.EPCO40 = { F: 650, v: 0.18, rep: 0.02 };
+
+  W.hyd = function (el) {
+    const bores = Object.keys(PL.CDT3).map(Number);
+    el.innerHTML = K.head('Oil against air, the same bore') + `<div class="grid2"><div>
+      <label class="sl"><span>Piston diameter</span><select data-b>${bores.map(b => `<option${b === 50 ? ' selected' : ''}>${b}</option>`).join('')}</select><output>mm</output></label>
+      ${K.slider('p', 'Oil pressure', 10, 210, 10, 160, 'bar')}${K.slider('v', 'Piston speed', 0.02, 0.5, 0.02, 0.1, 'm/s')}
+      <div class="out" data-out></div></div><div><svg viewBox="0 0 340 190" data-fig role="img" aria-label="A hydraulic and an air cylinder, running"></svg>
+      <p class="cap">The upper cylinder runs on oil, the lower one on air at 6 bar: the arrows are their pushing forces, to one scale. Rexroth CDT3 (rods from its table) and Festo DSBC.</p></div></div>`;
+    let D = 50, vals = { p: 160, v: 0.1 }, t0 = null, raf = 0;
+    const upd = () => {
+      const d = PL.CDT3[D], A1 = Math.PI / 4 * D * D, A3 = Math.PI / 4 * (D * D - d * d), p = vals.p / 10;       // N/mm²
+      const F1 = p * A1, F3 = p * A3, Q = A1 * vals.v * 1000 * 60 / 1e6, P = vals.p * 1e5 * (A1 / 1e6) * vals.v;     // l/min, W
+      const air = PL.DSBC[D];
+      el.querySelector('[data-out]').innerHTML = `<div><span>Piston area A₁</span><span>${K.fmt(A1 / 100, 2)} cm²</span></div><div><span>Pushing force p · A₁</span><span>${K.fmt(F1 / 1000, 2)} kN</span></div>
+        <div><span>Pulling force p · A₃ (rod ${d} mm)</span><span>${K.fmt(F3 / 1000, 2)} kN</span></div><div><span>Oil flow Q = A₁ · v</span><span>${K.fmt(Q, 1)} l/min</span></div>
+        <div><span>Power P = p · Q</span><span>${K.fmt(P / 1000, 2)} kW</span></div><div><span>Air at 6 bar, the same bore</span><span>${air ? K.fmt(air[0]) + ' N (Festo DSBC)' : 'no DSBC of this bore'}</span></div>`;
+      return { F1, air: air ? air[0] : 0 };
+    };
+    const draw = (x) => {
+      const f = upd(), sc = 150 / Math.max(f.F1, 1), w = Math.max(8, f.F1 * sc), wa = Math.max(2, f.air * sc);
+      el.querySelector('[data-fig]').innerHTML =
+        `<rect class="kb" x="20" y="30" width="120" height="44"/><rect class="kf" x="${30 + x}" y="31" width="7" height="42"/><rect class="kb" x="${37 + x}" y="47" width="110" height="10"/>
+        <rect x="21" y="31" width="${9 + x}" height="42" style="fill:var(--p-hi);opacity:.25"/>
+        ${PL.S.arrow(150 + x, 52, 150 + x + w, 52, 'stroke:var(--p-hi);stroke-width:3', 9)}<text class="lbl" x="20" y="22">oil, ${vals.p} bar</text>
+        <rect class="kb" x="20" y="120" width="120" height="44"/><rect class="kf" x="${30 + x}" y="121" width="7" height="42"/><rect class="kb" x="${37 + x}" y="137" width="110" height="10"/>
+        <rect x="21" y="121" width="${9 + x}" height="42" style="fill:var(--sel);opacity:.18"/>
+        ${PL.S.arrow(150 + x, 142, 150 + x + wa, 142, 'stroke:var(--sel);stroke-width:3', 9)}<text class="lbl" x="20" y="112">air, 6 bar</text>`;
+    };
+    const tick = ts => {
+      raf = 0; if (!el.isConnected) return;
+      if (t0 == null) t0 = ts;
+      const ph = ((ts - t0) / 1000) * vals.v * 4, x = 40 * (0.5 - 0.5 * Math.cos(ph));
+      draw(x); raf = requestAnimationFrame(tick);
+    };
+    el.querySelector('[data-b]').onchange = e => { D = +e.target.value; upd(); };
+    K.bindSliders(el, { p: 'bar', v: 'm/s' }, v => { vals = v; upd(); });
+    draw(0);
+    const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (!reduce) raf = requestAnimationFrame(tick);
+  };
+
+  /* three products against a job: which one can do it, and why not the others */
+  W.drivepick = function (el) {
+    el.innerHTML = K.head('Which drive for this job?') + `<div class="grid2"><div>
+      ${K.slider('F', 'Force needed', 100, 40000, 100, 500, 'N')}${K.slider('n', 'Positions it must stop at', 2, 10, 1, 2, '')}
+      ${K.slider('e', 'Allowed position error', 0.01, 2, 0.01, 1, 'mm')}<p class="cap">Air cylinders stop only at their two end stops, so with more positions, or a small error, they drop out. The forces allow for 10 % of seal friction on the air cylinders.</p></div>
+      <div data-out></div></div>`;
+    K.bindSliders(el, { F: 'N', n: '', e: 'mm' }, v => {
+      const air = Object.entries(PL.DSBC).find(([, f]) => f[0] * 0.9 >= v.F);
+      const rows = [
+        ['Festo DSBC air cylinder, 6 bar', v.n > 2 ? false : !!air, v.n > 2 ? 'stops only at its two end stops' : air ? `the ${air[0]} mm bore: ${air[1][0]} N, ${K.fmt(air[1][0] * 0.9)} N after friction` : 'even the 100 mm bore gives 4712 N, 4241 N after friction'],
+        ['Festo EPCO-40 electric cylinder', v.F <= PL.EPCO40.F && v.e >= PL.EPCO40.rep, v.F > PL.EPCO40.F ? `feed force ${PL.EPCO40.F} N at most` : v.e < PL.EPCO40.rep ? `repeats to ±${PL.EPCO40.rep} mm` : `${PL.EPCO40.F} N, any position, ±${PL.EPCO40.rep} mm`],
+        ['Rexroth CDT3 hydraulic, 160 bar', v.F <= Math.PI / 4 * 200 * 200 * 16, `the ${Object.keys(PL.CDT3).find(b => Math.PI / 4 * b * b * 16 >= v.F) || 200} mm bore: ${K.fmt(Math.PI / 4 * (+(Object.keys(PL.CDT3).find(b => Math.PI / 4 * b * b * 16 >= v.F) || 200)) ** 2 * 16 / 1000, 1)} kN; a pump and a tank to run`],
+      ];
+      el.querySelector('[data-out]').innerHTML = `<div class="out">${rows.map(([n, ok, why]) => `<div><span style="color:${ok ? 'var(--ok)' : 'var(--bad, #b3261e)'}">${ok ? '✓' : '✗'} ${esc(n)}</span><span>${esc(why)}</span></div>`).join('')}</div>`;
+    });
+  };
+})();
+
+// ---- bench.js
+'use strict';
+/* Workbench exercises: a starting circuit, a brief, and a checker that runs the student's circuit. */
+(function () {
+  const C = PL.cascade, R = C.ROMAN;
+  function builder(title) {
+    const comps = [], tubes = [];
+    let k = 0;
+    const add = (type, x, y, p = {}, rot = 0) => { const c = PL.newComp(type, x, y, p); c.id = 'c' + (++k); c.rot = rot; comps.push(c); return c; };
+    const tube = (a, pa, b, pb) => tubes.push({ id: 't' + (tubes.length + 1), a: { c: a.id, p: pa }, b: { c: b.id, p: pb } });
+    return { add, tube, done: () => ({ v: 1, title, comps, tubes }) };
+  }
+  const push = (name, x = {}) => Object.assign({ name, ways: '32nc', L: 'push', R: 'spring' }, x);
+
+  /* test rig on a copy of the student's circuit */
+  function rig(circ) {
+    const S = new PL.Sim(circ), find = n => circ.comps.find(c => c.p && c.p.name === n);
+    const r = {
+      S, find,
+      hold(n, on = true) { const c = find(n); PL.DEFS[c.type].press(c, S.cs(c), -1000, on, false); },
+      latch(n) { const c = find(n); const s = S.cs(c); s.latch.L = !s.latch.L; },
+      run(t) { S.run(t); },
+      x(n) { const s = S.cs(find(n)); return s.x / s.L; },
+      // time until pred() holds, or null
+      until(pred, max) { let t = 0; while (t < max) { S.run(0.01); t += 0.01; if (pred()) return t; } return null; },
+    };
+    return r;
+  }
+  function need(circ, names) {
+    const miss = names.filter(n => !circ.comps.some(c => c.p && c.p.name === n));
+    return miss.length ? [{ ok: false, msg: `Missing component${miss.length > 1 ? 's' : ''}: ${miss.join(', ')}. Use Reset to get them back, or give your component that label.` }] : null;
+  }
+  const res = (ok, msg) => ({ ok, msg });
+
+  // remove the signal wiring of a generated cascade so the student draws it
+  function stripCascade(circ, { keepLines = true } = {}) {
+    const byId = {}; circ.comps.forEach(c => { byId[c.id] = c; });
+    const signalPort = (e) => {
+      const c = byId[e.c];
+      if (!c) return true;
+      if (c.type === 'valve' && ['12', '14', '10'].includes(e.p)) return true;
+      if (c.type === 'valve' && (c.p.L === 'roller' || c.p.name === '0S1')) return true;
+      return false;
+    };
+    circ.tubes = circ.tubes.filter(t => !signalPort(t.a) && !signalPort(t.b));
+    const yLines = new Set(circ.comps.filter(c => c.type === 'text' && /^Line /.test(c.p.t)).map(c => c.y - 5));
+    // group-line junctions: keep only the one fed by a memory valve, and stretch the line to the far right
+    const lineJ = circ.comps.filter(c => c.type === 'junction' && yLines.has(c.y));
+    const maxX = Math.max(...lineJ.map(j => j.x));
+    const fed = new Set();
+    circ.tubes.forEach(t => [[t.a, t.b], [t.b, t.a]].forEach(([a, b]) => { const ca = byId[a.c]; if (ca && ca.type === 'valve' && /^0V/.test(ca.p.name)) fed.add(b.c); }));
+    const drop = new Set(lineJ.filter(j => !fed.has(j.id)).map(j => j.id));
+    circ.comps = circ.comps.filter(c => !drop.has(c.id));
+    circ.tubes = circ.tubes.filter(t => !drop.has(t.a.c) && !drop.has(t.b.c));
+    if (keepLines) {
+      let n = 900;
+      lineJ.filter(j => fed.has(j.id)).forEach(j => {
+        const e = PL.newComp('junction', maxX + 40, j.y); e.id = 'c' + (n++); circ.comps.push(e);
+        circ.tubes.push({ id: 't' + (n++), a: { c: j.id, p: '1' }, b: { c: e.id, p: '1' } });
+      });
+    } else {
+      circ.comps = circ.comps.filter(c => !(c.type === 'junction' && yLines.has(c.y)));
+      circ.tubes = circ.tubes.filter(t => byId[t.a.c] && byId[t.b.c] && circ.comps.includes(byId[t.a.c]) && circ.comps.includes(byId[t.b.c]));
+    }
+    return circ;
+  }
+  function checkCascade(circ, seq) {
+    const mv = C.parse(seq).moves, P = C.plan(mv);
+    const names = [...new Set(mv.map(m => `${m.c.charCodeAt(0) - 64}A1`))].concat(['0S1']);
+    const miss = need(circ, names); if (miss) return miss;
+    const out = [];
+    const r0 = rig(circ); r0.run(1.5);
+    const moved = circ.comps.filter(c => c.type === 'cyl').some(c => r0.x(c.p.name) > 0.05);
+    out.push(res(!moved, moved ? 'Something moves before Start is pressed. At rest the last group line has air: check that the Start button sits in series with the last sensor.' : 'At rest nothing moves until Start is pressed.'));
+    const v = C.verify(JSON.parse(JSON.stringify(circ)), 16), want = mv.map(m => m.c + m.d);
+    const n = v.log.findIndex((x, i) => x !== want[i]), ok = n < 0 && v.log.length === want.length;
+    if (ok) out.push(res(true, `After one press of Start the machine ran ${seq.replace(/-/g, '−')} and stopped at rest.`));
+    else {
+      const at = n < 0 ? v.log.length : n, st = P.steps[at];
+      const got = v.log.length ? v.log.join(' ').replace(/-/g, '−') : 'nothing';
+      if (!st) out.push(res(false, `The machine ran ${got} and then kept going. Each Start should give exactly one cycle.`));
+      else {
+        const src = st.first ? `straight from line ${R[st.g]}` : `from roller valve ${st.by.sensor.label} (${st.by.sensor.name}), whose port 1 is fed by line ${R[st.g]}`;
+        out.push(res(false, `Got: ${got}. Step ${at + 1} (${C.str(st.m)}) did not happen as expected. Its pilot port ${st.m.d === '+' ? 14 : 12} on ${st.m.c.charCodeAt(0) - 64}V1 should get air ${src}.`));
+        const sw = P.switches.find(s => P.groups[s.from].includes(at - 1) && P.groups[s.from][P.groups[s.from].length - 1] === at - 1);
+        if (sw) out.push(res(false, `This step begins a new group, so also check the group switch: roller valve ${sw.sensor.label} on line ${R[sw.from]} must pilot the memory valve towards line ${R[sw.to]}.`));
+      }
+    }
+    return out;
+  }
+
+  const EX = PL.EXERCISES = {
+    direct: {
+      title: 'Parcel stamp', machine: 'press', seq: 'A+ A-',
+      brief: '<p>An operator stamps the date onto parcels. While the operator holds the button, the stamp must press down; when it is released, the stamp returns.</p>',
+      steps: ['Connect the air supply to port 1 of the pushbutton valve 1S1.', 'Connect port 2 of 1S1 to port A of the single-acting cylinder 1A1.', 'Press Simulate, hold 1S1, then press Check.'],
+      start() { const b = builder('Parcel stamp'); b.add('cyl', 320, 90, { name: '1A1', kind: 'single', bore: 25, rod: 8, stroke: 50 }); b.add('valve', 200, 230, push('1S1')); b.add('supply', 60, 320); return b.done(); },
+      check(c) {
+        const m = need(c, ['1A1', '1S1']); if (m) return m;
+        const r = rig(c); r.run(0.6);
+        const out = [res(r.x('1A1') < 0.05, r.x('1A1') < 0.05 ? 'At rest the stamp stays up.' : 'The stamp moves without the button being pressed.')];
+        r.hold('1S1'); const t = r.until(() => r.x('1A1') > 0.95, 2.5);
+        out.push(res(t != null, t != null ? `Holding 1S1 extends the cylinder in ${t.toFixed(2)} s.` : 'Holding 1S1 does not extend 1A1. Does port 1 of 1S1 get air, and does port 2 lead to port A?'));
+        r.hold('1S1', false); const t2 = r.until(() => r.x('1A1') < 0.05, 3);
+        out.push(res(t2 != null, t2 != null ? 'Releasing 1S1 lets the spring return the cylinder.' : 'After releasing 1S1 the cylinder does not return. Port 2 must be able to vent through port 3.'));
+        return out;
+      },
+    },
+    indirect: {
+      title: 'Bus door, indirect control', machine: 'door', seq: 'A+ A-',
+      brief: '<p>A bus door is driven by a double-acting cylinder. The driver holds a small pushbutton; a 5/2-way air-piloted valve near the door does the heavy work.</p>',
+      steps: ['Supply both valves: 1V1 port 1 and 1S1 port 1. A line can branch: drop it onto another line to add a T-junction.', 'Connect 1V1 port 4 to A and port 2 to B of 1A1.', 'Connect 1S1 port 2 to pilot port 14 of 1V1.'],
+      start() { const b = builder('Bus door'); b.add('cyl', 340, 60, { name: '1A1' }); b.add('valve', 340, 200, { name: '1V1', ways: '52', L: 'pilot', R: 'spring' }); b.add('valve', 150, 330, push('1S1')); b.add('supply', 340, 420); return b.done(); },
+      check(c) {
+        const m = need(c, ['1A1', '1V1', '1S1']); if (m) return m;
+        const r = rig(c); r.run(0.8);
+        const out = [res(r.x('1A1') < 0.05, r.x('1A1') < 0.05 ? 'At rest the door is closed (cylinder retracted).' : 'At rest the cylinder is not retracted. In the normal position 1V1 connects 1 → 2, so port 2 must feed the rod end B.')];
+        r.hold('1S1'); const t = r.until(() => r.x('1A1') > 0.95, 3);
+        out.push(res(t != null, t != null ? `Pressing 1S1 opens the door in ${t.toFixed(2)} s.` : 'Pressing 1S1 does not extend 1A1. Follow the signal: 1S1 port 2 → pilot 14 of 1V1, then 1V1 port 4 → cylinder A.'));
+        r.hold('1S1', false); const t2 = r.until(() => r.x('1A1') < 0.05, 3);
+        out.push(res(t2 != null, t2 != null ? 'Releasing 1S1 closes the door again.' : 'The door does not close after releasing 1S1.'));
+        return out;
+      },
+    },
+    or: {
+      title: 'Bus door from two places', machine: 'door', seq: 'A+ A-',
+      brief: '<p>The door must open when the driver presses 1S1 <b>or</b> a passenger presses 1S2 inside the bus. Use the shuttle valve so that one button does not vent the other’s signal.</p>',
+      steps: ['Connect 1S1 and 1S2 outputs to the two inputs of the shuttle valve.', 'Connect the shuttle output 2 to pilot 14 of 1V1.', 'Supply all three valves and connect 1V1 to the cylinder.'],
+      start() { const b = builder('Bus door, OR'); b.add('cyl', 380, 40, { name: '1A1' }); b.add('valve', 380, 170, { name: '1V1', ways: '52', L: 'pilot', R: 'spring' }); b.add('or', 200, 250); b.add('valve', 110, 360, push('1S1')); b.add('valve', 290, 360, push('1S2')); b.add('supply', 380, 460); return b.done(); },
+      check(c) {
+        const m = need(c, ['1A1', '1V1', '1S1', '1S2']); if (m) return m;
+        const out = [];
+        for (const n of ['1S1', '1S2']) {
+          const r = rig(c); r.run(0.5); r.hold(n); const t = r.until(() => r.x('1A1') > 0.95, 3);
+          out.push(res(t != null, t != null ? `${n} alone opens the door.` : `${n} alone does not open the door. If you used a plain T-junction, the signal escapes through the exhaust of the other button: use the shuttle valve.`));
+          const pp = r.S.pressureAt(r.find('1V1').id, '14');
+          if (t != null) out.push(res(pp > 4.5, pp > 4.5 ? `The pilot signal reaches ${pp.toFixed(1)} bar: nothing escapes.` : `Only ${pp.toFixed(1)} bar reaches pilot 14 while ${n} is pressed. Air is escaping through the exhaust of the other button. Join the two signals with the shuttle valve, not a T-junction.`));
+          r.hold(n, false); const t2 = r.until(() => r.x('1A1') < 0.05, 3);
+          if (t != null) out.push(res(t2 != null, t2 != null ? `Releasing ${n} closes the door.` : `The door stays open after releasing ${n}.`));
+        }
+        return out;
+      },
+    },
+    and: {
+      title: 'Two-hand press', machine: 'press', seq: 'A+ A-',
+      brief: '<p>A small press may only come down while the operator presses <b>both</b> buttons, so both hands are away from the tool. Use the dual-pressure valve.</p>',
+      steps: ['Connect 1S1 and 1S2 to the two inputs of the dual-pressure valve.', 'Its output 2 pilots 14 of 1V1.', 'Supply the valves and connect 1V1 to the cylinder.'],
+      start() { const b = builder('Two-hand press'); b.add('cyl', 380, 40, { name: '1A1' }); b.add('valve', 380, 170, { name: '1V1', ways: '52', L: 'pilot', R: 'spring' }); b.add('and', 200, 250); b.add('valve', 110, 360, push('1S1')); b.add('valve', 290, 360, push('1S2')); b.add('supply', 380, 460); return b.done(); },
+      check(c) {
+        const m = need(c, ['1A1', '1V1', '1S1', '1S2']); if (m) return m;
+        const out = [];
+        for (const n of ['1S1', '1S2']) {
+          const r = rig(c); r.run(0.5); r.hold(n); r.run(1.5);
+          out.push(res(r.x('1A1') < 0.05, r.x('1A1') < 0.05 ? `${n} alone does nothing. Good: one hand is not enough.` : `${n} alone moves the press. That is dangerous: both buttons must be needed.`));
+        }
+        const r = rig(c); r.run(0.5); r.hold('1S1'); r.hold('1S2'); const t = r.until(() => r.x('1A1') > 0.95, 3);
+        out.push(res(t != null, t != null ? 'Both buttons together bring the press down.' : 'Pressing both buttons does not extend the cylinder.'));
+        r.hold('1S2', false); const t2 = r.until(() => r.x('1A1') < 0.05, 3);
+        out.push(res(t2 != null, t2 != null ? 'Letting go of one button returns the press at once.' : 'The press does not return when one button is released.'));
+        return out;
+      },
+    },
+    meterout: {
+      title: 'Hopper gate that closes slowly', machine: 'gate', seq: 'A+ A-',
+      brief: '<p>A gate under a grain hopper opens when the cylinder extends. It must <b>open quickly</b> but <b>close slowly</b> (retract in more than 1.5 s), so that the grain is not crushed. The valve and the rod-side line are already connected.</p>',
+      steps: ['Add the one-way flow control valve into the line between 1V1 port 4 and cylinder port A.', 'Choose its direction: air must flow freely into the cylinder and be throttled on the way out. Mirror it with F if needed.', 'Test with the lever of 1V1, then press Check.'],
+      start() {
+        const b = builder('Hopper gate'); const cy = b.add('cyl', 320, 40, { name: '1A1', bore: 32, stroke: 100 });
+        const v = b.add('valve', 320, 230, { name: '1V1', ways: '52', L: 'lever', R: 'spring' }); const s = b.add('supply', 320, 330);
+        b.add('fcv', 170, 130, { open: 10 });
+        b.tube(s, '1', v, '1'); b.tube(v, '2', cy, 'B'); return b.done();
+      },
+      check(c) {
+        const m = need(c, ['1A1', '1V1']); if (m) return m;
+        const r = rig(c); r.run(0.6); r.latch('1V1');
+        const t1 = r.until(() => r.x('1A1') > 0.95, 4); r.run(0.5); r.latch('1V1');
+        const t2 = r.until(() => r.x('1A1') < 0.05, 8);
+        const out = [];
+        out.push(res(t1 != null && t1 < 1.0, t1 == null ? 'The gate does not open. Is port A connected through the flow control valve?' : t1 < 1.0 ? `Opens quickly (${t1.toFixed(2)} s).` : `Opens too slowly (${t1.toFixed(2)} s): the flow control valve throttles the incoming air. Turn it round.`));
+        out.push(res(t2 != null && t2 > 1.5, t2 == null ? 'The gate does not close.' : t2 > 1.5 ? `Closes slowly (${t2.toFixed(2)} s). The air leaving chamber A is throttled: this is meter-out control.` : `Closes too fast (${t2.toFixed(2)} s). The exhaust air from A must pass through the throttle, not the check valve.`));
+        return out;
+      },
+    },
+    dwell: {
+      title: 'Stamping press with dwell time', machine: 'press', seq: 'A+ A-',
+      brief: '<p>Press 1S1 once: the punch comes down, <b>holds for 2 seconds</b> so the glue can set, and then returns on its own. The roller valve 1S2 sits at the end of the stroke and the time delay valve 1V2 is set to 2 s.</p>',
+      steps: ['1S1 port 2 → pilot 14 of the impulse valve 1V1; 1V1 drives the cylinder.', '1S2 (roller at 100 %) port 2 → pilot 12 of the time delay valve 1V2.', '1V2 port 2 → pilot 12 of 1V1. Supply 1V1, 1S1, 1S2 and 1V2 port 1.'],
+      start() {
+        const b = builder('Stamping press with dwell'); b.add('cyl', 320, 40, { name: '1A1' }); b.add('valve', 320, 170, { name: '1V1', ways: '52', L: 'pilot', R: 'pilot' });
+        b.add('valve', 130, 310, push('1S1')); b.add('timer', 520, 310, { name: '1V2', t: 2 }); b.add('valve', 520, 440, { name: '1S2', ways: '32nc', L: 'roller', R: 'spring', cyl: '1A1', at: 100 }); b.add('supply', 320, 520); return b.done();
+      },
+      check(c) {
+        const m = need(c, ['1A1', '1V1', '1S1', '1S2', '1V2']); if (m) return m;
+        const r = rig(c); r.run(0.6);
+        const out = [res(r.x('1A1') < 0.05, r.x('1A1') < 0.05 ? 'At rest the punch is up.' : 'The punch is not at rest before Start.')];
+        r.hold('1S1'); r.run(0.3); r.hold('1S1', false);
+        const t1 = r.until(() => r.x('1A1') > 0.95, 3);
+        out.push(res(t1 != null, t1 != null ? 'One press of 1S1 brings the punch down.' : 'Pressing 1S1 does not extend the cylinder. Check 1S1 → 14 of 1V1 → port 4 → A.'));
+        if (t1 == null) return out;
+        const t2 = r.until(() => r.x('1A1') < 0.9, 6);
+        out.push(res(t2 != null && t2 > 1.5 && t2 < 3, t2 == null ? 'The punch never returns. 1S2 must start the timer 1V2, and 1V2 must signal 12 of 1V1.' : t2 < 1.5 ? `The punch returns after only ${t2.toFixed(2)} s. The return signal must pass through the time delay valve.` : `It waits ${t2.toFixed(1)} s at the bottom, then returns.`));
+        const t3 = r.until(() => r.x('1A1') < 0.05, 3);
+        if (t2 != null) out.push(res(t3 != null, t3 != null ? 'Back at rest, ready for the next part.' : 'The punch does not return fully.'));
+        return out;
+      },
+    },
+    bending: {
+      title: 'Bending machine (cascade, 2 groups)', machine: 'bending', seq: 'A+ B+ B- A-',
+      brief: '<p>A sheet is clamped by A, bent by B, B returns and finally the clamp opens: <span class="seq">A+ B+ B− A−</span>. The power section, the memory valve 0V1 and the group lines are drawn. <b>You draw the signal lines.</b></p>',
+      steps: ['Groups: I = A+ B+, II = B− A−.', 'Line I → pilot 14 of 1V1 (A+). Line II → pilot 12 of 2V1 (B−).', 'Roller a1 (1S2) fed by line I → 14 of 2V1 (B+). Roller b0 (2S1) fed by line II → 12 of 1V1 (A−).', 'b1 (2S2) fed by line I → 14 of 0V1 (switch to II). a0 (1S1) fed by line II → Start 0S1 → 12 of 0V1 (back to I).', 'Drop a line onto a group line to branch off it.'],
+      start() { return stripCascade(C.build(C.parse('A+ B+ B- A-').moves)); },
+      check: c => checkCascade(c, 'A+ B+ B- A-'),
+    },
+    drill: {
+      title: 'Drilling station (cascade, 3 groups)', machine: 'drill', seq: 'A+ B+ B- A- C+ C-',
+      brief: '<p>Clamp A, drill B down and up, unclamp, then eject with C: <span class="seq">A+ B+ B− A− C+ C−</span>. Work out the groups and the signal table first, then draw the signal lines.</p>',
+      steps: ['Split into groups; you should get three.', 'Two memory valves, 0V1 and 0V2, are drawn. Line I and II come from 0V1, line III from 0V2.', 'Wire each movement following your signal table.', 'The sensor that ends group I pilots 14 of 0V1, the one that ends group II pilots 14 of 0V2, and the last one goes through Start to 12 of both memory valves.'],
+      start() { return stripCascade(C.build(C.parse('A+ B+ B- A- C+ C-').moves)); },
+      check: c => checkCascade(c, 'A+ B+ B- A- C+ C-'),
+    },
+    marking: {
+      title: 'Final project: punching and marking station', machine: 'marking', seq: 'A+ B+ B- C+ C- A-',
+      brief: '<p>Clamp A, punch with B, mark with C, unclamp: <span class="seq">A+ B+ B− C+ C− A−</span>. Only the power section and the memory valves are drawn. Draw everything else, group lines included.</p>',
+      steps: ['Design on paper first: groups, lines, memory valves, signal table.', 'Draw the group lines from the memory valve outputs. Drop a line on empty sheet to start a junction.', 'Wire the sensors and pilots, then test with Start.'],
+      start() { return stripCascade(C.build(C.parse('A+ B+ B- C+ C- A-').moves), { keepLines: false }); },
+      check: c => checkCascade(c, 'A+ B+ B- C+ C- A-'),
+    },
+  };
+  PL.benchRig = rig;
+  PL.benchKit = { stripCascade, checkCascade };      // for Homework 7 (hw7.js), whose sequence comes from the student's digits
+})();
+
+// ---- hw7.js
+'use strict';
+/* Homework 7 (Robot Details and Mechanisms, Topic 7; one homework per topic, together 30 % of the grade): the control
+   and the cylinders of a bush press. His rules of 2026-11-04: harder than the class work, so that it needs real
+   thinking, and easy to grade or autograded in Moodle. The student's two digits choose one of four orders of the same
+   three cylinders and set the loads, the strokes and the compressor's share. The student draws the cascade on the
+   workbench, sizes the three Festo DSBC cylinders, works out the free air per cycle and the cycle rate the compressor
+   allows, and answers a what-if. The page checks the circuit and the two numbers; the bores and the what-if are scored
+   without feedback. The code carries all of it under a check sum, so the teacher's marking panel
+   (dist/PneuLab-Teacher.html) gives the mark out of 10 at once. Hand-in: the code, pasted as online text on e.tsi.
+   test/hw7test.js proves every digit pair can pass. Festo's forces: PL.DSBC in widgets6.js (catalogue 2012/09, p. 7). */
+(function () {
+  const C = PL.cascade, G = 9.81, P0 = 6, FR = 0.9, K = ['A', 'B', 'C'];
+  const H = PL.HW7 = {
+    // A feeds the housing, B lowers the plate, C presses; none of the four is a class exercise
+    SEQS: ['A+ B+ C+ C- A- B-', 'A+ A- B+ C+ C- B-', 'A+ B+ A- C+ C- B-', 'A+ B+ C+ A- C- B-'],
+    WHY: [
+      'The feeder holds the housing against its stop until the press is back up. Then it goes back, and only then does the plate lift.',
+      'The feeder pushes the housing under the press and goes straight back, so that the next housing can drop while the plate holds this one.',
+      'The feeder goes back as soon as the plate holds the housing, before the press comes down.',
+      'The feeder goes back while the press is still down on the bush, to save time.',
+    ],
+    BORES: Object.keys(PL.DSBC).map(Number),
+    // the stroke that does each cylinder's work: A pushes (+), B lifts its plate as it retracts (−), C presses (+)
+    WORK: { A: '+', B: '-', C: '+' },
+    TOL: 0.01, P: P0, PLOW: 5,
+    digits: () => { const v = PL.store && PL.store.get('academy.hw7.digits', null); return v == null ? null : +v; },
+    variant: d => (Math.floor(d / 10) + 3 * (d % 10)) % 4,
+    target(d) {
+      const a = Math.floor(d / 10), b = d % 10, v = H.variant(d), mB = 45 + 8 * a;
+      return { a, b, v, seq: H.SEQS[v], FA: 240 + 45 * b, mB, FB: mB * G, FC: 650 + 120 * ((a + 2 * b) % 10),
+        s: { A: 60 + 10 * b, B: 80 + 10 * a, C: 20 + 5 * ((a + b) % 8) }, Q: 60 + 10 * ((a + b) % 10) };
+    },
+    need: t => ({ A: t.FA, B: t.FB, C: t.FC }),
+    // the force a DSBC gives on its working stroke after 10 % seal friction, at p bar (Festo's table is for 6 bar)
+    gives: (k, D, p = P0) => FR * PL.DSBC[D][H.WORK[k] === '+' ? 0 : 1] * p / 6,
+    bore: (t, k) => H.BORES.find(D => H.gives(k, D) >= H.need(t)[k]) || null,
+    bores(d) { const t = H.target(d); return { A: H.bore(t, 'A'), B: H.bore(t, 'B'), C: H.bore(t, 'C') }; },
+    full: b => !!b && K.every(k => H.BORES.includes(+b[k])),
+    // free air per cycle in litres: both chambers fill once, rods ignored (module 1), times the absolute pressure ratio
+    air(d, b) { const t = H.target(d); return K.reduce((s, k) => s + 2 * Math.PI / 4 * b[k] * b[k] * t.s[k] / 1e6 * (P0 + 1), 0); },
+    cycles(d, b) { return Math.floor(H.target(d).Q / H.air(d, b) + 1e-9); },
+    // rounded down from Q over the exact free air, or over the student's own free air when that one is within the 1 %
+    // (as the code holds it, 4 significant figures): a rounded air may move the whole number by one near a step
+    cyclesOk(d, b, got, airTyped) {
+      if (got == null || got === '' || !isFinite(+got)) return false;
+      const Q = H.target(d).Q, a = H.air(d, b), ok = [Math.floor(Q / a + 1e-9)];
+      if (H.numOk(a, airTyped)) ok.push(Math.floor(Q / +H.sig(airTyped) + 1e-9));
+      return ok.includes(+got);
+    },
+    whatif(d, b) { const n = H.need(H.target(d)), f = K.filter(k => H.gives(k, +b[k], H.PLOW) < n[k]); return f.length ? f.join('') : 'none'; },
+    WHATIF_Q: 'A second machine joins the same air supply, and the pressure at your press drops to 5 bar. With the bores you chose, which cylinders can no longer do their work?',
+    WHATIF_OPTS: [['none', 'none of them'], ['A', 'A only'], ['B', 'B only'], ['C', 'C only'], ['AB', 'A and B'], ['AC', 'A and C'], ['BC', 'B and C'], ['ABC', 'all three']],
+    // the workbench exercise for these digits: the power section, the roller valves, the memory valves and Start are drawn
+    exercise(d) {
+      const t = H.target(d), seq = t.seq, mv = C.parse(seq).moves, V = C.plan(mv).valves;
+      return {
+        id: 'hw7v' + t.v, title: 'Homework 7: your bush press',
+        brief: `<p>Your order: <span class="seq">${seq.replace(/-/g, '−')}</span>. The cylinders, their power valves, the roller valves, the memory valve${V > 1 ? 's' : ''} and Start are drawn. <b>You draw the group lines and every signal line.</b></p>`,
+        steps: ['On paper first: split the order into groups and write the signal table.', 'Draw the group lines from the memory valves\' outputs. Drop a line on the empty sheet to start a junction.', 'Wire each movement as your signal table says, then the group switches, then Start.', 'Test it with Simulate, then press Check my circuit.'],
+        start: () => PL.benchKit.stripCascade(C.build(mv), { keepLines: false }),
+        check: c => PL.benchKit.checkCascade(c, seq),
+      };
+    },
+    // the circuit, run on a copy: solved, or how many steps ran in the right order before it went wrong
+    circuit(d, circ) {
+      const seq = H.target(d).seq, want = C.parse(seq).moves.map(m => m.c + m.d), n = want.length;
+      if (!circ || !circ.comps) return { solved: false, k: 0, n };
+      let r;
+      try { r = PL.benchKit.checkCascade(JSON.parse(JSON.stringify(circ)), seq); } catch (_) { return { solved: false, k: 0, n }; }
+      if (r.every(x => x.ok)) return { solved: true, k: n, n };
+      if (r.length < 2 || !r[0].ok) return { solved: false, k: 0, n };
+      const log = C.verify(JSON.parse(JSON.stringify(circ)), 16).log;
+      let k = 0; while (k < n && log[k] === want[k]) k++;
+      return { solved: false, k: Math.min(k, n - 1), n };
+    },
+    numOk: (want, got) => got != null && got !== '' && isFinite(+got) && want != null && isFinite(want) && Math.abs(+got - want) <= H.TOL * Math.abs(want) + 1e-9,
+    // the marks out of 10 from what the code holds: f = { b: {A, B, C}, air, cyc, wi, c }, c = 'S' or the steps that ran
+    mark(d, f) {
+      const n = H.target(d).seq.split(' ').length, right = H.bores(d), full = H.full(f.b);
+      const circuit = f.c === 'S' ? 4 : Math.floor(3 * Math.min(+f.c || 0, n - 1) / n);
+      const bores = K.map(k => (f.b && +f.b[k] === right[k] ? 1 : 0));
+      const air = full && H.numOk(H.air(d, f.b), f.air) ? 1 : 0;
+      const cyc = full && H.cyclesOk(d, f.b, f.cyc, f.air) ? 1 : 0;
+      const wi = full && f.wi === H.whatif(d, f.b) ? 1 : 0;
+      return { circuit, bores, air, cyc, wi, total: circuit + bores.reduce((x, y) => x + y, 0) + air + cyc + wi };
+    },
+    sig: v => (v == null || v === '' || !isFinite(+v) ? 'x' : String(+(+v).toPrecision(4))),
+    code(d, f) {
+      const b = K.map(k => (f.b && H.BORES.includes(+f.b[k]) ? +f.b[k] : 'x')).join('-');
+      const cyc = f.cyc == null || f.cyc === '' || !isFinite(+f.cyc) ? 'x' : String(Math.max(0, Math.round(+f.cyc)));
+      const wi = H.WHATIF_OPTS.some(([k]) => k === f.wi) ? f.wi : 'x', c = f.c === 'S' ? 'S' : String(Math.max(0, Math.min(9, Math.round(+f.c || 0))));
+      const s = `HW7.${String(d).padStart(2, '0')}.${b}.${H.sig(f.air)}_${cyc}.w${wi}.c${c}`;
+      let h = 0; for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0;
+      return s + '.' + (h % 46649).toString(36);
+    },
+    decode(code) {
+      const c = String(code).trim(), m = c.match(/^HW7\.(\d{2})\.(\d+|x)-(\d+|x)-(\d+|x)\.([0-9.e+-]+|x)_(\d+|x)\.w(none|[ABC]{1,3}|x)\.c(S|\d)\.([0-9a-z]+)$/);
+      if (!m) throw new Error('Not a Homework 7 code: it starts with HW7., then the digits, the three bores, the two numbers, the what-if and the circuit.');
+      const d = +m[1], num = x => (x === 'x' ? null : +x);
+      const f = { b: { A: num(m[2]), B: num(m[3]), C: num(m[4]) }, air: num(m[5]), cyc: num(m[6]), wi: m[7] === 'x' ? null : m[7], c: m[8] === 'S' ? 'S' : +m[8] };
+      if (H.code(d, f) !== c) throw new Error('The code was changed or cut short.');
+      return { d, f };
+    },
+  };
+
+  /* ---------- the page (browser only) ---------- */
+  const W = PL.W, Kit = PL.wkit, esc = PL.esc;
+  if (!W || !Kit) return;
+  const ANS = 'academy.hw7.ans';
+  const onDigits = (el, fn) => { const h = () => { if (!el.isConnected) document.removeEventListener('hw7digits', h); else fn(); }; document.addEventListener('hw7digits', h); };
+
+  W.hw7num = function (el) {
+    const d0 = H.digits();
+    el.innerHTML = Kit.head('Your press') + `<div class="row"><label for="hw7d">Last two digits of your student number</label>
+      <input id="hw7d" class="ans" type="number" min="0" max="99" step="1" style="width:80px" value="${d0 == null ? '' : d0}"><button class="btn sm pri" data-a="set">Set</button></div>
+      <div class="grid2" style="margin-top:10px"><div data-out></div><div><div data-m></div><p class="cap">Your order, running. The drawing is not to scale.</p></div></div><div data-tab></div>`;
+    const show = () => {
+      const d = H.digits(), o = el.querySelector('[data-out]'), tab = el.querySelector('[data-tab]'), box = document.createElement('div');
+      box.style.cssText = 'background:var(--sheet);border-radius:8px;padding:4px';
+      el.querySelector('[data-m]').replaceChildren(box);
+      if (d == null) { o.innerHTML = '<p>Type your two digits and press Set.</p>'; tab.innerHTML = ''; PL.machineLoop(box, 'bushpress'); return; }
+      const t = H.target(d);
+      o.innerHTML = `<p style="margin-top:0">Digits <b>${String(d).padStart(2, '0')}</b>. Your order: <span class="seq">${t.seq.replace(/-/g, '−')}</span></p><p>${esc(H.WHY[t.v])}</p>
+        <p>The compressor can spare <b>${t.Q} l/min</b> of free air for this press.</p>`;
+      tab.innerHTML = `<div class="tw"><table class="t"><tr><th>Cylinder</th><th>Its job</th><th>Load</th><th>Stroke</th></tr>
+        <tr><td>A, feeder</td><td>pushes the housing out from under the stack in the magazine</td><td>${t.FA} N</td><td>${t.s.A} mm</td></tr>
+        <tr><td>B, plate</td><td>lowers a plate onto the housing to hold it, and lifts it again</td><td>a ${t.mB} kg plate</td><td>${t.s.B} mm</td></tr>
+        <tr><td>C, press</td><td>presses the bush into the housing</td><td>${t.FC} N</td><td>${t.s.C} mm</td></tr></table></div>`;
+      PL.machineLoop(box, 'bushpress', t.seq);
+    };
+    el.querySelector('[data-a=set]').onclick = () => {
+      const v = Math.round(+el.querySelector('#hw7d').value);
+      if (el.querySelector('#hw7d').value === '' || !(v >= 0 && v <= 99)) { PL.toast('Two digits, 00 to 99.'); return; }
+      PL.store.set('academy.hw7.digits', v); show(); document.dispatchEvent(new Event('hw7digits')); PL.toast('Saved. Now draw your control on the workbench.');
+    };
+    show();
+  };
+
+  W.hw7bench = function (el) {
+    el.classList.add('wide');
+    const draw = () => {
+      const d = H.digits();
+      if (d == null) { el.innerHTML = Kit.head('Workbench: your cascade') + '<p style="margin:0">Set your two digits above first.</p>'; return; }
+      const ex = H.exercise(d), done = PL.progress.get('wb:' + ex.id);
+      el.innerHTML = Kit.head('Workbench: your cascade', `<span class="mono" style="font-size:13px;color:${done ? 'var(--ok)' : 'var(--muted)'}">${done ? 'solved ✓' : 'not solved yet'}</span>`) +
+        `${ex.brief}<ol style="font-size:15px">${ex.steps.map(s => `<li>${s}</li>`).join('')}</ol><button class="btn pri" data-open>Open the workbench</button>`;
+      el.querySelector('[data-open]').onclick = () => PL.openBench(ex);
+    };
+    draw(); onDigits(el, draw);
+  };
+
+  W.hw7ans = function (el) {
+    const saved = PL.store.get(ANS, {}) || {}, sb = saved.b || {};
+    const sel = k => `<select id="hw7b${k}"><option value="">choose</option>${H.BORES.map(D => `<option${+sb[k] === D ? ' selected' : ''}>${D}</option>`).join('')}</select>`;
+    const row = (id, label, inner) => `<div class="row"><label for="${id}" style="min-width:min(330px,100%)">${label}</label>${inner}</div>`;
+    el.innerHTML = Kit.head('Your answers') +
+      row('hw7bA', 'Bore of A, the feeder (mm)', sel('A')) + row('hw7bB', 'Bore of B, the plate (mm)', sel('B')) + row('hw7bC', 'Bore of C, the press (mm)', sel('C')) +
+      row('hw7air', 'Free air per cycle (litres)', `<input id="hw7air" class="ans num" type="number" step="any" style="width:130px" value="${saved.air == null ? '' : saved.air}"><span data-ok="air"></span>`) +
+      row('hw7cyc', 'Most cycles per minute the compressor allows', `<input id="hw7cyc" class="ans num" type="number" step="1" style="width:130px" value="${saved.cyc == null ? '' : saved.cyc}"><span data-ok="cyc"></span>`) +
+      `<div class="row" style="margin-top:8px"><label for="hw7wi" style="min-width:min(330px,100%)">${esc(H.WHATIF_Q)}</label>
+        <select id="hw7wi"><option value="">choose</option>${H.WHATIF_OPTS.map(([k, t]) => `<option value="${k}"${saved.wi === k ? ' selected' : ''}>${esc(t)}</option>`).join('')}</select></div>
+      <div class="row" style="margin-top:10px"><button class="btn sm" data-a="chk">Check my numbers</button><button class="btn sm pri" data-a="mk">Make my code</button></div><div class="fb" data-o></div>`;
+    const read = () => {
+      const v = id => el.querySelector('#' + id).value;
+      const a = { b: { A: v('hw7bA') ? +v('hw7bA') : null, B: v('hw7bB') ? +v('hw7bB') : null, C: v('hw7bC') ? +v('hw7bC') : null },
+        air: v('hw7air') === '' ? null : +v('hw7air'), cyc: v('hw7cyc') === '' ? null : +v('hw7cyc'), wi: v('hw7wi') || null };
+      PL.store.set(ANS, a); return a;
+    };
+    const tick = (k, ok, a) => { el.querySelector(`[data-ok="${k}"]`).innerHTML = a == null ? '' : ok ? ' <b style="color:var(--ok)">✓</b>' : ' <b style="color:var(--warn)">✗</b>'; };
+    el.querySelectorAll('select, input').forEach(x => x.addEventListener('input', () => { tick('air', 0, null); tick('cyc', 0, null); }));
+    el.querySelector('[data-a=chk]').onclick = () => {
+      const o = el.querySelector('[data-o]'), d = H.digits(), a = read();
+      if (d == null) { o.className = 'fb no'; o.textContent = 'Set your two digits first.'; return; }
+      if (!H.full(a.b)) { o.className = 'fb no'; o.textContent = 'Choose the three bores first: both numbers are worked out for the bores you chose.'; return; }
+      const okA = H.numOk(H.air(d, a.b), a.air), okC = H.cyclesOk(d, a.b, a.cyc, a.air);
+      tick('air', okA, a.air); tick('cyc', okC, a.cyc);
+      o.className = 'fb ' + (okA && okC ? 'ok' : 'no');
+      o.textContent = okA && okC ? 'Both numbers are right for the bores you chose. The bores and the what-if are marked by your teacher.' : 'A cross: work that number out again, for the bores you chose.';
+    };
+    el.querySelector('[data-a=mk]').onclick = () => {
+      const o = el.querySelector('[data-o]'), d = H.digits(), a = read();
+      if (d == null) { o.className = 'fb no'; o.textContent = 'Set your two digits first.'; return; }
+      const ex = H.exercise(d), r = H.circuit(d, PL.store.get('academy.wb.' + ex.id, null));
+      const code = H.code(d, Object.assign({}, a, { c: r.solved ? 'S' : r.k }));
+      o.className = 'fb ' + (r.solved ? 'ok' : 'no');
+      o.innerHTML = `<div class="mono" style="font-size:14px;user-select:all;word-break:break-all">${esc(code)}</div>${r.solved ? 'Paste this line into the homework on e.tsi.' : 'Your circuit does not run your order yet. The code still works, but it will not get the full 4 points for the circuit.'}`;
+    };
+  };
+
+  const dsbc = Object.entries(PL.DSBC).map(([D, [fa, fr]]) => `<tr><td>DSBC-${D}</td><td>${fa}</td><td>${fr}</td></tr>`).join('');
+  (PL.LESSONS = PL.LESSONS || []).push({
+    id: 'hw7-1', mod: 7, title: 'Homework 7: the control and the cylinders of a bush press', min: 90, you: 'design the cascade control for a three-cylinder machine, size its cylinders from the maker\'s table, and work out the air it uses',
+    html: `<p class="lead">A press fits a bronze bush into a steel housing. A feeder A pushes the housing out of a magazine, a heavy plate B comes down to hold it, and the press C pushes the bush in. Your digits choose the order they move in, the loads and the strokes. Design the control and the cylinders.</p>
+<div data-w="num"></div>
+<h2>What you are given</h2>
+<ul>
+<li><b>The cylinders:</b> Festo DSBC double-acting cylinders, at 6 bar. Allow 10 % for seal friction: a cylinder gives 0.9 of the force in Festo's table.</li>
+<li><b>The plate:</b> its weight is m · g, with g = 9.81 m/s².</li>
+<li><b>The air:</b> each cycle fills both chambers of every cylinder once. Leave the rods out, and turn compressed air into free air with the absolute pressure ratio (p + 1), as in lesson 1.2.</li>
+</ul>
+<div class="tw"><table class="t"><tr><th>Cylinder</th><th>Advancing force at 6 bar (N)</th><th>Retracting force at 6 bar (N)</th></tr>${dsbc}</table></div>
+<p class="cap">Festo DSBC catalogue 2012/09, p. 7. The retracting force is smaller because the rod takes up part of the piston's area.</p>
+<h2>1. Draw the control on the workbench</h2>
+<p>Use the cascade method of module 5. The workbench checks your circuit: one press of Start must run your order once and stop at rest.</p>
+<div data-w="bench"></div>
+<h2>2. Size the three cylinders</h2>
+<p>For each cylinder, choose the smallest DSBC whose force, after the 10 % for friction, is at least its load <b>on the stroke that does the work</b>. Think about each one: which way does it move when it carries its load? This page does not check the bores.</p>
+<h2>3. The air</h2>
+<p>Work out the free air your press uses in one cycle, in litres, with the bores you chose. Then the largest whole number of cycles per minute that the compressor's share allows.</p>
+<h2>4. The what-if</h2>
+<p>Work it out with your bores, then choose your answer in the box below. It is not checked on this page.</p>
+<div data-w="ans"></div>
+<h2>5. Hand it in</h2>
+<p>Press <b>Make my code</b> and paste the line into the homework's text box on e.tsi. The code holds your digits, your circuit's result, your bores, your two numbers and your what-if, so nothing else is needed.</p>
+<h2>How it is marked (10 points)</h2>
+<div class="tw"><table class="t"><tr><th>Criterion</th><th>Full</th><th>Part</th><th>None</th></tr>
+<tr><td>The circuit</td><td>4: one press of Start runs your order once and it stops at rest</td><td>3 · k / n, rounded down: the first k of your n movements run in the right order</td><td>0: something moves before Start, or nothing runs</td></tr>
+<tr><td>The bores</td><td>3: one point for each right bore</td><td></td><td>0</td></tr>
+<tr><td>Free air per cycle</td><td>1: within 1 % for the bores you chose</td><td></td><td>0</td></tr>
+<tr><td>Cycles per minute</td><td>1: the right whole number for the bores you chose</td><td></td><td>0</td></tr>
+<tr><td>The what-if</td><td>1: the right cylinders for the bores you chose</td><td></td><td>0</td></tr></table></div>
+<p class="cap">The marking panel reads your code and gives each point. Two students with the same digits get the same press.</p>`,
+    w: { num: ['hw7num', {}], bench: ['hw7bench', {}], ans: ['hw7ans', {}] },
+  });
+})();
+
+// ---- teacher7.js
+'use strict';
+/* The teacher's page for Topic 7: the answers for one digit pair, and the marking panel for Homework 7 codes (one code
+   gives the detail, several give a table and a CSV). All the maths is PL.HW7 in hw7.js, the same file the students run. */
+(function () {
+  const H = PL.HW7, C = PL.cascade, esc = PL.esc, $ = id => document.getElementById(id), K = ['A', 'B', 'C'];
+  const f2 = (v, n = 2) => (v == null ? 'n/a' : Number(v).toFixed(n));
+  const wiTxt = k => (k == null ? 'not answered' : (H.WHATIF_OPTS.find(o => o[0] === k) || [k, k])[1]);
+  const groups = seq => { const mv = C.parse(seq).moves; return C.group(mv).map(g => g.map(i => C.str(mv[i])).join(' ')).join(' | '); };
+
+  function answers(d) {
+    const t = H.target(d), b = H.bores(d), n = H.need(t), air = H.air(d, b), mv = C.parse(t.seq).moves, P = C.plan(mv);
+    const row = (k, job) => `<tr><td>${k}</td><td>${job}</td><td>${f2(n[k], 1)} N on ${H.WORK[k] === '+' ? 'advancing' : 'retracting'}</td><td>${t.s[k]} mm</td><td><b>DSBC-${b[k]}</b>: ${f2(H.gives(k, b[k]), 1)} N</td><td>${f2(H.gives(k, b[k], H.PLOW), 1)} N</td></tr>`;
+    return `<p style="margin-top:0">Order <span class="seq">${t.seq.replace(/-/g, '−')}</span>: groups ${esc(groups(t.seq)).replace(/-/g, '−')}, so ${P.n} group lines and ${P.valves} memory valve${P.valves > 1 ? 's' : ''}.</p>
+      <div class="tw"><table class="t"><tr><th>Cylinder</th><th>Load</th><th>Needs</th><th>Stroke</th><th>Right bore, 0.9 of Festo at 6 bar</th><th>At 5 bar</th></tr>
+      ${row('A', 'pushes the housing')}${row('B', 'lifts the ' + t.mB + ' kg plate')}${row('C', 'presses the bush')}</table></div>
+      <div class="out" style="margin-top:8px"><div><span>Free air per cycle, 2 · (π/4) D² s · 7, summed</span><span>${f2(air, 3)} l</span></div>
+      <div><span>Compressor's share</span><span>${t.Q} l/min</span></div><div><span>Most cycles per minute, ${t.Q} / ${f2(air, 3)} rounded down</span><span>${H.cycles(d, b)}</span></div>
+      <div><span>What-if at 5 bar</span><span>${wiTxt(H.whatif(d, b))}</span></div></div>
+      <p class="cap">${esc(H.WHY[t.v])} The machine: PneuLab's bush press, ${t.seq.replace(/-/g, '−')}.</p>`;
+  }
+  $('ansGo').onclick = () => {
+    const v = Math.round(+$('ansD').value);
+    $('ansOut').innerHTML = $('ansD').value !== '' && v >= 0 && v <= 99 ? answers(v) : '<p>Two digits, 00 to 99.</p>';
+  };
+  $('ansGo').onclick();
+
+  function detail(code) {
+    const { d, f } = H.decode(code), m = H.mark(d, f), t = H.target(d), b = H.bores(d), full = H.full(f.b);
+    const air = full ? H.air(d, f.b) : null, cyc = full ? H.cycles(d, f.b) : null, wi = full ? H.whatif(d, f.b) : null;
+    const pt = (p, of = 1) => `<b style="color:${p === of ? 'var(--ok)' : p ? 'var(--warn)' : 'var(--bad, #b3261e)'}">${p} / ${of}</b>`;
+    return `<p style="margin-top:0">Digits <b>${String(d).padStart(2, '0')}</b>, order <span class="seq">${t.seq.replace(/-/g, '−')}</span>: <b>${m.total} / 10</b></p>
+      <div class="tw"><table class="t"><tr><th>Criterion</th><th>Student</th><th>Right</th><th>Points</th></tr>
+      <tr><td>The circuit</td><td>${f.c === 'S' ? 'runs the order and stops at rest' : `${f.c} of ${t.seq.split(' ').length} movements in order`}</td><td>runs the order once per Start</td><td>${pt(m.circuit, 4)}</td></tr>
+      ${K.map((k, i) => `<tr><td>Bore of ${k}</td><td>${f.b[k] == null ? 'not chosen' : f.b[k] + ' mm'}</td><td>${b[k]} mm</td><td>${pt(m.bores[i])}</td></tr>`).join('')}
+      <tr><td>Free air per cycle</td><td>${f.air == null ? 'not given' : f.air + ' l'}</td><td>${air == null ? 'needs three bores' : f2(air, 3) + ' l, for the student\'s bores'}</td><td>${pt(m.air)}</td></tr>
+      <tr><td>Cycles per minute</td><td>${f.cyc == null ? 'not given' : f.cyc}</td><td>${cyc == null ? 'needs three bores' : cyc + ', for the student\'s bores'}</td><td>${pt(m.cyc)}</td></tr>
+      <tr><td>What-if at 5 bar</td><td>${wiTxt(f.wi)}</td><td>${wi == null ? 'needs three bores' : wiTxt(wi) + ', for the student\'s bores'}</td><td>${pt(m.wi)}</td></tr></table></div>`;
+  }
+  let csv = '';
+  $('mkGo').onclick = () => {
+    const codes = $('mkIn').value.split(/\s+/).filter(Boolean), o = $('mkOut');
+    $('mkCsv').hidden = true;
+    if (!codes.length) { o.innerHTML = '<p>Paste at least one code.</p>'; return; }
+    if (codes.length === 1) {
+      try { o.innerHTML = detail(codes[0]); } catch (e) { o.innerHTML = `<div class="fb no">${esc(e.message)}</div>`; }
+      return;
+    }
+    const rows = [['code', 'digits', 'order', 'circuit', 'bore A', 'bore B', 'bore C', 'air', 'cycles', 'what-if', 'total']];
+    const html = codes.map(c => {
+      try {
+        const { d, f } = H.decode(c), m = H.mark(d, f);
+        rows.push([c, String(d).padStart(2, '0'), H.target(d).seq, m.circuit, ...m.bores, m.air, m.cyc, m.wi, m.total]);
+        return `<tr><td class="mono" style="font-size:12px;word-break:break-all">${esc(c)}</td><td>${String(d).padStart(2, '0')}</td><td>${m.circuit}</td><td>${m.bores.join(' ')}</td><td>${m.air}</td><td>${m.cyc}</td><td>${m.wi}</td><td><b>${m.total}</b></td></tr>`;
+      } catch (e) {
+        rows.push([c, '', '', '', '', '', '', '', '', '', 'refused']);
+        return `<tr><td class="mono" style="font-size:12px;word-break:break-all">${esc(c)}</td><td colspan="7" style="color:var(--bad, #b3261e)">${esc(e.message)}</td></tr>`;
+      }
+    }).join('');
+    o.innerHTML = `<div class="tw"><table class="t"><tr><th>Code</th><th>Digits</th><th>Circuit /4</th><th>Bores A B C</th><th>Air</th><th>Cycles</th><th>What-if</th><th>Total /10</th></tr>${html}</table></div>`;
+    csv = rows.map(r => r.join(',')).join('\n');
+    $('mkCsv').hidden = false;
+  };
+  $('mkCsv').onclick = () => {
+    const done = () => { $('mkCsv').textContent = 'Copied'; };
+    if (navigator.clipboard) navigator.clipboard.writeText(csv).then(done, () => { $('mkOut').insertAdjacentHTML('beforeend', `<pre>${esc(csv)}</pre>`); });
+    else $('mkOut').insertAdjacentHTML('beforeend', `<pre>${esc(csv)}</pre>`);
+  };
+})();
+
+</script>
+
+</body>
+</html>

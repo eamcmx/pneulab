@@ -1,0 +1,44 @@
+<main style="max-width:1000px;margin:0 auto;padding:18px 16px 60px">
+<article class="lesson">
+<div class="eyebrow">Robot Details and Mechanisms · Topic 7 · teacher only</div>
+<h1>Pneumatics, oil and electric drives: the teacher's page</h1>
+<p class="lead">The class of 20 November, 10:30 to 12:00, runs on PneuLab Academy projected from the front. This page holds the plan, what to watch for, Homework 7 with its answers, and the marking panel.</p>
+
+<h2>Before the class</h2>
+<p>Students read module 0, <b>The theory</b> (0.1 to 0.4, about 30 minutes): the three drives, the symbols, sequences and the cascade, oil and electricity, and every working formula on one page.</p>
+
+<h2>The class, 90 minutes</h2>
+<div class="tw"><table class="t"><tr><th>Time</th><th>Lesson</th><th>What happens</th></tr>
+<tr><td>0:00 to 0:10</td><td>2.2 Reading valve symbols</td><td>The valve decoder: name a 3/2 and a 5/2 valve, find ports 1, 2, 4, 12 and 14.</td></tr>
+<tr><td>0:10 to 0:25</td><td>3.1 Direct and indirect control</td><td>Everyone solves the <i>indirect control</i> exercise on the workbench and presses Check my circuit.</td></tr>
+<tr><td>0:25 to 0:40</td><td>4.1 Describing a sequence, 4.2 Signal overlap</td><td>Write the sequence of a described machine; then watch the limit-valve circuit jam.</td></tr>
+<tr><td>0:40 to 1:05</td><td>5.2 The cascade recipe in six steps</td><td>The six steps on A+ B+ B− A−, then everyone draws the <i>bending machine</i> on the workbench.</td></tr>
+<tr><td>1:05 to 1:20</td><td>6.1 Oil, 6.2 Choosing a drive</td><td>The oil cylinder beside the air one at the same bore; the drive chooser on the three jobs of the line.</td></tr>
+<tr><td>1:20 to 1:30</td><td>Homework 7</td><td>Students set their digits, see their order run, and read the marking table. Point them to 5.3 (three groups) before they start.</td></tr></table></div>
+<p class="cap">Left for study at home: the rest of modules 1 to 3, and 5.3 to 5.5 (three groups and more, the designer, the projects). The whole Academy is about 400 minutes.</p>
+
+<h2>What to watch for</h2>
+<ul>
+<li><b>Something moves before Start.</b> Start must sit in series with the last sensor, between it and the memory valves' reset pilots, not straight on the supply.</li>
+<li><b>A roller valve fed from the main supply.</b> Each sensor takes its air from the group line of its own step; fed from the supply, its old signal stays on in the next group and fights the new one.</li>
+<li><b>The group switch.</b> The sensor that ends a group pilots the memory valve towards the next line. Students often wire it to the power valve instead.</li>
+<li><b>Homework 7, the plate.</b> B lifts its plate as it retracts, so it is sized on the retracting force. Those who use the advancing column choose a bore too small for several digit pairs; the panel shows it as a lost bore point.</li>
+<li><b>Homework 7, the air.</b> Both chambers once per cycle, rods left out, times (p + 1) = 7 for free air.</li>
+</ul>
+
+<h2>Homework 7 on e.tsi</h2>
+<p>An Assignment with online text, 10 points, in the gradebook category Home-work; due 11 December 23:59 (to confirm). The text for students:</p>
+<div class="call key"><p>Open PneuLab Academy, lesson 7.1 <i>Homework 7: the control and the cylinders of a bush press</i>. Type the last two digits of your student number, draw your cascade on the workbench, size the three cylinders, work out the air and answer the what-if. Then press <b>Make my code</b> and paste the code here. The code is all that is marked.</p></div>
+<p>What it asks, and why it needs thinking: the four orders of the same three cylinders differ between neighbours (two have two groups, two have three). The plate cylinder carries its load on the retracting stroke. The two air numbers follow from the bores the student chose, and the what-if at 5 bar is worked out with those bores. The page checks the circuit and the two numbers; it never checks the bores or the what-if.</p>
+
+<h2>The answers for one digit pair</h2>
+<div class="w"><div class="row"><label for="ansD">Digits</label><input id="ansD" class="ans" type="number" min="0" max="99" step="1" style="width:80px" value="20"><button class="btn sm pri" id="ansGo">Show</button></div><div id="ansOut" style="margin-top:10px"></div></div>
+
+<h2>The marking panel</h2>
+<p>Paste one code for the detail, or every code from the e.tsi submissions (one per line, or separated by spaces) for a table. Copy the table as CSV for a spreadsheet.</p>
+<div class="w"><textarea id="mkIn" class="ans" rows="6" style="width:100%;font:13px var(--font-mono)" spellcheck="false" placeholder="HW7.20.32-50-50.4.249_18.wC.cS.…"></textarea>
+<div class="row" style="margin-top:8px"><button class="btn sm pri" id="mkGo">Mark</button><button class="btn sm" id="mkCsv" hidden>Copy as CSV</button></div><div id="mkOut" style="margin-top:10px"></div></div>
+<p class="cap">Built from the same code as the student's page (tutorial/hw7.js); test/hw7test.js proves all 100 digit pairs reach 10 points with the right answers.</p>
+</article>
+</main>
+<!--SCRIPTS-->

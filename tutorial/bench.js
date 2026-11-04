@@ -226,4 +226,5 @@
     },
   };
   PL.benchRig = rig;
+  PL.benchKit = { stripCascade, checkCascade };      // for Homework 7 (hw7.js), whose sequence comes from the student's digits
 })();

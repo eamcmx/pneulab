@@ -6,6 +6,7 @@
     get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (_) { return d; } },
     set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (_) { /* storage unavailable */ } },
   };
+  PL.store = store;
   const prog = store.get('academy.progress', {});
   PL.progress = { get: k => prog[k], set(k, v) { prog[k] = v; store.set('academy.progress', prog); updateProg(); } };
   const L = PL.LESSONS, MODS = PL.MODULES;
