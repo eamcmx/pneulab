@@ -2,13 +2,14 @@
 /* Modules 1–2: air at work, components and symbols. */
 (function () {
   PL.MODULES = [
+    { id: 0, title: 'The theory' },
     { id: 1, title: 'Air at work' },
     { id: 2, title: 'Components and symbols' },
     { id: 3, title: 'Basic circuits' },
     { id: 4, title: 'Sequences' },
     { id: 5, title: 'The cascade method' },
   ];
-  PL.LESSONS = [];
+  PL.LESSONS = PL.LESSONS || [];            // module 0 (lessons0.js) comes first
   const lesson = o => PL.LESSONS.push(o);
   const ex = i => () => { const x = PL.EXAMPLES[i]; return x.build(); };
   PL.mini = function (title, fn) {   // small builder for lesson circuits
