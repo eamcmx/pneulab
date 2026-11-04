@@ -29,7 +29,8 @@ let course = read(tut, 'tut.html').replace('<!--SCRIPTS-->', () =>
 fs.writeFileSync(path.join(out, 'PneuLab-Academy.artifact.html'), course);
 fs.writeFileSync(path.join(out, 'PneuLab-Academy.html'), skeleton(course));
 // teacher's page: the course's head and styles, its own body, and the same Homework 7 code the students run
-const tutHtml = read(tut, 'tut.html'), head = tutHtml.slice(0, tutHtml.indexOf('</style>') + 8).replace(/<title>[^<]*<\/title>/, '<title>PneuLab Teacher, Topic 7</title>');
+const tutHtml = read(tut, 'tut.html'), head = tutHtml.slice(0, tutHtml.indexOf('</style>') + 8).replace(/<title>[^<]*<\/title>/, '<title>PneuLab Teacher, Topic 7</title>')
+  .replace(/<meta name="description" content="[^"]*">/, '<meta name="description" content="Robot Details and Mechanisms, Topic 7: the class plan, the Homework 7 answers and the marking panel.">');
 const teacher = head + '\n' + read(tut, 'teacher7.html').replace('<!--SCRIPTS-->', () => scripts([...ENGINE, [src, 'cascade.js'], [tut, 'player.js'], [tut, 'widgets.js'], [tut, 'widgets6.js'], [tut, 'bench.js'], [tut, 'hw7.js'], [tut, 'teacher7.js']]));
 fs.writeFileSync(path.join(out, 'PneuLab-Teacher.artifact.html'), teacher);
 fs.writeFileSync(path.join(out, 'PneuLab-Teacher.html'), skeleton(teacher));
