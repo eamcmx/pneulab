@@ -35,10 +35,12 @@ with sync_playwright() as p:
     for lid in ids:
         pg.evaluate("id => { location.hash = 'l' + id; }", lid)
         pg.wait_for_timeout(500)
-        n = pg.evaluate("document.querySelectorAll('[data-w]').length")
+        n = pg.evaluate("document.querySelectorAll('[data-w], video').length")      # the narrated lesson 0-5: its figure is the video
         if lid.startswith("0-") or lid.startswith("6-"):
             pg.screenshot(path=os.path.join(OUT, "lesson_%s.png" % lid), full_page=True)
             ok(n > 0, "lesson %s: %d figures" % (lid, n))
+        for src in pg.evaluate("[...document.querySelectorAll('video')].map(v => v.getAttribute('src'))"):
+            ok(os.path.exists(os.path.join(os.path.dirname(PAGE), src)), "lesson %s: its video %s is next to the page" % (lid, src))
     ok(not errs, "no page errors %s" % (errs[:3] or ""))
     b.close()
 print("ALL PASS" if not bad else "%d FAILED" % bad)

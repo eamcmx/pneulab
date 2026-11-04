@@ -2,3 +2,6 @@ node_modules/
 .DS_Store
 Thumbs.db
 test/_shots/
+
+# the narrated theory video: copied in by build.js from the MSESR videos folder, too big to commit
+dist/*.mp4

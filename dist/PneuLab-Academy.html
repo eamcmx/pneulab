@@ -2843,6 +2843,23 @@ PL.lib('Lines', 'Text label', 'text');
       ] }],
     },
   });
+
+  // the narrated explainer of module 0 (three.js, Gemini Pro voice Autonoe): his ask of 2026-11-04, a video per theory part
+  lesson({
+    id: '0-5', mod: 0, title: 'The theory, narrated', min: 6, you: 'follow the whole theory of pneumatics once more as one story, and find where each idea is worked out',
+    html: `<p class="lead">You have read the four theory lessons. This video tells the same theory as one story, in about five minutes. The cylinders are cut open to show the force, and the circuits are drawn in the symbols of this course, moving as they work.</p>
+<video class="vid" controls preload="metadata" playsinline src="rdm7_pneu_theory_three_720p.mp4" style="display:block;width:100%;max-width:960px;margin:12px auto;border-radius:12px;background:#15171c"></video>
+<h2>Where each idea starts</h2>
+<div class="tw"><table class="t"><tr><th>From</th><th>Idea</th><th>Read it in</th></tr>
+<tr><td>0:05</td><td>three ways to move a machine: electric, air and oil</td><td>0.1</td></tr>
+<tr><td>0:33</td><td>pressure makes force, the 50 mm piston, the rod side, and why air is springy</td><td>0.1</td></tr>
+<tr><td>1:34</td><td>from the compressor to the cylinder; single-acting and double-acting cylinders</td><td>0.2</td></tr>
+<tr><td>1:55</td><td>the 5/2 valve, how a valve is worked, and the logic valves</td><td>0.2</td></tr>
+<tr><td>2:34</td><td>direct and indirect control, meter-out, and the way back</td><td>0.3</td></tr>
+<tr><td>3:00</td><td>a sequence, signal overlap and the cascade</td><td>0.3</td></tr>
+<tr><td>4:00</td><td>oil, flow and power, and choosing a drive</td><td>0.4</td></tr></table></div>
+<p>Pause at 0:46, where the 50 mm piston pushes. What would a 63 mm piston push at the same 6 bar? Work it out, then check: A = π · 63² / 4 = 3117 mm², and F = 0.6 · 3117 = 1870 N.</p>`,
+  });
 })();
 
 // ---- lessons1.js

@@ -35,3 +35,10 @@ const teacher = head + '\n' + read(tut, 'teacher7.html').replace('<!--SCRIPTS-->
 fs.writeFileSync(path.join(out, 'PneuLab-Teacher.artifact.html'), teacher);
 fs.writeFileSync(path.join(out, 'PneuLab-Teacher.html'), skeleton(teacher));
 for (const f of ['PneuLab.html', 'PneuLab-Academy.html', 'PneuLab-Teacher.html']) console.log('built', f, fs.statSync(path.join(out, f)).size, 'bytes');
+// the narrated theory video of module 0: the 720p web copy made in the MSESR videos folder, copied next to the course page,
+// which plays it by its name (on e.tsi it goes into the same File resource); kept out of git (.gitignore: dist/*.mp4)
+const VIDS = 'C:/Users/eamer/Documents/MSESR-build/data/lectures/_v3/M-407-01/session-03-v5/videos/narrated/web';
+for (const v of new Set((read(tut, 'lessons0.js').match(/rdm\d+_\w+_three_720p\.mp4/g) || []))) {
+  if (!fs.existsSync(path.join(VIDS, v))) throw new Error('missing video: ' + v + ' (looked in ' + VIDS + ')');
+  fs.copyFileSync(path.join(VIDS, v), path.join(out, v)); console.log('video', v, (fs.statSync(path.join(out, v)).size / 1048576).toFixed(1), 'MB');
+}
