@@ -41,6 +41,13 @@ with sync_playwright() as p:
             ok(n > 0, "lesson %s: %d figures" % (lid, n))
         for src in pg.evaluate("[...document.querySelectorAll('video')].map(v => v.getAttribute('src'))"):
             ok(os.path.exists(os.path.join(os.path.dirname(PAGE), src)), "lesson %s: its video %s is next to the page" % (lid, src))
+        # the browser must load it, and it must be 4 to 6.5 minutes long (his range of 5 November 2026)
+        for src, dur in pg.evaluate("""() => Promise.all([...document.querySelectorAll('video')].map(v => new Promise(r => {
+              const done = () => r([v.getAttribute('src'), v.duration]);
+              if (v.readyState >= 1) return done();
+              v.addEventListener('loadedmetadata', done, {once: true}); v.addEventListener('error', () => r([v.getAttribute('src'), -1]), {once: true});
+              v.load(); setTimeout(() => r([v.getAttribute('src'), -2]), 8000); })))"""):
+            ok(240 <= dur <= 390, "lesson %s: the browser plays %s, %d:%02d long" % (lid, src, max(dur, 0) // 60, max(dur, 0) % 60))
     ok(not errs, "no page errors %s" % (errs[:3] or ""))
     b.close()
 print("ALL PASS" if not bad else "%d FAILED" % bad)
