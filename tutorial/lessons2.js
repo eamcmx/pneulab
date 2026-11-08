@@ -26,8 +26,8 @@
       b1: ['bench', { id: 'direct' }],
       b2: ['bench', { id: 'indirect' }],
       q: ['mcq', { id: '3-1', qs: [
-        { q: 'A large cylinder is 15 m away from the operator. Which control do you choose?', o: ['Direct: one valve is cheaper', 'Indirect: a small signal valve at the operator, the power valve near the cylinder'], a: 1, ex: 'Long, thick power lines are slow and wasteful. A thin signal line and a power valve close to the cylinder is the standard solution.' },
-        { q: 'In a circuit diagram, where do you find the limit valves?', o: ['Next to the cylinder they sense', 'At the bottom, with the other signal inputs', 'At the top'], a: 1, ex: 'Diagrams are organised by signal flow, not by physical position. A mark on the cylinder shows where each limit valve really sits.' },
+        { q: 'A large cylinder is 15 m away from the operator. Which control do you choose?', o: ['Direct: one valve, so it is cheaper and simpler', 'Indirect: signal valve here, power valve there', 'Direct, with a bigger hand valve for the flow'], a: 1, ex: 'Long, thick power lines are slow and wasteful. A thin signal line and a power valve close to the cylinder is the standard solution.' },
+        { q: 'In a circuit diagram, where do you find the limit valves?', o: ['Next to the cylinder they sense, as on the machine', 'At the bottom, with the signal inputs', 'At the top, beside the cylinders'], a: 1, ex: 'Diagrams are organised by signal flow, not by physical position. A mark on the cylinder shows where each limit valve really sits.' },
       ] }],
     },
   });
@@ -74,8 +74,8 @@
       p2: ['player', { circ: ex(5), title: 'Quick exhaust valve comparison', chart: true, height: 380, hint: 'Hold 1S1 until both cylinders are out, then release. The chart below shows 1A1 (with quick exhaust) returning first.' }],
       b1: ['bench', { id: 'meterout' }],
       q: ['mcq', { id: '3-3', qs: [
-        { q: 'A double-acting cylinder must extend slowly and smoothly. Where does the throttle go?', o: ['In the line to port A, throttling the incoming air', 'In the line to port B, throttling the air leaving the rod side', 'At the supply'], a: 1, ex: 'Meter-out: when extending, the air leaves through port B. Throttle it there.' },
-        { q: 'Why is meter-out smoother?', o: ['Less air is used', 'The piston is held between supply pressure and back pressure', 'The valve is larger'], a: 1, ex: 'With air pressure on both sides, load changes are absorbed by the air cushion instead of making the piston jump.' },
+        { q: 'A double-acting cylinder must extend slowly and smoothly. Where does the throttle go?', o: ['In the line to A, throttling the air going into the cap side', 'In the line to B, on the air leaving the rod side', 'At the supply, throttling all the air into the valve'], a: 1, ex: 'Meter-out: when extending, the air leaves through port B. Throttle it there.' },
+        { q: 'Why is meter-out smoother?', o: ['Less air is used, so the pressure stays steadier', 'Air presses on both sides of the piston', 'The valve can be larger, so the flow is smoother'], a: 1, ex: 'With air pressure on both sides, load changes are absorbed by the air cushion instead of making the piston jump.' },
       ] }],
     },
   });
@@ -100,8 +100,8 @@
       p2: ['player', { circ: ex(7), title: 'Return after a delay', machine: 'press', chart: true, height: 420, hint: 'Press 1S1. The timer 1V2 starts when the piston reaches 1S2; after 3 s the cylinder returns.' }],
       b1: ['bench', { id: 'dwell' }],
       q: ['mcq', { id: '3-4', qs: [
-        { q: 'What does the label a1 mean?', o: ['Cylinder A, first valve', 'A sensor that is pressed when cylinder A is extended', 'Air supply 1'], a: 1, ex: 'a0 and a1 are the end-position sensors of cylinder A: retracted and extended.' },
-        { q: 'Why does an automatic cycle need a memory (impulse) valve?', o: ['To store air', 'Because the limit valve signal disappears as soon as the cylinder moves away', 'To make it faster'], a: 1, ex: 'The memory valve turns a short pulse into a lasting command.' },
+        { q: 'What does the label a1 mean?', o: ['The first valve of cylinder A, in chain 1', 'The sensor pressed when A is extended', 'The supply line of group 1 for cylinder A'], a: 1, ex: 'a0 and a1 are the end-position sensors of cylinder A: retracted and extended.' },
+        { q: 'Why does an automatic cycle need a memory (impulse) valve?', o: ['To store enough air for the next stroke of the cylinder', 'A limit valve’s signal ends once the cylinder moves', 'To make the cylinder move faster than a spring valve'], a: 1, ex: 'The memory valve turns a short pulse into a lasting command.' },
       ] }],
     },
   });
@@ -156,8 +156,8 @@
       p1: ['player', { circ: () => C.build(C.parse('A+ B+ B- A-').moves, { mode: 'naive' }), title: 'Plain limit valves: A+ B+ B− A−', machine: 'bending', height: 460, hint: 'Press 0S1 (Start). Nothing happens: look at 1V1. Pilot 12 already has air from b0 (2S1), so the start signal at 14 cannot switch it.' }],
       ov: ['overlap', { seq: 'A+ B+ B- A-' }],
       q: ['mcq', { id: '4-2', qs: [
-        { q: 'Which of these sequences has signal overlap with plain limit valves?', o: ['A+ B+ A− B−', 'A+ B+ B− A−', 'A+ A−'], a: 1, ex: 'Use the checker above: A+ B+ B− A− is blocked twice, at A+ (by b0) and at B− (by a1).' },
-        { q: 'What does a jammed impulse valve do when it gets air on both 12 and 14?', o: ['It switches back and forth', 'It stays in its last position', 'It vents both outputs'], a: 1, ex: 'Equal pilot forces on both sides: the spool stays where it is.' },
+        { q: 'Which of these sequences has signal overlap with plain limit valves?', o: ['A+ B+ A− B−', 'A+ B+ B− A−', 'A+ B+ C+ A− B− C−'], a: 1, ex: 'Use the checker above: A+ B+ B− A− is blocked twice, at A+ (by b0) and at B− (by a1).' },
+        { q: 'What does a jammed impulse valve do when it gets air on both 12 and 14?', o: ['It switches back and forth between the two', 'It stays in its last position', 'It vents both outputs, so the cylinder floats'], a: 1, ex: 'Equal pilot forces on both sides: the spool stays where it is.' },
         { q: 'A sequence of the form X+ Y+ Y− X− (one cylinder inside another)…', o: ['always has signal overlap', 'never has signal overlap', 'only overlaps at high speed'], a: 0, ex: 'Y− is ordered by y1 while x1, which ordered Y+, is still pressed. And at rest y0 is pressed, which orders X− while Start orders X+. The nested pattern always overlaps.' },
       ] }],
     },

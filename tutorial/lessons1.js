@@ -44,18 +44,21 @@
 <li><b>Build real circuits.</b> In workbench exercises you draw the circuit yourself, and <i>Check my circuit</i> tests it.</li>
 <li><b>Your progress stays in this browser.</b> The tick marks in the lesson list show what you have done.</li></ul>
 <h2>The road ahead</h2>
-<ol><li><b>Air at work.</b> Pressure, force and how compressed air is made and cleaned.</li>
+<ol start="0"><li><b>The theory.</b> The whole topic on four pages, with every working formula: read it first.</li>
+<li><b>Air at work.</b> Pressure, force and how compressed air is made and cleaned.</li>
 <li><b>Components and symbols.</b> Cylinders, valves and how to read their ISO 1219 symbols.</li>
 <li><b>Basic circuits.</b> Direct and indirect control, logic, speed control and timing.</li>
-<li><b>Sequences.</b> Describing a machine's cycle and the trap of signal overlap.</li>
-<li><b>The cascade method.</b> A reliable recipe for designing any multi-cylinder sequence.</li></ol>
+<li><b>Sequences.</b> Describing a machine’s cycle and the trap of signal overlap.</li>
+<li><b>The cascade method.</b> A reliable recipe for designing any multi-cylinder sequence.</li>
+<li><b>Oil and electricity.</b> A hydraulic cylinder beside an air one, and how to choose a drive for a job.</li>
+<li><b>Homework 7.</b> The control and the cylinders of a bush press, checked on the workbench.</li></ol>
 <div data-w="q"></div>`,
     w: {
       gal: ['gallery', { title: 'Pneumatics at work', items: [['bending', 'Clamp, then bend a metal sheet.'], ['lift', 'Lift a box and push it onto a higher conveyor.'], ['door', 'Open and close the doors of a bus or train.'], ['press', 'Stamp, punch or press a part.']] }],
       q: ['mcq', { id: '1-1', qs: [
         { q: 'A machine must hold a part at exactly 37.5 mm, then at 81.2 mm, then at 12.0 mm. Which drive suits it best?', o: ['A standard pneumatic cylinder', 'An electric servo drive', 'A single-acting cylinder with a stronger spring'], a: 1, ex: 'Pneumatic cylinders are made to run between two end stops. Accurate positions in mid-stroke call for an electric servo drive.' },
-        { q: 'What happens when a pneumatic cylinder is overloaded?', o: ['It stalls without damage', 'The pipe bursts', 'The compressor stops'], a: 0, ex: 'Air is compressible and the pressure is limited by the regulator, so an overloaded cylinder simply stops. This is one reason air is popular for clamping.' },
-        { q: 'What is the main drawback of compressed air as an energy carrier?', o: ['It is dirty', 'It is dangerous to store', 'Making it uses a lot of electrical energy'], a: 2, ex: 'Compressing air turns much of the electrical energy into heat. Pneumatics is cheap to build but comparatively expensive to run, which is why leaks matter.' },
+        { q: 'What happens when a pneumatic cylinder is overloaded?', o: ['The pressure rises until a pipe bursts', 'It stalls without damage', 'The compressor stops to protect the cylinder'], a: 1, ex: 'Air is compressible and the pressure is limited by the regulator, so an overloaded cylinder simply stops. This is one reason air is popular for clamping.' },
+        { q: 'What is the main drawback of compressed air as an energy carrier?', o: ['Its exhaust leaves oil mist on every product', 'Making it costs a lot of electrical energy', 'Stored air is as dangerous as stored fuel'], a: 1, ex: 'Compressing air turns much of the electrical energy into heat. Pneumatics is cheap to build but comparatively expensive to run, which is why leaks matter.' },
       ] }],
     },
   });
@@ -90,9 +93,9 @@
       air: ['air', {}],
       n4: ['num', { id: 'consumption', title: 'Air consumption', ctx: 'A double-acting cylinder (<b>32 mm</b> piston, <b>100 mm</b> stroke) makes <b>20</b> cycles per minute at <b>6 bar</b>. Ignore the rod volume.', q: 'How much free air does it use per minute?', unit: 'L/min', ans: 22.5, tol: 0.04, dp: 1, hint: 'Work in decimetres so volumes come out in litres. Two strokes per cycle, times (p + 1).', sol: 'A = π/4 × 0.32² = 0.0804 dm². One stroke: 0.0804 × 1.0 dm = 0.0804 L.<br>Per cycle: 2 × 0.0804 × (6 + 1) = 1.126 L of free air. Per minute: 1.126 × 20 = <b>22.5 L/min</b>.' }],
       q: ['mcq', { id: '1-2', qs: [
-        { q: 'A gauge on the supply line shows 6 bar. What is the absolute pressure?', o: ['5 bar', 'About 7 bar', '6 bar'], a: 1, ex: 'Absolute = gauge + atmospheric ≈ 6 + 1 = 7 bar.' },
-        { q: 'Why is the retracting force of a double-acting cylinder smaller than its extending force?', o: ['The return air is colder', 'The rod takes up part of the piston area', 'The exhaust valve is smaller'], a: 1, ex: 'On the rod side, the air only acts on the ring between the rod and the cylinder wall.' },
-        { q: 'You double the piston diameter. The force at the same pressure becomes…', o: ['twice as large', 'four times as large', 'unchanged'], a: 1, ex: 'Area grows with D², so doubling D multiplies the area and the force by four.' },
+        { q: 'A gauge on the supply line shows 6 bar. What is the absolute pressure?', o: ['About 5 bar (6 minus the atmosphere)', 'About 7 bar', 'Still 6 bar: gauge and absolute agree'], a: 1, ex: 'Absolute = gauge + atmospheric ≈ 6 + 1 = 7 bar.' },
+        { q: 'Why is the retracting force of a double-acting cylinder smaller than its extending force?', o: ['The exhaust air on the other side pushes back harder', 'The rod takes up part of the piston area', 'The seals rub harder when the rod moves inwards'], a: 1, ex: 'On the rod side, the air only acts on the ring between the rod and the cylinder wall.' },
+        { q: 'You double the piston diameter. The force at the same pressure becomes…', o: ['twice as large, like the diameter', 'four times as large', 'the same: only the pressure sets the force'], a: 1, ex: 'Area grows with D², so doubling D multiplies the area and the force by four.' },
       ] }],
     },
   });
@@ -111,15 +114,15 @@
       sup: ['supply', {}],
       pl: ['player', { title: 'Pressure regulation', height: 320, hint: 'The supply delivers 8 bar, the service unit is set to 4 bar. Hold the pushbutton and watch the gauge. Try changing the regulated pressure: open the Simulator and build it yourself.',
         circ: () => PL.mini('Pressure regulation', (add, tube) => {
-          const s = add('supply', 60, 360, { p: 8 }), su = add('service', 110, 300, { p: 4 });
+          const s = add('supply', 40, 360, { p: 8 }), su = add('service', 110, 300, { p: 4 });
           const v = add('valve', 210, 250, { name: '1S1', ways: '32nc', L: 'push', R: 'spring' }), c = add('cyl', 250, 100, { name: '1A1', kind: 'single', bore: 25, rod: 8, stroke: 50 });
-          const j2 = add('junction', 200, 170), g = add('gauge', 280, 170, {}, 90);
+          const j2 = add('junction', 200, 170), g = add('gauge', 300, 150);     // upright, its reading clear of the pipe
           tube(s, '1', su, '1'); tube(su, '2', v, '1'); tube(v, '2', j2, '1'); tube(j2, '1', c, 'A'); tube(j2, '1', g, '1');
         }) }],
       q: ['mcq', { id: '1-3', qs: [
-        { q: 'Why does a compressed air network need a dryer?', o: ['To make the air lighter', 'Water would condense in pipes and valves, causing rust and sticking', 'To raise the pressure'], a: 1, ex: 'Compressed air holds water vapour. When it cools in the pipes, the water condenses unless it has been removed.' },
-        { q: 'What does the pressure regulator in a service unit do?', o: ['It keeps the working pressure steady even when the line pressure changes', 'It increases the pressure for heavy loads', 'It stores air'], a: 0, ex: 'The regulator reduces the higher, fluctuating line pressure to a stable working pressure.' },
-        { q: 'Where is condensate collected?', o: ['At the highest point', 'At low points and in the receiver, from where it is drained', 'In the cylinder'], a: 1, ex: 'Water runs downhill: pipes slope towards drain points, and branches leave the main line from the top.' },
+        { q: 'Why does a compressed air network need a dryer?', o: ['Dry air is lighter, so it flows faster in the pipes', 'Water would condense in pipes and valves', 'Moist air cannot be compressed above about 6 bar'], a: 1, ex: 'Compressed air holds water vapour. When it cools in the pipes, the water condenses unless it has been removed: pipes rust and valves stick.' },
+        { q: 'What does the pressure regulator in a service unit do?', o: ['It holds a steady working pressure', 'It raises the pressure when a heavy load needs it', 'It stores air for the peaks of demand at the machine'], a: 0, ex: 'The regulator reduces the higher, fluctuating line pressure to a stable working pressure.' },
+        { q: 'Where is condensate collected?', o: ['At the highest point, where the warm air rises', 'At low points and in the receiver', 'In the cylinders, which blow it out with the exhaust'], a: 1, ex: 'Water runs downhill: pipes slope towards drain points, where it is drained, and branches leave the main line from the top.' },
       ] }],
     },
   });
@@ -143,8 +146,8 @@
       da: ['player', { circ: ex(1), title: 'Double-acting cylinder', height: 340, hint: 'Hold 1S1. Notice how one chamber fills while the other one exhausts.' }],
       q: ['mcq', { id: '2-1', qs: [
         { q: 'A cylinder must push a part out of a press with a short stroke. Air consumption should be low. Best choice?', o: ['Single-acting', 'Double-acting', 'Either; there is no difference'], a: 0, ex: 'Short stroke, force in one direction only: a single-acting cylinder is simpler and uses less air.' },
-        { q: 'What does the label 2V1 tell you?', o: ['Second valve in chain 1', 'First valve in chain 2, the one driving cylinder 2A1', 'A valve with two ports'], a: 1, ex: 'Digit = chain (cylinder 2), letter V = valve, last digit = its number in that chain.' },
-        { q: 'Why might a double-acting cylinder extend faster than it retracts at the same flow?', o: ['The rod side has less volume to fill, so actually it retracts faster', 'Retraction is always slower', 'Gravity'], a: 0, ex: 'Trick question: the rod side holds less air, so for the same flow it often retracts faster, though with less force.' },
+        { q: 'What does the label 2V1 tell you?', o: ['The second valve in chain 1, after 1V1', 'Valve 1 of chain 2: it drives 2A1', 'A valve with two ports, in position 1'], a: 1, ex: 'Digit = chain (cylinder 2), letter V = valve, last digit = its number in that chain.' },
+        { q: 'A double-acting cylinder gets the same air flow in both directions. Which stroke is usually faster?', o: ['Extending: the full piston area gives more force', 'Retracting: the rod side holds less air to fill', 'Neither: the same flow gives the same speed'], a: 1, ex: 'Speed is flow divided by area. The rod takes up part of the area on the rod side, so that chamber fills sooner and the cylinder often retracts faster, though with less force.' },
       ] }],
     },
   });
@@ -167,17 +170,17 @@
     w: {
       dec: ['decoder', {}],
       q: ['mcq', { id: '2-2', qs: [
-        { q: 'What is this valve?', fig: fig({ ways: '32nc', L: 'push', R: 'spring' }), o: ['3/2 normally closed, pushbutton, spring return', '3/2 normally open, pushbutton', '2/2 normally closed'], a: 0, ex: '3 ports, 2 squares; in the normal (right) square port 1 is blocked and 2 vents to 3: normally closed.' },
+        { q: 'What is this valve?', fig: fig({ ways: '32nc', L: 'push', R: 'spring' }), o: ['3/2 normally closed, pushbutton', '3/2 normally open, pushbutton, spring return', '2/2 normally closed, pushbutton, spring return'], a: 0, ex: '3 ports, 2 squares; in the normal (right) square port 1 is blocked and 2 vents to 3: normally closed. A spring pushes it back when the button is released.' },
         { q: 'And this one?', fig: fig({ ways: '52', L: 'pilot', R: 'pilot' }), o: ['5/2 air-piloted, spring return', '5/2 memory (impulse) valve', '5/3 valve'], a: 1, ex: 'Pilots on both sides and no spring: it keeps its position. That is a memory valve.' },
-        { q: 'In this 5/2 valve, which ports are connected when pilot 14 gets air?', fig: fig({ ways: '52', L: 'pilot', R: 'spring' }), o: ['1 → 2 and 4 → 5', '1 → 4 and 2 → 3', 'All closed'], a: 1, ex: 'The pilot number tells you: 14 connects 1 to 4. At the same time, output 2 exhausts through 3.' },
-        { q: 'What does the small triangle at port 3 mean?', o: ['A pressure source', 'An exhaust open to the atmosphere', 'A pilot port'], a: 1, ex: 'A plain triangle at a port means the air escapes to the atmosphere there, often through a silencer.' },
-        { q: 'What does this valve do in its centre position?', fig: fig({ ways: '53c', L: 'pilot', R: 'pilot' }, 1), o: ['All ports closed: the cylinder is held in place', 'Both outputs exhausted', 'Supply to both outputs'], a: 0, ex: 'A 5/3 closed-centre valve traps the air in both chambers, so the cylinder stops where it is (roughly; air is compressible).' },
+        { q: 'In this 5/2 valve, which ports are connected when pilot 14 gets air?', fig: fig({ ways: '52', L: 'pilot', R: 'spring' }), o: ['1 → 2 and 4 → 5', '1 → 4 and 2 → 3', 'All ports closed until 12 gets air too'], a: 1, ex: 'The pilot number tells you: 14 connects 1 to 4. At the same time, output 2 exhausts through 3.' },
+        { q: 'What does the small triangle at port 3 mean?', o: ['A pressure source feeding the valve', 'An exhaust to the open air', 'A pilot port for a remote signal'], a: 1, ex: 'A plain triangle at a port means the air escapes to the atmosphere there, often through a silencer.' },
+        { q: 'What does this valve do in its centre position?', fig: fig({ ways: '53c', L: 'pilot', R: 'pilot' }, 1), o: ['All ports closed: the cylinder stops', 'Both outputs exhausted: the cylinder floats', 'Supply to both outputs: the cylinder creeps out'], a: 0, ex: 'A 5/3 closed-centre valve traps the air in both chambers, so the cylinder stops where it is (roughly; air is compressible).' },
       ] }],
     },
   });
 
   /* ------------------------------------------------------------------ 2.3 */
-  const ic = (t, p) => `<span style="display:inline-block;width:70px;vertical-align:middle">${PL.icon(t, p)}</span>`;
+  const ic = (t, p) => `<span style="display:inline-block;width:${t === 'timer' ? 130 : 70}px;vertical-align:middle">${PL.icon(t, p)}</span>`;   // the timer symbol is wide
   lesson({
     id: '2-3', mod: 2, title: 'Flow, logic and timing valves', min: 12, you: 'recognise the helpers that make circuits smart',
     html: `<p class="lead">Besides directional valves, a handful of small helpers control how much air flows, combine signals and create delays.</p>
@@ -202,8 +205,8 @@
         }) }],
       q: ['mcq', { id: '2-3', qs: [
         { q: 'A door must open from inside OR from the driver’s seat. Which valve joins the two signals?', o: ['Dual-pressure valve', 'Shuttle valve', 'Check valve'], a: 1, ex: 'The shuttle valve is the OR element and seals the unused input.' },
-        { q: 'Why not simply join two signal lines with a T-junction?', o: ['It works the same', 'The air escapes through the exhaust of the valve that is not pressed', 'T-junctions are not allowed'], a: 1, ex: 'The unpressed 3/2 valve connects its output to its exhaust, so the signal leaks away. The shuttle valve prevents this.' },
-        { q: 'Which element sets the speed of a cylinder in one direction only?', o: ['Throttle valve', 'One-way flow control valve', 'Quick exhaust valve'], a: 1, ex: 'The check valve lets air through freely one way, so only the other direction is throttled.' },
+        { q: 'Why not simply join two signal lines with a T-junction?', o: ['It works the same, just without the extra part', 'It leaks out of the other valve’s exhaust', 'T-junctions are not allowed by ISO 1219'], a: 1, ex: 'The unpressed 3/2 valve connects its output to its exhaust, so the signal leaks away. The shuttle valve prevents this.' },
+        { q: 'Which element sets the speed of a cylinder in one direction only?', o: ['Throttle valve, set to a small opening', 'One-way flow control valve', 'Quick exhaust valve at the cylinder'], a: 1, ex: 'The check valve lets air through freely one way, so only the other direction is throttled.' },
       ] }],
     },
   });

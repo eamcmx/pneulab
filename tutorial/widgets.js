@@ -75,7 +75,7 @@
         ${S_.arrow(214, y, 214 + Math.max(8, Fe * sc), y, 'stroke:var(--p-hi);stroke-width:3', 10)}
         <text class="lbl" x="220" y="${y - 10}">extend ${fmt(Fe)} N</text>
         ${S_.arrow(330, y + 48, 330 - Math.max(8, Fr * sc), y + 48, 'stroke:var(--sel);stroke-width:3', 10)}
-        <text class="lbl" x="${Math.max(10, 330 - Math.max(8, Fr * sc))}" y="${y + 66}">retract ${fmt(Fr)} N</text>`;
+        <text class="lbl" x="330" y="${y + 66}" text-anchor="end">retract ${fmt(Fr)} N</text>`;
     });
   };
 

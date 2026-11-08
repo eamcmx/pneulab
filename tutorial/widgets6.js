@@ -19,7 +19,9 @@
       <p class="cap">The upper cylinder runs on oil, the lower one on air at 6 bar: the arrows are their pushing forces, to one scale. Rexroth CDT3 (rods from its table) and Festo DSBC.</p></div></div>`;
     let D = 50, vals = { p: 160, v: 0.1 }, t0 = null, raf = 0;
     const upd = () => {
-      const d = PL.CDT3[D], A1 = Math.PI / 4 * D * D, A3 = Math.PI / 4 * (D * D - d * d), p = vals.p / 10;       // N/mm²
+      // areas in mm², rounded to whole mm² (0.01 cm²) as Rexroth's table does, so the forces match it: 31.41 kN, not 31.42
+      const d = PL.CDT3[D], cm2 = a => Math.round(a), p = vals.p / 10;       // N/mm²
+      const A1 = cm2(Math.PI / 4 * D * D), A3 = cm2(Math.PI / 4 * (D * D - d * d));
       const F1 = p * A1, F3 = p * A3, Q = A1 * vals.v * 1000 * 60 / 1e6, P = vals.p * 1e5 * (A1 / 1e6) * vals.v;     // l/min, W
       const air = PL.DSBC[D];
       el.querySelector('[data-out]').innerHTML = `<div><span>Piston area A₁</span><span>${K.fmt(A1 / 100, 2)} cm²</span></div><div><span>Pushing force p · A₁</span><span>${K.fmt(F1 / 1000, 2)} kN</span></div>

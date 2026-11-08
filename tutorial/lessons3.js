@@ -25,7 +25,7 @@
     w: {
       g: ['groups', { seq: 'A+ B+ B- A-', title: 'Bending machine in two groups', cap: 'The cut goes where a letter would repeat: B appears again after B+.' }],
       lad: ['ladder', { seq: 'A+ B+ B- A-', title: 'Follow the air through one cycle' }],
-      pl: ['player', { title: 'A memory valve switching two group lines', height: 330, hint: 'Click the button marked "to II", then "to I". Only one line ever has air, and the valve remembers its position after you let go.',
+      pl: ['player', { title: 'A memory valve switching two group lines', height: 330, hint: 'At rest line II has air, as in a machine that has just finished its last group. Click the button marked "to I", then "to II". Only one line ever has air, and the valve remembers its position after you let go.',
         circ: () => PL.mini('Line switch', (add, tube) => {
           const s = add('supply', 240, 380), m = add('valve', 240, 280, { name: '0V1', ways: '52', L: 'pilot', R: 'pilot', init: 'L' });
           const j1 = add('junction', 250, 200), j2 = add('junction', 230, 160), g1 = add('gauge', 340, 200, {}, 90), g2 = add('gauge', 340, 160, {}, 90);
@@ -36,9 +36,9 @@
           tube(b2, '2', m, '14'); tube(b1, '2', m, '12'); tube(s2, '1', b2, '1'); tube(s1, '1', b1, '1');
         }) }],
       q: ['mcq', { id: '5-1', qs: [
-        { q: 'In a cascade, where does a limit valve get its air from?', o: ['From the main supply', 'From the group line of the group it belongs to', 'From the cylinder'], a: 1, ex: 'That is the whole trick: a sensor only works while its group line is live.' },
+        { q: 'In a cascade, where does a limit valve get its air from?', o: ['From the main supply, like every other valve', 'From its own group line', 'From the cylinder it senses, through the rod'], a: 1, ex: 'That is the whole trick: a sensor only works while its group line is live.' },
         { q: 'How many group lines have air at the same time?', o: ['All of them', 'Exactly one', 'Two: the current one and the next one'], a: 1, ex: 'The memory valves guarantee that exactly one line is live.' },
-        { q: 'Why may a group not contain both A+ and A−?', o: ['It would need a bigger cylinder', 'Both commands would be live at the same time, and the overlap comes back', 'There is no such rule'], a: 1, ex: 'If both commands sat on the same live line, nothing would stop one from blocking the other.' },
+        { q: 'Why may a group not contain both A+ and A−?', o: ['The cylinder would need a bigger power valve to run', 'Both would be live at once: the overlap is back', 'The memory valve could not tell the two apart'], a: 1, ex: 'If both commands sat on the same live line, nothing would stop one from blocking the other.' },
       ] }],
     },
   });
@@ -74,7 +74,7 @@
       sd: ['seqdiag', { seq: 'A+ B+ B- A-', edit: false }],
       g: ['groups', { seq: 'A+ B+ B- A-', title: 'A+ B+ B− A− in groups', cap: 'Group I: A+ B+. B would repeat, so cut. Group II: B− A−.' }],
       tab: ['sigkey', { seq: 'A+ B+ B- A-', title: 'Signal table: bending machine', cap: 'Sensor names: a0 / a1 = A retracted / extended (1S1 / 1S2), b0 / b1 likewise (2S1 / 2S2).' }],
-      pl: ['player', { circ: build('A+ B+ B- A-'), title: 'Cascade: bending machine', machine: 'bending', chart: true, height: 640, hint: 'Click 0S1 (Start, bottom right of the cascade block). Watch the two group lines: only one is ever dark blue. Slow it down with the speed menu to follow each signal.' }],
+      pl: ['player', { circ: build('A+ B+ B- A-'), title: 'Cascade: bending machine', machine: 'bending', chart: true, height: 640, hint: 'Press Open large first to read the labels. Click 0S1 (Start, bottom right of the cascade block). Watch the two group lines: only one is ever dark blue. Slow it down with the speed menu to follow each signal.' }],
       st: ['sigtable', { id: '5-2', seq: 'A+ B+ C+ C- B- A-', title: 'Practice: a three-cylinder stack' }],
       b: ['bench', { id: 'bending' }],
     },
@@ -108,7 +108,7 @@
     w: {
       g: ['groups', { seq: 'A+ B+ B- C+ C- A-', title: 'A+ B+ B− C+ C− A− in groups', cap: 'Cut before the second B, and again before the second C.' }],
       lad: ['ladder', { seq: 'A+ B+ B- C+ C- A-', title: 'Three lines in action' }],
-      pl: ['player', { circ: build('A+ B+ B- C+ C- A-'), title: 'Cascade: punching and marking station', machine: 'marking', chart: true, height: 680, hint: 'Press 0S1 (Start). Three group lines, two memory valves (0V1, 0V2). Use 0.25× speed to follow every step.' }],
+      pl: ['player', { circ: build('A+ B+ B- C+ C- A-'), title: 'Cascade: punching and marking station', machine: 'marking', chart: true, height: 680, hint: 'Press Open large first to read the labels. Press 0S1 (Start). Three group lines, two memory valves (0V1, 0V2). Use 0.25× speed to follow every step.' }],
       gt: ['grouping', { id: '5-3', seqs: ['A+ B+ B- A-', 'A+ B+ C+ C- B- A-', 'A+ A- B+ B-', 'A+ B+ B- C+ C- A-', 'A+ B+ A- C+ C- B-', 'A+ A- B+ B- C+ C-'] }],
       st: ['sigtable', { id: '5-3', seq: 'A+ B+ B- A- C+ C-', title: 'Practice: drilling station signal table' }],
       b: ['bench', { id: 'drill' }],
@@ -125,7 +125,7 @@
 <li>Find a three-cylinder sequence that needs <b>four</b> groups. How many memory valves is that?</li>
 <li>Take <span class="seq">A+ B+ A− B−</span>. It has no signal overlap at all. Does a cascade still work? Is it worth it?</li>
 <li>Design the cascade for <span class="seq">A+ C+ B+ C− B− A−</span> on paper first, then compare.</li></ol>
-<div class="call tip"><b class="h">For teachers</b><p>The generated drawing always uses the same layout: cylinders at the top, power valves below, then two rows of roller valves, the group lines, and the memory valve staircase with Start at the bottom. Students can open any design in the workbench and change it.</p></div>`,
+<div class="call tip"><b class="h">Reading the drawing</b><p>The generated drawing always uses the same layout: cylinders at the top, power valves below, then two rows of roller valves, the group lines, and the memory valve staircase with Start at the bottom. Open any design in the workbench to change it, or to break it on purpose and see what goes wrong.</p></div>`,
     w: { d: ['designer', { id: '5-4' }] },
   });
 
