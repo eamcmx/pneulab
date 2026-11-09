@@ -139,4 +139,4 @@ Each point is marked **error** (found in the source, now fixed) or **judgement**
 
 ## State
 
-These fixes are committed in the PneuLab repo, the build passes every suite, and the PneuLab tests and the quiz-length check pass. The copy on e.tsi (tutorial 179771) is the build from before the fixes. Re-uploading it needs Emmanuel's go-ahead: `publish_academy_videos.py 7` in the RDM repo replaces the page and keeps its two videos, its completion and its access rule.
+These fixes are committed in the PneuLab repo, the build passes every suite, and the PneuLab tests and the quiz-length check pass. On Emmanuel's go-ahead the build went to e.tsi on 9 November (`publish_academy_videos.py 7` in the RDM repo): tutorial 179771 and the hidden teacher sheet 179772 now serve these bytes, the two videos play, and the access rule and completion are unchanged. The four judgements above are still open.
