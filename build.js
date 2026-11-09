@@ -23,9 +23,17 @@ fs.writeFileSync(path.join(out, 'PneuLab.html'), simDoc);
 // course: the workbench is the simulator page, loaded into an iframe from this string
 const embedded = simDoc.replace('<script>', '<script>window.PL_EMBED = 1;</script>\n<script>');
 const embedJs = `PL.PNEULAB_HTML = ${JSON.stringify(embedded).replace(/<\//g, '<\\/').replace(/<!--/g, '<\\!--')};`;
+// the makers' photos (tutorial/photos/*.webp, cut from their data sheets by make_photos.py), inlined so the page stays one
+// file; every photo a lesson names must exist, and every photo must be used
+const PH = path.join(tut, 'photos'), photos = fs.readdirSync(PH).filter(f => f.endsWith('.webp')).map(f => f.slice(0, -5)).sort();
+const named = new Set(['lessons0.js', 'lessons1.js', 'lessons2.js', 'lessons3.js', 'lessons6.js'].flatMap(f => read(tut, f).split('\n')
+  .filter(l => l.includes("['photo'")).flatMap(l => [...l.matchAll(/\['([a-z0-9_]+)', '/g)].map(m => m[1]))));
+for (const n of named) if (!photos.includes(n)) throw new Error('a lesson names a missing photo: ' + n);
+for (const n of photos) if (!named.has(n)) throw new Error('photo not used by any lesson: ' + n);
+const photosJs = 'PL.IMG = {\n' + photos.map(n => `  ${n}: "data:image/webp;base64,${fs.readFileSync(path.join(PH, n + '.webp')).toString('base64')}"`).join(',\n') + '\n};';
 let course = read(tut, 'tut.html').replace('<!--SCRIPTS-->', () =>
   scripts([...ENGINE, [src, 'examples.js'], [src, 'cascade.js'], [tut, 'player.js'], [tut, 'widgets.js'], [tut, 'widgets6.js'], [tut, 'cascadew.js'], [tut, 'bench.js'],
-    [tut, 'lessons0.js'], [tut, 'lessons1.js'], [tut, 'lessons2.js'], [tut, 'lessons3.js'], [tut, 'lessons6.js'], [tut, 'hw7.js']]) + '\n<script>\n' + embedJs + '\n</script>\n' + scripts([[tut, 'tutmain.js']]));
+    [tut, 'lessons0.js'], [tut, 'lessons1.js'], [tut, 'lessons2.js'], [tut, 'lessons3.js'], [tut, 'lessons6.js'], [tut, 'hw7.js']]) + '\n<script>\n' + photosJs + '\n' + embedJs + '\n</script>\n' + scripts([[tut, 'tutmain.js']]));
 fs.writeFileSync(path.join(out, 'PneuLab-Academy.artifact.html'), course);
 fs.writeFileSync(path.join(out, 'PneuLab-Academy.html'), skeleton(course));
 // teacher's page: the course's head and styles, its own body, and the same Homework 7 code the students run

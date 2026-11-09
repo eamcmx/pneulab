@@ -119,7 +119,9 @@ Each point is marked **error** (found in the source, now fixed) or **judgement**
 ## Judgements for Emmanuel (not changed)
 
 1. **Real parts.** Modules 1 to 5 show only symbols and drawn machines, never a real component. Four or five maker photos would tie the symbols to the hardware students will meet: an ISO 15552 cylinder, a 5/2 valve on a valve terminal, a filter-regulator unit, a roller lever valve, and a robot's pneumatic gripper or vacuum cup.
+   *Done 9 November, on his word:* six photos from the makers' own data sheets and catalogues, each with a caption that gives the part, one or two of its numbers and the document: Festo MS6-LFR in 1.3, DSBC-125-320 in 2.1 (its 7363 N checked as p · A), a VTUG valve terminal in 2.2 with a new paragraph "What the valves look like", a VMEF roller lever valve in 3.4, and a Festo DHPS-16-A gripper with a Schmalz SPB1 80 suction cup in 1.1. The PDFs and the values are saved in Mechanical Design References (note PneuLab_maker_photos_2026-11-09.md); tutorial/photos/make_photos.py cuts the pictures out of them.
 2. **Robots.** Modules 1 to 5 never mention a robot. In robots, air mostly drives grippers, vacuum cups and tool changers, which is Topic 10's subject. One paragraph in 1.1 could say so and point to Topic 10.
+   *Done 9 November, on his word:* a section "Air on a robot" in 1.1 (electric joints, air at the end of the arm, gripper, vacuum cup and ejector), with the gripper and cup photos, pointing to Topic 10, End of arm tooling and gripping devices. 1.1 keeps its 8 minute label while the timing question (point 3) is open; the new section adds about two minutes.
 3. **Lesson times.** Timed from what is on each page, my estimates differ from the labels:
 
    | Lesson | Label (min) | From the page (min) |
@@ -139,4 +141,4 @@ Each point is marked **error** (found in the source, now fixed) or **judgement**
 
 ## State
 
-These fixes are committed in the PneuLab repo, the build passes every suite, and the PneuLab tests and the quiz-length check pass. On Emmanuel's go-ahead the build went to e.tsi on 9 November (`publish_academy_videos.py 7` in the RDM repo): tutorial 179771 and the hidden teacher sheet 179772 now serve these bytes, the two videos play, and the access rule and completion are unchanged. The four judgements above are still open.
+These fixes are committed in the PneuLab repo, the build passes every suite, and the PneuLab tests and the quiz-length check pass. On Emmanuel's go-ahead the build went to e.tsi on 9 November (`publish_academy_videos.py 7` in the RDM repo): tutorial 179771 and the hidden teacher sheet 179772 now serve these bytes, the two videos play, and the access rule and completion are unchanged. Later the same day points 1 and 2 above were done in the repo; that build is not on e.tsi yet. Points 3 and 4 are still open.

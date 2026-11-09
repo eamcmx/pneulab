@@ -95,11 +95,11 @@
   /* ---- compressed air supply chain ---- */
   W.supply = function (el) {
     const N = [
-      ['Compressor', 'Draws in atmospheric air and compresses it, typically to 7–10 bar. Piston compressors suit small workshops; screw compressors run continuously in factories.', g => S_.circ(0, 0, 16) + S_.tri(0, -7, 0, -1, 10, 'kb')],
+      ['Compressor', 'Draws in atmospheric air and compresses it, typically to 7 to 10 bar. Piston compressors suit small workshops; screw compressors run continuously in factories.', g => S_.circ(0, 0, 16) + S_.tri(0, -7, 0, -1, 10, 'kb')],
       ['Aftercooler', 'Compression heats the air. Cooling it straight away condenses most of the water vapour so it can be drained.', g => S_.poly([[0, -16], [16, 0], [0, 16], [-16, 0]], 'kb') + S_.arrow(0, -8, 0, 8, '', 5) + S_.arrow(0, 8, 0, -8, '', 5)],
       ['Receiver', 'A pressure tank. It stores energy, smooths pressure pulses and lets the compressor switch off between demand peaks. Condensate collects at the bottom.', g => S_.rect(-11, -18, 22, 36).replace('/>', ' rx="11"/>')],
       ['Dryer', 'Removes the remaining moisture so that pipes do not corrode and valves do not freeze or stick.', g => S_.poly([[0, -16], [16, 0], [0, 16], [-16, 0]], 'kb') + S_.line(-16, 0, 16, 0) + S_.line(-6, 8, 6, 8, 'kt')],
-      ['Ring main', 'The distribution pipe. It slopes 1–2 % towards drain points, and branches are taken off the top so that water stays in the pipe.', g => S_.rect(-18, -10, 36, 20) + S_.line(-18, 0, 18, 0, 'dash')],
+      ['Ring main', 'The distribution pipe. It slopes 1 to 2 % towards drain points, and branches are taken off the top so that water stays in the pipe.', g => S_.rect(-18, -10, 36, 20) + S_.line(-18, 0, 18, 0, 'dash')],
       ['Service unit', 'Filter, pressure regulator and gauge at the machine. The regulator holds a steady working pressure, for example 6 bar, whatever the line pressure does.', g => S_.rect(-18, -14, 36, 28) + S_.circ(0, 0, 8) + S_.arrow(-5, 5, 6, -6, '', 5)],
       ['Valves', 'Directional control valves decide where the air goes: into the cylinder or out to the exhaust.', g => S_.rect(-18, -10, 18, 20) + S_.rect(0, -10, 18, 20) + S_.arrow(-13, 8, -13, -8, '', 5) + S_.arrow(5, -8, 13, 8, '', 5)],
       ['Actuators', 'Cylinders and motors turn the stored pressure energy back into motion and force.', g => S_.rect(-20, -9, 32, 18) + S_.rect(-2, -9, 4, 18, 'kf') + S_.rect(2, -2, 20, 4, 'kb')],
@@ -260,6 +260,14 @@
     el.innerHTML = head(cfg.title || 'Pneumatics at work') + `<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px">` +
       cfg.items.map(([m, cap]) => `<figure style="margin:0"><div data-m="${m}" style="background:var(--sheet);border-radius:8px;padding:4px"></div><figcaption class="cap"><b style="color:var(--ink)">${PL.MACHINES[m].title}.</b> ${cap}</figcaption></figure>`).join('') + '</div>';
     el.querySelectorAll('[data-m]').forEach(d => PL.machineLoop(d, d.dataset.m));
+  };
+
+  /* ---- makers' photos of real parts (tutorial/photos, inlined by build.js as PL.IMG); one photo sits beside its caption ---- */
+  W.photo = function (el, cfg) {
+    const items = cfg.items || [[cfg.name, cfg.cap]];
+    for (const [n] of items) if (!(PL.IMG || {})[n]) throw new Error('missing photo ' + n);
+    el.innerHTML = (cfg.title ? head(cfg.title) : '') + `<div class="photos ${items.length > 1 ? 'two' : 'one'}">` + items.map(([n, cap]) =>
+      `<figure><img src="${PL.IMG[n]}" alt="${esc(cap.replace(/<[^>]+>/g, ''))}" loading="lazy"><figcaption class="cap">${cap}</figcaption></figure>`).join('') + '</div>';
   };
 
   /* ---- live player ---- */

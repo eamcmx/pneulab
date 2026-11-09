@@ -1,5 +1,5 @@
 'use strict';
-/* Modules 1–2: air at work, components and symbols. */
+/* Modules 1 and 2: air at work, components and symbols. */
 (function () {
   PL.MODULES = [
     { id: 0, title: 'The theory' },
@@ -38,6 +38,10 @@
 <tr><td>Energy efficiency</td><td>low: compressing air is costly</td><td>medium</td><td>high</td></tr>
 <tr><td>Component cost</td><td>low</td><td>high</td><td>medium to high</td></tr></table></div>
 <div class="call key"><b class="h">Key idea</b><p>Air is the first choice for fast, repeated movements between two end positions: clamp, push, lift, eject, open, close. Not for heavy loads or for stopping accurately in mid-stroke.</p></div>
+<h2>Air on a robot</h2>
+<p>The joints of an industrial robot are driven by electric motors, because they must stop anywhere along a path, and air does that badly. Air works at the end of the arm. A <b>parallel gripper</b> closes two jaws with one small piston. A <b>vacuum cup</b> holds a box or a sheet by suction; an <b>ejector</b>, a small nozzle that makes vacuum from compressed air, feeds it. Both make one quick movement between two states, open or closed, held or let go, and that is the job air does best. The robot controller switches their valves like any other output.</p>
+<div data-w="rob"></div>
+<p>Topic 10, End of arm tooling and gripping devices, sizes grippers and suction cups for real loads. It builds on this topic: the gripping force is pressure times piston area, valves switch the gripper, and every stroke costs air.</p>
 <h2>How this course works</h2>
 <ul><li><b>Every drawing is alive.</b> Circuit figures run a real simulation: click a valve to operate it, watch the pressure spread through the lines.</li>
 <li><b>Practise as you go.</b> Questions and calculations give instant feedback.</li>
@@ -55,6 +59,7 @@
 <div data-w="q"></div>`,
     w: {
       gal: ['gallery', { title: 'Pneumatics at work', items: [['bending', 'Clamp, then bend a metal sheet.'], ['lift', 'Lift a box and push it onto a higher conveyor.'], ['door', 'Open and close the doors of a bus or train.'], ['press', 'Stamp, punch or press a part.']] }],
+      rob: ['photo', { title: 'At the end of a robot arm', items: [['gripper_dhps16', '<b>Festo DHPS-16-A parallel gripper.</b> One double-acting piston moves both jaws, 5 mm each. At 6 bar it closes with 190 N in total and can close in 41 ms. Festo data sheet 1254043.'], ['cup_spb1', '<b>Schmalz SPB1 80 bellows suction cup</b>, from below and from the side. At −0.6 bar of vacuum it holds a dry, smooth, flat part with 166 N, before any safety factor. Schmalz data sheet 10.01.06.03071.']] }],
       q: ['mcq', { id: '1-1', qs: [
         { q: 'A machine must hold a part at exactly 37.5 mm, then at 81.2 mm, then at 12.0 mm. Which drive suits it best?', o: ['A standard pneumatic cylinder', 'An electric servo drive', 'A single-acting cylinder with a stronger spring'], a: 1, ex: 'Pneumatic cylinders are made to run between two end stops. Accurate positions in mid-stroke call for an electric servo drive.' },
         { q: 'What happens when a pneumatic cylinder is overloaded?', o: ['The pressure rises until a pipe bursts', 'It stalls without damage', 'The compressor stops to protect the cylinder'], a: 1, ex: 'Air is compressible and the pressure is limited by the regulator, so an overloaded cylinder simply stops. This is one reason air is popular for clamping.' },
@@ -107,11 +112,13 @@
 <div data-w="sup"></div>
 <h2>The service unit at every machine</h2>
 <p>Line pressure goes up and down as machines start and stop. The <b>service unit</b> (filter and regulator, sometimes a lubricator) cleans the air and holds a steady working pressure. In circuit diagrams it is often drawn as one simplified box with a gauge.</p>
+<div data-w="su"></div>
 <div data-w="pl"></div>
 <div class="call real"><b class="h">In the real world</b><p>Leaks are expensive: the compressor keeps running to replace air that hisses away. Many plants run leak hunts with ultrasonic detectors. Silencers on valve exhausts keep the noise down, and you should never point compressed air at a person.</p></div>
 <div data-w="q"></div>`,
     w: {
       sup: ['supply', {}],
+      su: ['photo', { title: 'A real service unit', items: [['service_ms6lfr', '<b>Festo MS6-LFR filter regulators</b>, two versions. A filter and a regulator in one body: the bowl at the bottom catches the water and dirt the filter takes out (5 or 40 µm) and drains it, by hand or automatically. The black knob sets the output pressure, 0.3 to 16 bar for this size. Festo data sheet 526490.']] }],
       pl: ['player', { title: 'Pressure regulation', height: 320, hint: 'The supply delivers 8 bar, the service unit is set to 4 bar. Hold the pushbutton and watch the gauge. Try changing the regulated pressure: open the Simulator and build it yourself.',
         circ: () => PL.mini('Pressure regulation', (add, tube) => {
           const s = add('supply', 40, 360, { p: 8 }), su = add('service', 110, 300, { p: 4 });
@@ -133,6 +140,7 @@
     html: `<p class="lead">Cylinders are the muscles of a pneumatic machine. Two basic types cover most jobs.</p>
 <div class="grid2"><div><h3>Single-acting</h3><ul><li>One air port. Air pushes the piston out, a spring pushes it back.</li><li>Uses air in one direction only.</li><li>The spring costs force and limits the stroke.</li><li>Typical uses: clamping, ejecting, stamping.</li></ul></div>
 <div><h3>Double-acting</h3><ul><li>Two ports: A (cap end) and B (rod end).</li><li>Force in both directions; any stroke length.</li><li>Retracting force is lower (rod area).</li><li>The workhorse of automation.</li></ul></div></div>
+<div data-w="real"></div>
 <div data-w="sa"></div>
 <div data-w="da"></div>
 <h2>Names in a circuit diagram</h2>
@@ -142,6 +150,7 @@
 <div class="call tip"><b class="h">Practical tip</b><p>End-position cushioning slows the piston in the last few millimetres so it does not hammer against the end cap. Fast or heavy loads always need it.</p></div>
 <div data-w="q"></div>`,
     w: {
+      real: ['photo', { title: 'A real double-acting cylinder', items: [['cyl_dsbc125', '<b>Festo DSBC-125-320</b>, a double-acting cylinder to ISO 15552: 125 mm piston, 320 mm stroke, cushioning adjustable at both ends. ISO 15552 fixes the mounting dimensions, so cylinders from different makers fit the same brackets. Festo gives 7363 N advancing at 6 bar, which is p · A = 0.6 N/mm² × 12&nbsp;272 mm². Festo data sheet 8165674.']] }],
       sa: ['player', { circ: ex(0), title: 'Single-acting cylinder', height: 300, hint: 'Hold 1S1 to extend; release to let the spring return the piston. Dark blue = pressure.' }],
       da: ['player', { circ: ex(1), title: 'Double-acting cylinder', height: 340, hint: 'Hold 1S1. Notice how one chamber fills while the other one exhausts.' }],
       q: ['mcq', { id: '2-1', qs: [
@@ -166,9 +175,13 @@
 <p>Picture the symbol as a slide: when the valve is operated, the boxes shift sideways so that the other square lines up with the ports. In PneuLab you can see this happen.</p>
 <div data-w="dec"></div>
 <div class="call key"><b class="h">Key idea</b><p>A valve with an actuator on both sides and no spring is a <b>memory valve</b> (also called an impulse valve). It stays in its last position after the signal disappears. Memory valves are the building block of every automatic sequence in this course.</p></div>
+<h2>What the valves look like</h2>
+<p>In a modern machine most valves sit side by side on a <b>valve terminal</b>. The rail under them brings the supply 1 and takes the exhausts 3 and 5 for all of them, and each valve has its own outputs 2 and 4. A manual override on each valve lets you switch it by hand while you test the machine. In this course every valve is switched by air or by hand; on a terminal like this one a PLC switches them through solenoids. The symbols and the port numbers are the same, and the circuit diagram still draws each valve as its own symbol.</p>
+<div data-w="vt"></div>
 <div data-w="q"></div>`,
     w: {
       dec: ['decoder', {}],
+      vt: ['photo', { title: 'A real valve terminal', items: [['terminal_vtug', '<b>Festo VTUG valve terminal</b> with VUVG solenoid valves. Each valve has its outputs 2 and 4 in the blue push-in fittings on its front. The left end has the supply connection and two white exhaust silencers, and the multi-pin plug carries the electrical signals. Up to 24 valves fit on one terminal. Festo catalogue VUVG-F1A/VTUG-F1A, 2025/09, p. 2.']] }],
       q: ['mcq', { id: '2-2', qs: [
         { q: 'What is this valve?', fig: fig({ ways: '32nc', L: 'push', R: 'spring' }), o: ['3/2 normally closed, pushbutton', '3/2 normally open, pushbutton, spring return', '2/2 normally closed, pushbutton, spring return'], a: 0, ex: '3 ports, 2 squares; in the normal (right) square port 1 is blocked and 2 vents to 3: normally closed. A spring pushes it back when the button is released.' },
         { q: 'And this one?', fig: fig({ ways: '52', L: 'pilot', R: 'pilot' }), o: ['5/2 air-piloted, spring return', '5/2 memory (impulse) valve', '5/3 valve'], a: 1, ex: 'Pilots on both sides and no spring: it keeps its position. That is a memory valve.' },

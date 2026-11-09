@@ -1,5 +1,5 @@
 'use strict';
-/* Modules 3–4: basic circuits, sequences and signal overlap. */
+/* Modules 3 and 4: basic circuits, sequences and signal overlap. */
 (function () {
   const lesson = o => PL.LESSONS.push(o);
   const ex = i => () => PL.EXAMPLES[i].build();
@@ -86,6 +86,7 @@
     html: `<p class="lead">So far a person pressed every button. Now the machine starts to watch itself: limit valves report where the cylinder is, and memory valves remember what was ordered.</p>
 <h2>Limit valves</h2>
 <p>A <b>roller lever valve</b> sits at a cylinder end position. When the cam on the piston rod rolls over it, it switches and gives a signal. In this course they are named after the end they sense: <b>a0</b> = A retracted, <b>a1</b> = A extended (labels 1S1 and 1S2 in the drawing).</p>
+<div data-w="rl"></div>
 <h2>Memory valves</h2>
 <p>A limit valve’s signal disappears as soon as the cylinder moves away. The <b>5/2 memory valve</b> (pilots on both sides, no spring) keeps the last command: a short pulse at 14 extends the cylinder, and it stays out until a pulse at 12 arrives.</p>
 <div data-w="p1"></div>
@@ -96,6 +97,7 @@
 <div data-w="b1"></div>
 <div data-w="q"></div>`,
     w: {
+      rl: ['photo', { title: 'A real limit valve', items: [['roller_vmef', '<b>Festo VMEF roller lever valve.</b> The cam presses the roller, the lever pushes the valve stem and the valve switches; a spring sets it back when the cam has passed. Festo makes it as a 3/2 or a 5/2 valve, and also with an idle-return lever that switches in one direction only (lesson 4.2 explains why to avoid those). Festo catalogue VMEF, 2025/10, p. 2.']] }],
       p1: ['player', { circ: ex(6), title: 'Oscillation with limit valves', chart: true, height: 420, hint: 'Shift-click (or click) the start lever 1S3. The cylinder runs back and forth on its own until you switch 1S3 off.' }],
       p2: ['player', { circ: ex(7), title: 'Return after a delay', machine: 'press', chart: true, height: 420, hint: 'Press 1S1. The timer 1V2 starts when the piston reaches 1S2; after 3 s the cylinder returns.' }],
       b1: ['bench', { id: 'dwell' }],
